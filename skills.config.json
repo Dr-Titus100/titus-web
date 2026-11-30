@@ -4,23 +4,28 @@
       "slug": "titus-humanizer",
       "name": "titus-humanizer",
       "repo": "Dr-Titus100/titus-humanizer",
-      "ref": "v1.2.0",
+      "ref": "v1.3.0",
       "zipAsset": "titus-humanizer.zip",
       "files": {
         "SKILL.md": {
           "path": "skills/titus-humanizer/SKILL.md",
-          "sha256": "338cff9a81cf31df1cd3ed6f9879fdc6b957bc3a9db2c117936ed349f2251131"
+          "sha256": "a67d3cdbf5da626d9cd5904cb60fa4318eaba1b1e3977ca3b50ec443e6a360cf"
         },
         "titus_tools.py": {
           "path": "skills/titus-humanizer/scripts/titus_tools.py",
-          "sha256": "13f8b837c2caa2a848674c1f39bdbd56112db66f82b37c1e7a43692f9e52cd53"
+          "sha256": "1060a31abcab2b35431d9a2929c9d11ca810b7ce469955410edc7b6d08855a1e"
         },
         "gpt-instructions.md": {
           "path": "chatgpt/gpt-instructions.md",
-          "sha256": "56e41f2edfe60c34978b596206797518255b171acfbd4fb88bdafdc0ee2992f4"
+          "sha256": "af427f25d688c9aa0f2aa951257941ef612c59e0ec6a768a9b19a73be4d73d8a"
         }
       },
-      "check": ["python3", "{dir}/titus_tools.py", "score", "{sample}"]
+      "check": [
+        "python3",
+        "{dir}/titus_tools.py",
+        "score",
+        "{sample}"
+      ]
     }
   ]
 }
