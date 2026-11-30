@@ -4,36 +4,6 @@ import sys, json, re
 sys.path.insert(0, "/home/pyodide")
 import titus_tools as tt
 
-# titus-humanizer after v1.2.0 skips links and file paths in the score, and its score report names
-# everything it left as-is. Until the site pins that release, the glue adds both to the pinned
-# script, the same way the next release does them. Remove this block then.
-if not hasattr(tt, "_blank_links_and_paths"):
-    def _is_path(item):
-        return item.count("/") + item.count("\\") >= 2 or bool(re.search(r"\.\w+$", item))
-
-    # A link stops at a space, a quote mark, a backtick or a dash, as in the next release.
-    _LINK = re.compile(r"\b(?:https?|ftp)://[^\s<>\"'`\u2014\u2013\u201c\u201d\u2018\u2019]+|\bwww\.[^\s<>\"'`\u2014\u2013\u201c\u201d\u2018\u2019]+")
-
-    def _blank_links_and_paths(text):
-        def link(m):
-            item = tt._trim_link(m.group(0))
-            return " " * len(item) + m.group(0)[len(item):]
-        def path(m):
-            item = m.group(0).rstrip(tt._TRAILING)
-            return " " * len(item) + m.group(0)[len(item):] if _is_path(item) else m.group(0)
-        return tt.KEPT_PATH.sub(path, _LINK.sub(link, text))
-
-    _strip_code = tt._strip_code
-    tt._strip_code = lambda text: _blank_links_and_paths(_strip_code(text))
-    tt._blank_links_and_paths = _blank_links_and_paths
-if not hasattr(tt, "_skipped_line"):
-    def _skipped_line(text):
-        found = tt.kept_items(text)
-        parts = [f"{len(found[k])} {k if len(found[k]) == 1 or k == 'emoji' else k + 's'}" for k in tt.KEPT_KINDS if found[k]]
-        if not parts:
-            return None
-        return "Left as-is and not scored: " + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1])
-    tt._skipped_line = _skipped_line
 
 def _protected(text):
     spans = [(m.start(), m.end()) for m in tt.PROTECTED.finditer(text)]

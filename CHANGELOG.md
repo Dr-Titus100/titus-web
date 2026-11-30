@@ -2,6 +2,11 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-11-30
+
+- The site uses titus-humanizer v1.3.0. The release adds a Short and simple mode, with small words, short sentences and three bullets at most, plus rules for everyday words and no filler. The Any chatbot page and the Rewrite page send the new rules.
+- The v1.3.0 script skips links and file paths in the score and writes the "Left as-is and not scored" line itself, so I removed the site's own copy of both from `public/js/titus_glue.py`. The Checker, the demo and the examples show the same scores and lines as before.
+
 ## 2026-11-20
 
 - Sankofa Snake 0.10.0. Swimming along a current in the Ocean or the Weaving village makes the snake faster until it leaves the current. How to play says how to steer on a phone. The game has a new license that doesn't allow app store releases or 3D versions without permission. The full list is in the game's changelog.
