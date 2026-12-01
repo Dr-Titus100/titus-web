@@ -212,6 +212,11 @@ export const publications = [
     label: "doi.org/10.1103/h9xq-k9gh",
   },
   {
+    cite: "Afful, J., Nde, T. N., Onyenemezu, O., Kyanjo, B., Asaaga, B. A., and Akowuah, J. O. (2026). Introducing HPC-enabled computational research training in Africa: a pilot study. Journal of Computational Science Education, 17(2), 10–19.",
+    url: "https://doi.org/10.22369/issn.2153-4136/17/2/3",
+    label: "doi.org/10.22369/issn.2153-4136/17/2/3",
+  },
+  {
     cite: "Ampountolas, A., Nyarko Nde, T., Date, P., and Constantinescu, C. (2021). A machine learning approach for micro-credit scoring. Risks, 9(3), 50. Cited more than 100 times.",
     url: "https://doi.org/10.3390/risks9030050",
     label: "doi.org/10.3390/risks9030050",
@@ -226,9 +231,6 @@ export const publications = [
   },
   {
     cite: "In preparation: Nde, T. N., Enterkine, J., and Glenn, N. F. Integrating machine learning and satellite laser altimetry to quantify uncertainty in vegetation height estimation in dryland vegetation. Presented at AGU 2024, the BSU Graduate Showcase 2025 and Hackforth at Treefort Music Fest 2025.",
-  },
-  {
-    cite: "In preparation: Afful, J., Nde, T. N., Onyenemezu, O., Kyanjo, B., Asaaga, B. A., and Akowuah, J. O. Introducing HPC-enabled computational research training in Africa: a pilot study.",
   },
 ];
 
