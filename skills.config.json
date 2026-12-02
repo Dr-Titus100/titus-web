@@ -4,20 +4,24 @@
       "slug": "titus-humanizer",
       "name": "titus-humanizer",
       "repo": "Dr-Titus100/titus-humanizer",
-      "ref": "v1.3.0",
+      "ref": "v1.4.0",
       "zipAsset": "titus-humanizer.zip",
       "files": {
         "SKILL.md": {
           "path": "skills/titus-humanizer/SKILL.md",
-          "sha256": "a67d3cdbf5da626d9cd5904cb60fa4318eaba1b1e3977ca3b50ec443e6a360cf"
+          "sha256": "cd6cdc378d6d974a77a2914dd9bc405454efb6481ee0b8049578febd7017fc86"
         },
         "titus_tools.py": {
           "path": "skills/titus-humanizer/scripts/titus_tools.py",
-          "sha256": "1060a31abcab2b35431d9a2929c9d11ca810b7ce469955410edc7b6d08855a1e"
+          "sha256": "9bc809f5d66a2f70502f050f415e410292b0035e5c5ea2bbfa9687458ddf9cd7"
         },
         "gpt-instructions.md": {
           "path": "chatgpt/gpt-instructions.md",
-          "sha256": "af427f25d688c9aa0f2aa951257941ef612c59e0ec6a768a9b19a73be4d73d8a"
+          "sha256": "db3abce1bd1999b61cd0510de9404f287315092fa6b710e67dcbb9986bbfaea1"
+        },
+        "common_words.txt": {
+          "path": "skills/titus-humanizer/scripts/common_words.txt",
+          "sha256": "b9ce30db366e683b1f564c0ea48cf2233a2cc5a80cda7c33f48e8ba7e320dea3"
         }
       },
       "check": [

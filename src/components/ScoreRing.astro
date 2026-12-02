@@ -1,6 +1,6 @@
 ---
 interface Props { id: string; label?: string; size?: number }
-const { id, label = "AI-pattern score", size = 168 } = Astro.props;
+const { id, label = "AI-habit score", size = 168 } = Astro.props;
 ---
 <div class="ring" id={id} style={`--size:${size}px`} data-tier="none">
   <svg viewBox="0 0 120 120" aria-hidden="true">

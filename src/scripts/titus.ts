@@ -58,11 +58,11 @@ function call<T>(op: string, ...args: string[]): Promise<T> {
   });
 }
 
-export interface Span { start: number; end: number; label: string; weight: number }
+export interface Span { start: number; end: number; label: string; shown?: string; weight: number }
 export interface Mark { start: number; end: number; name: string; cp: string; looks?: string }
 export interface Score {
   words: number; sentences: number; status: string; score: number | null; tier: string;
-  patterns: { label: string; count: number; sample: string }[];
+  patterns: { label: string; shown?: string; count: number; sample: string }[];
   density?: number; sentence_cv?: number | null; mattr?: number; dampened?: boolean;
 }
 export interface Analysis { cleaned: string; found: Record<string, number>; found_text: string; hidden: Mark[]; score: Score; spans: Span[]; quotes: { start: number; end: number }[]; skipped: string | null; min_words: number }
@@ -75,11 +75,11 @@ export const compare = (original: string, rewrite: string) => call<Comparison>("
 const GROUPS: Record<string, string> = {
   "em dash": "rule", "dash used as a break": "rule", "semicolon": "rule", "arrow, bar or inline dot": "rule",
   "reject-then-assert": "rule", "not only / not just ... but": "rule", "rather than contrast": "rule",
-  "passive voice (heuristic)": "rule", "slogan fragment": "rule", "illustrative hedging": "rule", "chatbot residue": "rule",
+  "slogan fragment": "rule", "illustrative hedging": "rule", "chatbot residue": "rule",
   "AI vocabulary": "vocab", "stock opener": "vocab", "sentence-initial connector": "vocab",
   "bold-label bullet": "format",
   "stated lesson": "story", "emotion as body sensation": "story", "setting as mirror": "story",
-  "decorative smell": "story", "tidy inner resolution": "story",
+  "decorative smell": "story", "bare feeling line": "story", "tidy inner resolution": "story",
   "quoted text": "quote",
 };
 export const groupOf = (label: string) => GROUPS[label] || "tone";
@@ -111,7 +111,7 @@ export function highlight(text: string, spans: Span[]) {
     // so the page can outline the whole matched text when one piece is hovered or clicked.
     const top = covering[0];
     const id = spans.indexOf(top);
-    html += `<mark class="hl hl-${groupOf(top.label)}" data-span="${id}" data-label="${esc(top.label)}" tabindex="0" role="button">${piece}</mark>`;
+    html += `<mark class="hl hl-${groupOf(top.label)}" data-span="${id}" data-label="${esc(top.shown || top.label)}" tabindex="0" role="button">${piece}</mark>`;
   }
   return html;
 }
