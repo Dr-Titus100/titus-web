@@ -80,9 +80,10 @@ const platforms = [
         <h4 class="h4 gpt-h">No skills on your plan? Build a Custom GPT.</h4>
         <ol class="steps">
           <li>Paste the <a href={u("/skills/titus-humanizer/gpt-instructions.md")}>short instructions</a> into the Instructions field.</li>
-          <li>Upload <a href={u("/skills/titus-humanizer/SKILL.md")} download>the full rulebook</a> and <a href={u("/skills/titus-humanizer/titus_tools.py")} download>the scoring script</a> as Knowledge files.</li>
+          <li>Upload <a href={u("/skills/titus-humanizer/SKILL.md")} download>the full rulebook</a>, <a href={u("/skills/titus-humanizer/titus_tools.py")} download>the scoring script</a> and <a href={u("/skills/titus-humanizer/common_words.txt")} download>the word list</a> as Knowledge files. The word list is for the word rarity check.</li>
           <li>Turn on Code Interpreter under Capabilities, so the GPT can run the cleanup and the score.</li>
         </ol>
+        <p class="small muted">The word list comes from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer and is shared under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> license.</p>
       </div>
 
       <div class="card platform" id="p-claude-code" role="tabpanel" aria-labelledby="tab-p-claude-code" tabindex="0" hidden>

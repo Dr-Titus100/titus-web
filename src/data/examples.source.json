@@ -12,12 +12,12 @@
   {
    "tag": "Email",
    "before": "I hope this message finds you well! I wanted to reach out to touch base regarding the proposal, which was reviewed by our team last week. It's not just a budget request — it's a roadmap for sustainable growth. Please let me know if you have any questions!",
-   "after": "Our team reviewed the proposal last week. It sets out the budget we're requesting and what it would cover. I'm happy to walk you through the numbers."
+   "after": "Our team reviewed the proposal last week. It sets out the budget we're requesting and what it would cover."
   },
   {
    "tag": "Story",
    "before": "Elena stood at the window as the rain fell, mirroring the storm inside her. Her chest tightened, ice crawled down her spine, and the scent of wet earth and old memories filled her lungs. She realized, at last, that letting go was not the same as forgetting. It was a way of carrying him with her.",
-   "after": "Elena stood at the window and watched the rain. She was afraid. She decided she could let him go without forgetting him."
+   "after": "Elena stood at the window and watched the rain, afraid. She decided she could let him go without forgetting him."
   },
   {
    "tag": "Code",

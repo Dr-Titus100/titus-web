@@ -69,9 +69,11 @@ const skill = skills["titus-humanizer"];
           <div class="field">
             <label for="mode">What do you want?</label>
             <select id="mode">
-              <option value="rewrite">Rewrite it</option>
-              <option value="notes">Rewrite it and tell me what changed</option>
+              <option value="rewrite">Edit it lightly</option>
+              <option value="full">Rewrite it fully</option>
+              <option value="notes">Edit it and tell me what changed</option>
               <option value="review">Review it, without rewriting</option>
+              <option value="feedback">Give me feedback, so I can revise it myself</option>
               <option value="deep">Deeper rewrite of a story</option>
             </select>
           </div>
@@ -304,11 +306,13 @@ const skill = skills["titus-humanizer"];
   }
 
   const MARK = "---CHANGES---";
-  const SITE_NOTE = `\n\n## Running on the titus-humanizer website\nYou are running inside a web page with no code tools. The page runs the scoring script itself before and after your rewrite and shows the report, so skip the cleanup and the score and don't write a report or a score. Never make up a score.`;
+  const SITE_NOTE = `\n\n## Running on the titus-humanizer website\nYou are running inside a web page with no code tools. The page runs the scoring script itself before and after your rewrite and shows the report, so skip the cleanup and the score and don't write a report or a score. Never make up a score. The page can't send answers back, so don't ask the questions that usually follow the report.`;
   const PROMPTS: Record<string, (t: string) => string> = {
-    rewrite: (t) => `Humanize this. Return only the rewritten text.\n\n${t}`,
-    notes: (t) => `Rewrite this and tell me what you changed. Put the rewritten text first. Then write a line that contains only ${MARK}, then the short list of changes.\n\n${t}`,
+    rewrite: (t) => `Humanize this. Edit it lightly. Return only the edited text.\n\n${t}`,
+    full: (t) => `Humanize this with a full rewrite. Return only the rewritten text.\n\n${t}`,
+    notes: (t) => `Humanize this and tell me what you changed. Put the edited text first. Then write a line that contains only ${MARK}, then the short list of changes.\n\n${t}`,
     review: (t) => `Review this. Use review mode and don't rewrite the whole text.\n\n${t}`,
+    feedback: (t) => `Use Feedback mode on this. Don't rewrite it or suggest replacement wording.\n\n${t}`,
     deep: (t) => `Do a deeper rewrite of this story. Return only the rewritten text.\n\n${t}`,
   };
 
@@ -396,7 +400,8 @@ const skill = skills["titus-humanizer"];
     $("go-status").textContent = "Working. This can take up to a minute.";
     const out = $("out");
     out.hidden = false;
-    $("out-title").textContent = mode === "review" ? "Review" : "Rewrite";
+    const scored = mode !== "review" && mode !== "feedback";
+    $("out-title").textContent = mode === "review" ? "Review" : mode === "feedback" ? "Feedback" : "Rewrite";
     $("out-text").innerHTML = '<span class="shimmer" style="width:92%"></span><span class="shimmer" style="width:86%"></span><span class="shimmer" style="width:64%"></span>';
     $("out-notes").hidden = true;
     $("compare").hidden = true;
@@ -409,7 +414,7 @@ const skill = skills["titus-humanizer"];
       outText = body;
       await typeOut($("out-text"), body);
       if (notes) { $("out-notes").textContent = notes; $("out-notes").hidden = false; }
-      if (mode !== "review") {
+      if (scored) {
         const c = await compare(text, body);
         // Show and copy the cleaned rewrite, the same text the after score describes.
         if (c.cleaned_rewrite !== body) { outText = c.cleaned_rewrite; $("out-text").textContent = outText; }

@@ -7,7 +7,7 @@ tags: ["Release", "AI"]
 
 titus-humanizer is now available, free and open source under the MIT license. It's an editing skill for Claude and ChatGPT that rewrites text so it reads like a careful, plain-spoken person wrote it. It keeps every fact, number and name from the original, strips hidden characters before it starts, and scores the text from 0 to 1 for AI-writing patterns before and after the rewrite, so you can see what changed.
 
-The current release is v1.3.0. The code, the rules and the tests are on GitHub at [github.com/Dr-Titus100/titus-humanizer](https://github.com/Dr-Titus100/titus-humanizer), and you can try it without installing anything at [titusnyarkonde.com](https://titusnyarkonde.com/tools/titus-humanizer/).
+The latest version is v1.4.0. The code, the rules and the tests are on GitHub at [github.com/Dr-Titus100/titus-humanizer](https://github.com/Dr-Titus100/titus-humanizer), and you can try it without installing anything at [titusnyarkonde.com](https://titusnyarkonde.com/tools/titus-humanizer/).
 
 <img src="../../media/titus-humanizer-promo-highlights.gif" alt="Highlights from the titus-humanizer tour: the AI-pattern score for a sample email, a story before the rewrite and the install steps for Claude" width="720" height="405" style="height: auto" loading="lazy">
 

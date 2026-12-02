@@ -28,7 +28,7 @@ const app = {
     <div class="wrap wrap-text">
       <p class="eyebrow">titus-humanizer {skill.version}</p>
       <h1 class="display">Plain rewrites that keep every fact</h1>
-      <p class="lead">An editing skill that rewrites text so it reads like a careful, plain-spoken person wrote it. It strips hidden characters first and scores the AI-writing patterns before and after.</p>
+      <p class="lead">An editing skill that makes text read like a careful, plain-spoken person wrote it. By default it edits lightly and keeps your own words, hedges and opinions. It strips hidden characters first and gives an AI-habit score before and after.</p>
       <div class="btn-row">
         <a class="btn" href={u("/tools/titus-humanizer/checker/")}>Check your text</a>
         <a class="btn" href="#video">Watch the tour</a>
@@ -54,7 +54,7 @@ const app = {
         <a class="card tile tile-tall reveal" href={u("/tools/titus-humanizer/checker/")}>
           <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M16 16l5 5M8 11l2 2 4-4" /></svg>
           <h3 class="h3">Check any text</h3>
-          <p>Get the 0 to 1 score, every pattern marked in place and the hidden characters removed. Quoted text stays out of the score. It runs in your browser and costs nothing.</p>
+          <p>Get the 0 to 1 AI-habit score, every pattern marked in place and the hidden characters removed. Quoted text stays out of the score. It runs in your browser and costs nothing.</p>
           <span class="link-arrow">Open the Checker</span>
         </a>
         <a class="card tile tile-tall reveal" style="--d: 0.06s" href={u("/tools/titus-humanizer/rewrite/")}>
@@ -97,10 +97,10 @@ const app = {
       </div>
       <div class="grid grid-3 how">
         <div class="card reveal"><span class="how-n">1</span><h3 class="h3">Clean</h3><p class="muted">It removes characters you can't see, such as zero-width spaces and look-alike letters, and leaves emoji, other alphabets and code alone.</p></div>
-        <div class="card reveal" style="--d: 0.06s"><span class="how-n">2</span><h3 class="h3">Rewrite</h3><p class="muted">It applies seven hard rules, fixes five kinds of weak wording and removes the patterns AI stories share. Every fact, number and name stays as it was. Code snippets, file paths, links, emojis and quoted text are left as-is.</p></div>
-        <div class="card reveal" style="--d: 0.12s"><span class="how-n">3</span><h3 class="h3">Measure</h3><p class="muted">It scores the original and the rewrite from 0 to 1, and takes another pass if the rewrite still scores high.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><span class="how-n">2</span><h3 class="h3">Edit</h3><p class="muted">It edits lightly unless you ask for a full rewrite. It keeps each sentence that already works and changes only what breaks one of six hard rules, five kinds of weak wording or the patterns AI stories share. Every fact, number and name stays as it was. Code snippets, file paths, links, emojis and quoted text are left as-is.</p></div>
+        <div class="card reveal" style="--d: 0.12s"><span class="how-n">3</span><h3 class="h3">Measure</h3><p class="muted">It scores the original and the edit from 0 to 1 and takes another pass if a hard-rule pattern is left. Then it asks two or three questions about details only you know.</p></div>
       </div>
-      <p class="small muted center how-note">The score counts AI-writing patterns, so a lower score means plainer, better writing. It isn't a detector, and a low score doesn't prove a person wrote the text. The cleanup removes invisible characters, but it does not remove file metadata. This skill does not target AI watermarks, but it helps to reduce them. AI watermarks are invisible to the eye and build up statistically throughout the text, so they are hard to target. A text can look completely normal and still contain AI watermarks, and the only way to find one is with a detector that knows the AI company’s secret key.</p>
+      <p class="small muted center how-note">The AI-habit score counts AI-writing patterns, so a lower score means plainer, better writing. It isn't a detector, and a low score doesn't prove a person wrote the text. The cleanup removes invisible characters, but it does not remove file metadata. This skill does not target AI watermarks, but it helps to reduce them. AI watermarks are invisible to the eye and build up statistically throughout the text, so they are hard to target. A text can look completely normal and still contain AI watermarks, and the only way to find one is with a detector that knows the AI company’s secret key.</p>
     </div>
   </section>
 
@@ -111,7 +111,7 @@ const app = {
         <p class="lead">Emails, reports, slide decks, résumés, papers, cover letters, personal statements, blog posts and fiction.</p>
       </div>
       <div class="grid grid-3">
-        <div class="card reveal"><h3 class="h3">Seven hard rules</h3><p class="muted">No em dashes or semicolons, no "it's not X, it's Y", no passive voice that hides who acted, no slogans and no chatbot phrases.</p></div>
+        <div class="card reveal"><h3 class="h3">Six hard rules</h3><p class="muted">No em dashes or semicolons, no "it's not X, it's Y", no commands as titles, no slogans and no chatbot phrases. Passive voice is a judgment call, allowed where the genre expects it.</p></div>
         <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Five kinds of weak wording</h3><p class="muted">Awkward, flowery, vague, unnecessary and illogical. Each comes with a test, such as "would you say this out loud to a colleague?"</p></div>
         <div class="card reveal" style="--d: 0.12s"><h3 class="h3">Story patterns</h3><p class="muted">AI stories state their moral, stack body sensations for fear and make the weather match the mood. The skill cuts these and keeps your real details.</p></div>
       </div>
@@ -119,6 +119,21 @@ const app = {
   </section>
 
   <Examples />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">Modes you can ask for</h2>
+        <p class="lead">Each mode runs for that request only, unless you ask the skill to keep it on.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card reveal"><h3 class="h3">Feedback</h3><p class="muted">It quotes each problem and asks a question you can answer, with no replacement wording, so you can revise the text yourself.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Short and simple</h3><p class="muted">Small words, short sentences and no filler, for text that has to be easy to read. Short sentences may not suit formal writing.</p></div>
+        <div class="card reveal"><h3 class="h3">Word rarity check</h3><p class="muted">It reports the share of words outside the 5,000 most common English words, before and after an edit. On its own, the check reports and changes nothing.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Rare-word boost</h3><p class="muted">For a text of 100 words or more with under 8% rare words, it swaps a few vague common words for exact, less common ones. It changes at most one word per sentence and lists each change.</p></div>
+      </div>
+    </div>
+  </section>
 
   <section class="section-tight">
     <div class="wrap center">

@@ -91,12 +91,16 @@ def _pattern_spans(text):
             trail = len(seg) - len(seg.rstrip(" \n\t"))
             s, e = m.start() + lead, m.end() - trail
             if e > s:
-                spans.append({"start": s, "end": e, "label": label, "weight": w})
+                spans.append({"start": s, "end": e, "label": label, "shown": _shown(label), "weight": w})
     return spans
+
+def _shown(label):
+    # The label as the script's own output prints it, such as "passive voice (check in context)".
+    return tt._shown(label) if hasattr(tt, "_shown") else label
 
 def _score_dict(r):
     r = dict(r)
-    r["patterns"] = [{"label": l, "count": c, "sample": s} for l, c, s in r["patterns"]]
+    r["patterns"] = [{"label": l, "shown": _shown(l), "count": c, "sample": s} for l, c, s in r["patterns"]]
     return r
 
 def analyze(text):

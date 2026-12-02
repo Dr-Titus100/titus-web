@@ -13,7 +13,7 @@ const skill = skills["titus-humanizer"];
     <div class="wrap wrap-text">
       <p class="eyebrow">Checker</p>
       <h1 class="h1">Which phrases sound machine-made?</h1>
-      <p class="lead">Paste any text. The checker scores it from 0 to 1, marks each pattern where it appears and removes hidden characters. Quoted text belongs to the person quoted, so the checker leaves it out of the score, along with code, links, file paths and emoji. It uses the same scoring script as titus-humanizer {skill.version}, and it runs inside your browser.</p>
+      <p class="lead">Paste any text. The checker gives it an AI-habit score from 0 to 1, marks each pattern where it appears and removes hidden characters. Quoted text belongs to the person quoted, so the checker leaves it out of the score, along with code, links, file paths and emoji. It uses the same scoring script as titus-humanizer {skill.version}, and it runs inside your browser.</p>
     </div>
   </section>
 
@@ -96,7 +96,7 @@ const skill = skills["titus-humanizer"];
       </div>
 
       <p class="small muted center tool-footnote">
-        The score counts the AI-writing patterns titus-humanizer targets. It isn't the output of GPTZero, Turnitin, or any other detector, and a low score doesn't prove a person wrote the text. A low score means plainer, better writing. This skill does not target AI watermarks, but it helps to reduce them. AI watermarks are invisible to the eye and build up statistically throughout the text, so they are hard to target. A text can look completely normal and still contain AI watermarks, and the only way to find one is with a detector that knows the AI company’s secret key.
+        The AI-habit score counts the AI-writing patterns titus-humanizer targets. It isn't the output of GPTZero, Turnitin, or any other detector, and a low score doesn't prove a person wrote the text. A low score means plainer, better writing. This skill does not target AI watermarks, but it helps to reduce them. AI watermarks are invisible to the eye and build up statistically throughout the text, so they are hard to target. A text can look completely normal and still contain AI watermarks, and the only way to find one is with a detector that knows the AI company’s secret key.
       </p>
     </div>
   </section>
@@ -262,7 +262,7 @@ const skill = skills["titus-humanizer"];
         li.style.animationDelay = `${0.05 * i}s`;
         const g = groupOf(p.label);
         li.innerHTML = `<span class="chip" style="background: var(--hl-${g}-line)"></span><span><span class="name"></span><span class="eg"></span></span><span class="count">x${p.count}</span>`;
-        li.querySelector(".name")!.textContent = p.label;
+        li.querySelector(".name")!.textContent = p.shown || p.label;
         li.querySelector(".eg")!.textContent = `e.g. "${p.sample.replace(/^[\s.!?]+/, "").slice(0, 60)}"`;
         list.appendChild(li);
       });
