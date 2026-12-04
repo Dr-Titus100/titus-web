@@ -54,8 +54,9 @@ Without dashes and semicolons, text can slide into commas and periods alone, so 
 
 ## Modes you can ask for
 
-Each mode runs for the request where you ask for it, unless you ask the skill to keep it on.
+With no mode named, the skill does its default: a light edit, hidden-character cleanup and the AI-habit score before and after. It has seven modes. Each one applies only to the request where you ask for it, unless you ask the skill to keep it on.
 
+- **Review.** Ask "Does this sound like AI?" or "Review this", and it gives the score, then lists each problem with the exact words, where they are, the category and a plainer version. It rewrites nothing and notes what already works. Bring back a revised draft, and it gives the old and new scores and says which problems are fixed, which remain and which are new.
 - **Feedback.** It quotes each problem and asks a question you can answer, with no replacement wording, so you can revise the text yourself.
 - **Short and simple.** Small words, short sentences, no filler and lists of three bullets at most, for text that has to be easy to read. Short sentences may not suit formal writing but they are easy to understand.
 - **Word rarity check.** It reports the share of words outside the 5,000 most common English words, before and after an edit, and lists the less common words the edit dropped, so the skill can put your own exact words back. On its own, the check reports and changes nothing. The word list comes from wordfreq by Robyn Speer.
@@ -138,11 +139,13 @@ Once installed, you use it by asking:
 - "Rewrite this and tell me what you changed" adds a list of changes.
 - "Does this sound like AI?" returns a review that quotes each problem, names its category and gives a plainer version.
 - "Give me feedback only" quotes each problem with a question that helps you fix it yourself.
+- "Here's my revised draft" after a review returns the old and new scores and says which problems the revision fixed, which remain and which are new.
 - "Keep it short and simple" returns short sentences in small words.
 - "Check word rarity" reports the share of less common words before and after an edit.
 - "Use less common words" swaps vague common words for exact ones and lists each swap.
 - "Paraphrase this" restates the text in new words and keeps every fact.
 - "Cut this to 1,000 words" or "Make it exactly 500 characters" fits the text to that length.
+- Any of these with a PDF, Word, Markdown or LaTeX file attached gives the same result back as the same kind of file, with its formatting kept. A PDF comes back as a Word or Markdown file.
 - "Do a deeper rewrite of this story" allows the structural changes.
 
 ## What the score measures
