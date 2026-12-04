@@ -5,11 +5,13 @@ date: 2026-11-13T20:00:00Z
 tags: ["Release", "AI"]
 ---
 
+*First written on November 13, 2026, for v1.3.0, and updated on December 4, 2026, for v1.5.0.*
+
 titus-humanizer is now available, free and open source under the MIT license. It's an editing skill for Claude and ChatGPT that edits text so it reads like a careful, plain-spoken person wrote it. It keeps every fact, number and name from the original, strips hidden characters before it starts, and gives the text an AI-habit score from 0 to 1 before and after the edit, so you can see what changed. By default it edits lightly and keeps every sentence that already works. It can also review a draft, give feedback without rewriting, write in short and simple words, check word rarity, paraphrase, and fit a text to an exact or maximum length. Every mode works on pasted text or on a PDF, Word, Markdown or LaTeX file.
 
 The latest version is v1.5.0. The code, the rules and the tests are on GitHub at [github.com/Dr-Titus100/titus-humanizer](https://github.com/Dr-Titus100/titus-humanizer), and you can try it without installing anything at [titusnyarkonde.com](https://titusnyarkonde.com/tools/titus-humanizer/).
 
-<img src="../../media/titus-humanizer-promo-highlights.gif" alt="Highlights from the titus-humanizer tour: a rewrite with its patterns marked, the AI-habit score for a sample email, a story before the rewrite, the six modes, the file types it works on and the install steps" width="720" height="405" style="height: auto" loading="lazy">
+<img src="../../media/titus-humanizer-promo-highlights-v1-5.gif" alt="Highlights from the titus-humanizer tour: a rewrite with its patterns marked, the AI-habit score for a sample email, a story before the rewrite, the six modes, the file types it works on and the install steps" width="720" height="405" style="height: auto" loading="lazy">
 
 ## Why I made it
 
