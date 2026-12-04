@@ -10,6 +10,8 @@
 //   public/og/about.png           the About card: a larger photo
 //   public/og/titus-humanizer.png the Checker with the sample text checked
 //   public/og/sankofa-snake.png   the bird logo and the Ocean level's board, for the three game pages
+//   public/og/titus-scraper.png   the word network from Try it with the sample posts, for the Scraper pages
+//   public/images/titus-scraper.{jpg,webp}  the Tools page card for titus-scraper, from the same run
 //   public/og/blog/<post>.png     a title card for each blog post
 // Commit the images. A post without its own image falls back to site.png.
 
@@ -20,7 +22,7 @@ import { chromium } from "@playwright/test";
 const root = path.resolve(new URL("..", import.meta.url).pathname);
 const out = path.join(root, "public/og");
 const base = process.argv[2] || "http://localhost:4321/titus-web";
-// Card names after the address limit the run to those cards: site, about, titus-humanizer, sankofa-snake or blog.
+// Card names after the address limit the run to those cards: site, about, titus-humanizer, titus-scraper, sankofa-snake or blog.
 const only = process.argv.slice(3);
 const want = (name) => !only.length || only.includes(name);
 fs.mkdirSync(path.join(out, "blog"), { recursive: true });
@@ -75,6 +77,39 @@ await live.close();
 await shoot("titus-humanizer.png", `<div class="card" style="padding: 64px 0 0 80px; align-items: flex-start;">
   <div style="width: 420px; flex: none; padding-top: 24px"><p class="eyebrow">titus-humanizer</p><h1 style="font-size: 64px">Plain rewrites that keep every fact</h1></div>
   <img src="data:image/png;base64,${shot}" alt="" style="width: 820px; border-radius: 24px 0 0 0; box-shadow: 0 10px 40px rgba(0,0,0,0.12); align-self: flex-start;"></div>`);
+}
+
+// The titus-scraper card: the word network that Try it draws for its sample posts, and the Tools page
+// image, which shows the Tone and Word network cards of the same run.
+if (want("titus-scraper")) {
+  const live = await ctx.newPage();
+  await live.setViewportSize({ width: 1280, height: 900 });
+  await live.goto(`${base}/tools/titus-scraper/try/`);
+  await live.click("#load-sample");
+  await live.waitForSelector("#r-network svg");
+  await live.addStyleTag({ content: "#nav, .nav, .subnav { display: none !important; }" });
+  const net = live.locator(".card", { has: live.locator("#r-network") });
+  await net.scrollIntoViewIfNeeded();
+  await live.waitForTimeout(500);
+  const shot = (await live.locator("#r-network").screenshot()).toString("base64");
+  await shoot("titus-scraper.png", `<div class="card" style="padding: 64px 40px 0 80px; align-items: center;">
+  <div style="width: 420px; flex: none;"><p class="eyebrow">titus-scraper</p><h1 style="font-size: 60px">Study a hashtag across social posts and the news</h1></div>
+  <img src="data:image/png;base64,${shot}" alt="" style="width: 640px; border-radius: 24px; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.12);"></div>`);
+  // The Tools page card, 1152 x 770 at twice the pixels, like the other cards.
+  const sharp = (await import("sharp")).default;
+  const ctx2 = await browser.newContext({ viewport: { width: 1152, height: 770 }, deviceScaleFactor: 2 });
+  const card = await ctx2.newPage();
+  const stats = (await live.locator("#r-summary").screenshot()).toString("base64");
+  await card.setContent(page(`<div style="width:1152px;height:770px;padding:40px;background:#f5f5f7">
+    <div style="background:#fff;border-radius:24px;height:690px;padding:28px 32px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+    <img src="data:image/png;base64,${stats}" alt="" style="width:100%">
+    <img src="data:image/png;base64,${shot}" alt="" style="width:100%;flex:1;min-height:0;object-fit:contain"></div></div>`), { waitUntil: "load" });
+  const png = await card.screenshot();
+  await sharp(png).jpeg({ quality: 82 }).toFile(path.join(root, "public/images/titus-scraper.jpg"));
+  await sharp(png).webp({ quality: 80 }).toFile(path.join(root, "public/images/titus-scraper.webp"));
+  console.log("wrote public/images/titus-scraper.jpg and .webp");
+  await ctx2.close();
+  await live.close();
 }
 
 // The Sankofa Snake card: the bird logo and a real screenshot of the Ocean level, a moment after the

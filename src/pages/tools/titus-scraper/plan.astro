@@ -1,0 +1,133 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import { u } from "../../../lib/url";
+import data from "../../../data/scraper/outlets.json";
+import "../../../styles/scraper.css";
+const countries = [...data.outlets.reduce((m, o) => m.set(o.country, (m.get(o.country) ?? 0) + 1), new Map<string, number>())].sort((a, b) => a[0].localeCompare(b[0]));
+const platforms = [
+  { id: "bluesky", label: "Bluesky", on: true },
+  { id: "mastodon", label: "Mastodon", on: true },
+  { id: "threads", label: "Threads", on: false },
+  { id: "instagram", label: "Instagram", on: false },
+  { id: "youtube", label: "YouTube", on: false },
+  { id: "reddit", label: "Reddit", on: false },
+  { id: "gdelt", label: "GDELT news", on: true },
+  { id: "nytimes", label: "New York Times API", on: false },
+  { id: "guardian", label: "Guardian API", on: false },
+  { id: "news", label: "World news outlets", on: true },
+  { id: "blogs", label: "Blogs", on: false },
+];
+const formats = [["pdf", "PDF"], ["docx", "Word"], ["md", "Markdown"], ["html", "Web page"], ["tex", "LaTeX"]];
+---
+<Base fullTitle="Plan a titus-scraper study" title="Plan a titus-scraper study" current="scraper" image="/og/titus-scraper.png" imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="Fill in a short form and get every titus-scraper command for a study, the approvals and keys it needs, and a request you can paste into Claude.">
+  <ToolNav slot="subnav" tool="scraper" current="plan" />
+
+  <section class="hero tool-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">Plan a study</p>
+      <h1 class="h1">Every command for your study</h1>
+      <p class="lead">Fill in the form. The commands, the checklist and the request for Claude update as you type. Copy them into a terminal or a chat. The form runs in your browser and sends nothing.</p>
+    </div>
+  </section>
+
+  <section class="tool-body">
+    <div class="wrap">
+      <div class="sc-grid" id="plan">
+        <div class="card">
+          <h2 class="h3">The question</h2>
+          <div class="sc-row">
+            <div class="field">
+              <label for="p-kind">Study a</label>
+              <select id="p-kind"><option value="hashtag">Hashtag</option><option value="topic">Topic</option><option value="user">Public account</option></select>
+            </div>
+            <div class="field">
+              <label for="p-value">Value</label>
+              <input type="text" id="p-value" spellcheck="false" value="#BlackLivesMatter" />
+            </div>
+          </div>
+          <p class="sc-hint" style="margin-top: -8px; margin-bottom: 16px">Several spellings of one hashtag go together, separated by commas, such as #MAGA,#MakeAmericaGreatAgain.</p>
+          <div class="field" id="p-why-field" hidden>
+            <label for="p-why">Why the account is a public figure, organisation or outlet</label>
+            <input type="text" id="p-why" />
+          </div>
+          <div class="field"><label for="p-alias">Aliases</label><input type="text" id="p-alias" spellcheck="false" value="#BLM" /></div>
+          <div class="sc-row">
+            <div class="field"><label for="p-counter">Counter-tags</label><input type="text" id="p-counter" spellcheck="false" value="#AllLivesMatter" /></div>
+            <div class="field"><label for="p-exclude">False matches</label><input type="text" id="p-exclude" spellcheck="false" value="bureau of land management" /></div>
+          </div>
+          <div class="field"><label for="p-target">Stance target</label><input type="text" id="p-target" value="the Black Lives Matter movement" />
+            <p class="sc-hint">What the stance model measures support for. Left empty, the tool uses the hashtag or topic itself.</p></div>
+          <div class="sc-row">
+            <div class="field"><label for="p-since">From</label><input type="date" id="p-since" /></div>
+            <div class="field"><label for="p-until">To</label><input type="date" id="p-until" /></div>
+          </div>
+
+          <fieldset class="sc-checks field">
+            <legend>Sources</legend>
+            {platforms.map((p) => <label class="check"><input type="checkbox" name="p-platform" value={p.id} checked={p.on} /> {p.label}</label>)}
+          </fieldset>
+          <div id="p-news-field">
+            <div class="field">
+              <label for="p-country">Countries for world news</label>
+              <select id="p-country" multiple size="8">
+                {countries.map(([c, n]) => <option value={c} selected={c === "Ghana"}>{c} ({n})</option>)}
+              </select>
+              <p class="sc-hint">Hold Ctrl or Command to pick several. The number is how many outlets the tool knows in that country. The <a href={u("/tools/titus-scraper/sources/")}>Sources</a> tab lists them.</p>
+            </div>
+            <div class="field"><label for="p-sites">Other news sites</label><input type="text" id="p-sites" spellcheck="false" placeholder="example-news.com" /></div>
+          </div>
+          <div class="field">
+            <label for="p-max">Posts in total (optional)</label>
+            <input type="number" id="p-max" min="1" step="1" placeholder="Default: up to 5,000 per search" />
+          </div>
+
+          <h2 class="h3">Ethics and approval</h2>
+          <div class="sc-row">
+            <div class="field">
+              <label for="p-ethics">Ethics review</label>
+              <select id="p-ethics"><option value="exempt">Exempt</option><option value="approved">Approved</option><option value="not-human-subjects">Not human-subjects research</option><option value="pending">Pending</option></select>
+            </div>
+            <div class="field"><label for="p-reviewer">Who approves the sources</label><input type="text" id="p-reviewer" placeholder="Your Name" /></div>
+          </div>
+          <div class="field">
+            <label for="p-ethics-ref">Ethics reference</label>
+            <input type="text" id="p-ethics-ref" placeholder="University IRB, exemption 2026-123, 2026-11-10" />
+          </div>
+
+          <h2 class="h3">The report</h2>
+          <fieldset class="sc-checks field">
+            <legend>Formats</legend>
+            {formats.map(([v, l]) => <label class="check"><input type="checkbox" name="p-format" value={v} checked={v === "pdf"} /> {l}</label>)}
+          </fieldset>
+          <label class="check"><input type="checkbox" id="p-full" /> Add the full analysis report</label>
+        </div>
+
+        <div class="sc-out">
+          <div class="card">
+            <h2 class="h3">Commands</h2>
+            <p class="notice sc-warn" id="plan-warn" role="status" hidden></p>
+            <div class="copy-block">
+              <div class="copy-head"><span>Terminal, from the titus-scraper folder</span><button class="btn btn-small" type="button" data-copy-from="#plan-commands">Copy</button></div>
+              <pre><code id="plan-commands"></code></pre>
+            </div>
+            <h3 class="h4">Before you collect</h3>
+            <ul class="sc-todo" id="plan-todo"></ul>
+          </div>
+          <div class="card" style="margin-top: 20px">
+            <h2 class="h3">Or ask Claude</h2>
+            <p class="sc-hint">With the skill installed, paste this request. Claude asks about anything it still needs and runs the steps for you.</p>
+            <div class="copy-block">
+              <div class="copy-head"><span>Request</span><button class="btn btn-small" type="button" data-copy-from="#plan-prompt">Copy</button></div>
+              <pre><code id="plan-prompt"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { initPlan } from "../../../scripts/scraper/plan";
+  initPlan();
+</script>

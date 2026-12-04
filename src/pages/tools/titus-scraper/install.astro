@@ -1,0 +1,158 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import { u } from "../../../lib/url";
+import skills from "../../../data/skills.generated.json";
+import "../../../styles/scraper.css";
+const skill = skills["titus-scraper"];
+const platforms = [
+  { id: "claude", name: "Claude" },
+  { id: "claude-code", name: "Claude Code" },
+  { id: "chatgpt", name: "ChatGPT" },
+  { id: "codex", name: "Codex" },
+  { id: "cli", name: "Command line" },
+];
+---
+<Base fullTitle="Install titus-scraper" title="Install titus-scraper" current="scraper" image="/og/titus-scraper.png" imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="Install titus-scraper in Claude, Claude Code, ChatGPT or Codex, or run it from the command line with pip or conda.">
+  <ToolNav slot="subnav" tool="scraper" current="install" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">Install</p>
+      <h1 class="h1">Install titus-scraper</h1>
+      <p class="lead">One zip file works in claude.ai, the Claude desktop app and ChatGPT. Claude Code and Codex install it from GitHub, and the command line needs Python 3.10 or newer. For a full study, run it on your own computer, where it can reach every source.</p>
+      <div class="btn-row">
+        <a class="btn" href={skill.zipUrl}>Download titus-scraper.zip</a>
+        <a class="btn" href={skill.releaseUrl}>{skill.version} release notes</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="card">
+        <p class="eyebrow">The simplest way</p>
+        <h2 class="h3">Your assistant can install it</h2>
+        <p class="muted">Copy the repository link into Claude, Claude Code, ChatGPT or Codex and ask it to help you install the skill. It handles the installation, or walks you through any step it can't do itself.</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Repository link</span><button class="btn btn-small" type="button" data-copy-from="#repo-link">Copy</button></div>
+          <pre><code id="repo-link">{skill.repoUrl}.git</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">Install steps for each assistant</h2>
+      </div>
+      <div class="center platform-tabs">
+        <div class="segmented" role="tablist" aria-label="Platform">
+          {platforms.map((p, i) => (
+            <button role="tab" type="button" id={`tab-p-${p.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`p-${p.id}`} tabindex={i === 0 ? 0 : -1} data-platform={p.id}>{p.name}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="card platform" id="p-claude" role="tabpanel" aria-labelledby="tab-p-claude" tabindex="0">
+        <h3 class="h3">claude.ai and the Claude desktop app</h3>
+        <ol class="steps">
+          <li>Download <a href={skill.zipUrl}>titus-scraper.zip</a>. Keep it zipped.</li>
+          <li>In Settings, open Capabilities and turn on "Create and edit files". Older layouts call it "Code execution and file creation".</li>
+          <li>Open <a href="https://claude.ai/customize/skills">Plugins, then Skills</a>. Choose the + button, then Create skill, then Upload a skill, and select the zip.</li>
+          <li>Turn the skill on. Then ask, for example, "Use titus-scraper to study #BlackLivesMatter on Bluesky, Mastodon, GDELT and GhanaWeb over the last six months".</li>
+        </ol>
+        <p class="small muted">Claude's code sandbox can limit which websites the tool reaches. For a full study, Claude Code, Codex or the command line on your own computer works best.</p>
+      </div>
+
+      <div class="card platform" id="p-claude-code" role="tabpanel" aria-labelledby="tab-p-claude-code" tabindex="0" hidden>
+        <h3 class="h3">Claude Code</h3>
+        <p class="muted">Add the repository as a plugin marketplace and install the plugin:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Plugin commands</span><button class="btn btn-small" type="button" data-copy-from="#cc1">Copy</button></div>
+          <pre><code id="cc1">/plugin marketplace add Dr-Titus100/titus-scraper
+/plugin install titus-scraper@titus-scraper</code></pre>
+        </div>
+        <p class="muted">Or copy the skill folder in by hand:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Terminal</span><button class="btn btn-small" type="button" data-copy-from="#cc2">Copy</button></div>
+          <pre><code id="cc2">git clone {skill.repoUrl}.git
+cp -r titus-scraper/skills/titus-scraper ~/.claude/skills/</code></pre>
+        </div>
+        <p class="small muted">Then install the Python packages, as on the Command line tab.</p>
+      </div>
+
+      <div class="card platform" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-p-chatgpt" tabindex="0" hidden>
+        <h3 class="h3">ChatGPT</h3>
+        <ol class="steps">
+          <li>Download <a href={skill.zipUrl}>titus-scraper.zip</a>. Keep it zipped.</li>
+          <li>In the ChatGPT app, go to Skills and select Create.</li>
+          <li>Select "Upload from your computer" and choose the zip.</li>
+        </ol>
+        <p class="small muted">OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and an admin may need to turn them on. ChatGPT's code environment can also limit which websites the tool reaches. OpenAI's guide is <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a>.</p>
+      </div>
+
+      <div class="card platform" id="p-codex" role="tabpanel" aria-labelledby="tab-p-codex" tabindex="0" hidden>
+        <h3 class="h3">Codex</h3>
+        <p class="muted">Codex loads skills from <code>~/.agents/skills</code> in your home folder, or from <code>.agents/skills</code> inside a project:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Terminal</span><button class="btn btn-small" type="button" data-copy-from="#cx1">Copy</button></div>
+          <pre><code id="cx1">git clone {skill.repoUrl}.git
+mkdir -p ~/.agents/skills
+cp -r titus-scraper/skills/titus-scraper ~/.agents/skills/</code></pre>
+        </div>
+        <p class="small muted">Then install the Python packages, as on the Command line tab. The collectors read websites, so allow network access when Codex asks. OpenAI's guide is <a href="https://developers.openai.com/codex/build-skills">Build skills</a>.</p>
+      </div>
+
+      <div class="card platform" id="p-cli" role="tabpanel" aria-labelledby="tab-p-cli" tabindex="0" hidden>
+        <h3 class="h3">Command line</h3>
+        <p class="muted">Clone the repository and install the packages with pip, in a virtual environment:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>pip</span><button class="btn btn-small" type="button" data-copy-from="#cl1">Copy</button></div>
+          <pre><code id="cl1">git clone {skill.repoUrl}.git
+cd titus-scraper
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        </div>
+        <p class="muted">Or with conda:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>conda</span><button class="btn btn-small" type="button" data-copy-from="#cl2">Copy</button></div>
+          <pre><code id="cl2">conda env create -f environment.yml
+conda activate titus-scraper</code></pre>
+        </div>
+        <p class="muted">Then run the self-test. It runs every collector against canned responses and every offline step on synthetic data, and writes a sample PDF:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Self-test</span><button class="btn btn-small" type="button" data-copy-from="#cl3">Copy</button></div>
+          <pre><code id="cl3">python skills/titus-scraper/scripts/titus_scraper.py selftest --data runs/selftest</code></pre>
+        </div>
+        <p class="small muted">On Windows, activate the environment with <code>.venv\Scripts\activate</code>. The transformer models, Reddit and video transcription are optional and listed as comments in both package files. Without the models the tool still runs the lexical analysis, VADER sentiment and NMF topics.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">The files on their own</h2>
+        <p class="lead">The same files as the {skill.version} release, checked against their SHA-256 checksums when this site was built.</p>
+      </div>
+      <div class="btn-row center">
+        <a class="btn" href={u("/skills/titus-scraper/SKILL.md")} download>SKILL.md, the skill's instructions</a>
+        <a class="btn" href={u("/skills/titus-scraper/titus_scraper.py")} download>titus_scraper.py, the tool</a>
+      </div>
+      <p class="small muted center">The zip also holds the reference files on the protocol, sources, methods, validation and ethics.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .platform-tabs { margin-bottom: 32px; }
+  .platform .steps { margin-top: 24px; }
+</style>
+<script>
+  import { initTabs } from "../../../scripts/tabs";
+  initTabs(document.querySelector<HTMLElement>('[aria-label="Platform"]')!, (b) => {
+    document.querySelectorAll<HTMLElement>(".platform").forEach((p) => { p.hidden = p.id !== `p-${b.dataset.platform}`; });
+  });
+</script>

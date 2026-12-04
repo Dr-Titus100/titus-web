@@ -37,6 +37,7 @@ const fullTitle = Astro.props.fullTitle ?? (title === "Titus Nyarko Nde" ? title
 const links = [
   { href: "/tools/", label: "Tools", key: "tools" },
   { href: "/tools/titus-humanizer/", label: "Humanizer", key: "humanizer" },
+  { href: "/tools/titus-scraper/", label: "Scraper", key: "scraper" },
   { href: "/games/sankofa-snake/", label: "Sankofa Snake", key: "sankofa-snake" },
   { href: "/blog/", label: "Blog", key: "blog" },
   { href: "/experience/", label: "Experience", key: "experience" },
@@ -50,6 +51,14 @@ const footerCols = [
     { href: u("/tools/titus-humanizer/rewrite/"), label: "Rewrite" },
     { href: u("/tools/titus-humanizer/any-chatbot/"), label: "Any chatbot" },
     { href: u("/tools/titus-humanizer/install/"), label: "Install" },
+  ] },
+  { title: "Scraper", links: [
+    { href: u("/tools/titus-scraper/"), label: "Overview" },
+    { href: u("/tools/titus-scraper/how-to-use/"), label: "How to use" },
+    { href: u("/tools/titus-scraper/plan/"), label: "Plan a study" },
+    { href: u("/tools/titus-scraper/try/"), label: "Try it" },
+    { href: u("/tools/titus-scraper/sources/"), label: "Sources" },
+    { href: u("/tools/titus-scraper/install/"), label: "Install" },
   ] },
   { title: "Work and writing", links: [
     { href: u("/tools/"), label: "Tools" },
@@ -76,6 +85,8 @@ type FooterNote = { text: string; privacy?: string; contact?: boolean };
 const footerNote: FooterNote =
   current === "humanizer"
     ? { text: "The Checker runs in your browser. Rewrites go only to the AI provider you choose, and contact messages go through Web3Forms.", privacy: "" }
+    : current === "scraper"
+      ? { text: "Try it and Plan a study run in your browser. Your posts and files stay on your computer and are never uploaded.", privacy: "#titus-scraper" }
     : current === "sankofa-snake"
       ? { text: `Sankofa Snake runs in your browser and keeps your progress only on this device.${onCloudflare ? " This site keeps reviews with the name you give." : ""}`, privacy: "#sankofa-snake" }
       : current === "blog"
@@ -159,7 +170,7 @@ const footerNote: FooterNote =
           ))}
         </nav>
         <div class="footer-bottom">
-          <span>Copyright © {year} Titus Nyarko Nde. titus-humanizer is MIT licensed.</span>
+          <span>Copyright © {year} Titus Nyarko Nde. titus-humanizer and titus-scraper are MIT licensed.</span>
           <span class="footer-legal"><a href={u("/privacy/")}>Privacy</a><a href={u("/terms/")}>Terms</a><a href={u("/site-map/")}>Site map</a></span>
         </div>
       </div>
