@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ToolNav from "../../../components/ToolNav.astro";
+import PromoVideo from "../../../components/PromoVideo.astro";
 import { u } from "../../../lib/url";
 import skills from "../../../data/skills.generated.json";
 import "../../../styles/scraper.css";
@@ -50,8 +51,19 @@ const analyses = [
       <div class="btn-row">
         <a class="btn" href={u("/tools/titus-scraper/try/")}>Try it in your browser</a>
         <a class="btn" href={u("/tools/titus-scraper/plan/")}>Plan a study</a>
+        <a class="btn" href="#video">Watch the tour</a>
         <a class="btn" href={u("/tools/titus-scraper/install/")}>Install</a>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The tour</p>
+        <h2 class="h2">Every feature in four and a half minutes</h2>
+      </div>
+      <PromoVideo name="titus-scraper-promo" label="titus-scraper tour video" length="4 minutes 29 seconds" />
     </div>
   </section>
 
