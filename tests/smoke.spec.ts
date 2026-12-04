@@ -16,6 +16,12 @@ const pages = [
   "tools/titus-humanizer/rewrite/",
   "tools/titus-humanizer/any-chatbot/",
   "tools/titus-humanizer/install/",
+  "tools/titus-scraper/",
+  "tools/titus-scraper/how-to-use/",
+  "tools/titus-scraper/plan/",
+  "tools/titus-scraper/try/",
+  "tools/titus-scraper/sources/",
+  "tools/titus-scraper/install/",
   "games/sankofa-snake/",
   "games/sankofa-snake/play/",
   "games/sankofa-snake/how-to-play/",
@@ -376,7 +382,8 @@ test("Sankofa Snake has its own menu item and the Tools card opens it", async ({
   const item = nav.getByRole("link", { name: "Sankofa Snake" });
   await expect(item).toHaveAttribute("aria-current", "page");
   const labels = await nav.locator(".nav-links a").allTextContents();
-  expect(labels.indexOf("Sankofa Snake")).toBe(labels.indexOf("Humanizer") + 1);
+  expect(labels.indexOf("Scraper")).toBe(labels.indexOf("Humanizer") + 1);
+  expect(labels.indexOf("Sankofa Snake")).toBe(labels.indexOf("Scraper") + 1);
   expect(labels.indexOf("Blog")).toBe(labels.indexOf("Sankofa Snake") + 1);
 });
 
@@ -611,6 +618,8 @@ test("each part of the site has its own footer note, and only the Humanizer page
   const notes: [string, RegExp, RegExp | null][] = [
     ["tools/titus-humanizer/", /The Checker runs in your browser/, /\/privacy\/$/],
     ["tools/titus-humanizer/checker/", /The Checker runs in your browser/, /\/privacy\/$/],
+    ["tools/titus-scraper/", /Try it and Plan a study run in your browser/, /\/privacy\/#titus-scraper$/],
+    ["tools/titus-scraper/try/", /Try it and Plan a study run in your browser/, /\/privacy\/#titus-scraper$/],
     ["games/sankofa-snake/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
     ["games/sankofa-snake/play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
     ["games/sankofa-snake/how-to-play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
@@ -630,4 +639,64 @@ test("each part of the site has its own footer note, and only the Humanizer page
     if (privacy) await expect(note.locator('a[href*="/privacy/"]'), path).toHaveAttribute("href", privacy);
     else await expect(note.locator('a[href*="/privacy/"]'), path).toHaveCount(0);
   }
+});
+
+test("the Scraper has its own menu item and tabs, and the Tools page lists it", async ({ page, isMobile }) => {
+  await page.goto("tools/");
+  await expect(page.locator(".tool-feature", { hasText: "titus-scraper" })).toBeVisible();
+  await page.goto("tools/titus-scraper/");
+  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Site", exact: true }).getByRole("link", { name: "Scraper" })).toHaveAttribute("aria-current", "page");
+  const tabs = page.getByRole("navigation", { name: "Scraper" });
+  await expect(tabs.locator(".subnav-links a")).toHaveText(["Overview", "How to use", "Plan a study", "Try it", "Sources", "Install"]);
+  await expect(tabs.locator(".subnav-links a", { hasText: "Overview" })).toHaveAttribute("aria-current", "page");
+});
+
+test("Try it analyses the sample posts in the browser and sends nothing", async ({ page }) => {
+  const errors = collectErrors(page);
+  const requests: string[] = [];
+  await page.goto("tools/titus-scraper/try/");
+  page.on("request", (r) => { if (!/\.(js|css|txt|woff2)(\?|$)/.test(new URL(r.url()).pathname)) requests.push(r.url()); });
+  await page.getByRole("button", { name: "Load the sample posts" }).click();
+  await expect(page.locator("#run-status")).toHaveText("Done. 30 of 33 posts match the query.");
+  // The same counts the tool's own Query class gives for these posts.
+  await expect(page.locator("#r-summary")).toContainText("18Matched by hashtag");
+  await expect(page.locator("#r-summary")).toContainText("7Matched by phrase");
+  await expect(page.locator("#r-summary")).toContainText("5Counter-tag matches");
+  await expect(page.locator("#r-sent tr").first()).toContainText("30%");
+  await expect(page.locator("#r-network svg circle")).not.toHaveCount(0);
+  await expect(page.locator("#r-cloud svg text")).not.toHaveCount(0);
+  await expect(page.locator("#r-flows tr").first()).toContainText("harbour, then road");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download the results as CSV" }).click();
+  expect((await download).suggestedFilename()).toBe("titus-scraper-try-it.csv");
+  expect(requests).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("Try it reads a CSV file with a date and platform column", async ({ page }) => {
+  await page.goto("tools/titus-scraper/try/");
+  await page.getByRole("tab", { name: "Open a CSV file" }).click();
+  await page.locator("#file").setInputFiles({ name: "posts.csv", mimeType: "text/csv", buffer: Buffer.from(
+    'created_at,platform,text\n2026-01-01,bluesky,"Love the new #parks plan, great work!"\n2026-01-02,mastodon,"The #parks plan is terrible, sad"\n2026-01-03,bluesky,Nothing to see here\n') });
+  await expect(page.locator("#col-text")).toHaveValue("2");
+  await page.locator("#q-value").fill("#parks");
+  await page.getByRole("button", { name: "Analyse the posts" }).click();
+  await expect(page.locator("#run-status")).toHaveText("Done. 2 of 3 posts match the query.");
+  await expect(page.locator("#r-sent")).toContainText("bluesky");
+  // Only the two matching posts count, one bar for each day.
+  await expect(page.locator("#r-volume svg rect")).toHaveCount(2);
+});
+
+test("Plan a study quotes hashtags for the shell and lists the approvals", async ({ page }) => {
+  await page.goto("tools/titus-scraper/plan/");
+  const cmd = page.locator("#plan-commands");
+  await expect(cmd).toContainText("--value '#BlackLivesMatter'");
+  await expect(cmd).toContainText("--country Ghana");
+  await expect(cmd).toContainText("--approve gdelt,mastodon,bluesky");
+  await page.locator("#p-max").fill("100");
+  await expect(cmd).toContainText("--max-posts 100");
+  await page.locator('input[name="p-platform"][value="reddit"]').check();
+  await expect(page.locator("#plan-todo")).toContainText("Reddit for Researchers");
+  await expect(page.locator("#plan-prompt")).toContainText("I need about 100 posts in total.");
 });

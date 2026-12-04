@@ -1,0 +1,151 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import { u } from "../../../lib/url";
+import "../../../styles/scraper.css";
+const asks = [
+  "Use titus-scraper to study #BlackLivesMatter on Bluesky, Mastodon, GDELT and GhanaWeb over the last six months.",
+  "Compare #BlackLivesMatter and #MAGA on Bluesky and Mastodon for 2026, and give me the report as a Word file.",
+  "Study the topic \"four-day work week\" in the news from Ghana, Nigeria and Kenya. I need about 2,000 items.",
+];
+const fails = [
+  ["Bluesky 401 or 403", "The handle or app password is wrong."],
+  ["A Mastodon server is skipped with 401 or 422", "That server needs a login for hashtag timelines. Try other servers with --mastodon-server."],
+  ["GDELT returns nothing for old dates", "It covers about the last three months. Use the NYT archive mode or sitemaps for older news."],
+  ["A source shows \"not approved\"", "Its row in sources.csv lacks decision=approve, reviewer or date_checked. Read its terms, then fill in the row."],
+  ["collect stops with \"No sources.csv\"", "Run init first, then approve the sources."],
+  ["No posts left after cleaning", "Read audit.md, then loosen --exclude, widen the window or add aliases."],
+];
+---
+<Base fullTitle="How to use titus-scraper" title="How to use titus-scraper" current="scraper" image="/og/titus-scraper.png" imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="How to run a titus-scraper study: ask Claude in plain words, or run each step yourself from the protocol to the report.">
+  <ToolNav slot="subnav" tool="scraper" current="how-to-use" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">How to use</p>
+      <h1 class="h1">From a question to a report</h1>
+      <p class="lead">With Claude, ask in plain words and answer its questions. On the command line, run the same steps yourself. Either way, each study lives in its own folder.</p>
+      <div class="btn-row">
+        <a class="btn" href={u("/tools/titus-scraper/plan/")}>Build the commands for your study</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">Ask Claude</h2>
+        <p class="lead">Name what to study, where and over what dates. Claude asks about the ethics review and the source approvals before it collects anything.</p>
+      </div>
+      {asks.map((a, i) => (
+        <div class="copy-block">
+          <div class="copy-head"><span>Example {i + 1}</span><button class="btn btn-small" type="button" data-copy-from={`#ask-${i}`}>Copy</button></div>
+          <pre><code id={`ask-${i}`}>{a}</code></pre>
+        </div>
+      ))}
+      <p class="muted">Ask for a number of posts in plain words, such as "I need 100 posts", and the skill passes it on as <code>--max-posts</code>. Ask for the analysis report when you want every table, and for Word, Markdown, a web page or LaTeX when a PDF won't do.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">A study, step by step</h2>
+        <p class="lead">These are the steps Claude follows, and the commands you run without it.</p>
+      </div>
+      <ol class="steps sc-steps">
+        <li>
+          <h3 class="h3">Write the protocol</h3>
+          <p class="muted"><code>init</code> writes <code>protocol.md</code>, <code>sources.csv</code> and <code>study.json</code> before any collection. It records the query dictionary, the window, the sources, the ethics review (approved, exempt, not human-subjects or pending, with its reference), where the data is stored and how long it is kept, 365 days unless you say otherwise.</p>
+        </li>
+        <li>
+          <h3 class="h3">Approve the sources</h3>
+          <p class="muted">Read each source's terms, then set <code>decision=approve</code>, your name and the date on its row. <code>--approve gdelt,mastodon,bluesky</code> writes ready-made approvals for those three. <code>check</code> shows which sources are ready and which keys are missing.</p>
+        </li>
+        <li>
+          <h3 class="h3">Collect</h3>
+          <p class="muted">Run <code>collect --dry-run</code> first. It lists each source, whether it is approved and the hosts it would contact. Then run it for real. Each search stops at 5,000 posts unless you set <code>--max-posts</code> or <code>--limit</code>. Article text comes later through <code>fetch-text</code>, only for sites you approve for it.</p>
+        </li>
+        <li>
+          <h3 class="h3">Transcribe videos, if you want</h3>
+          <p class="muted"><code>videos</code> lists posts with a video. With your approval, <code>transcribe</code> turns English videos into text on your own computer with faster-whisper and deletes the audio afterwards. It never downloads YouTube videos.</p>
+        </li>
+        <li>
+          <h3 class="h3">Audit the data</h3>
+          <p class="muted"><code>audit</code> writes <code>audit.md</code>: what came from each source, what each cleaning step removed, how posts matched the query, empty weeks, failed requests and how concentrated the data is in a few accounts or outlets. Fix what you can, and carry the rest into the report as limits.</p>
+        </li>
+        <li>
+          <h3 class="h3">Analyse</h3>
+          <p class="muted"><code>analyze</code> cleans the text, merges duplicates, keeps English and flags suspect accounts without dropping them. Then it runs the descriptives, sentiment, emotion, stance, topics, keyness, networks, headlines, entities and robustness checks. <code>--lexical-only</code> skips the models.</p>
+        </li>
+        <li>
+          <h3 class="h3">Check the models by hand</h3>
+          <p class="muted"><code>sample</code> draws posts for two people to label on their own, <code>agree</code> reports Cohen's kappa and Krippendorff's alpha, and <code>score</code> reports the model's accuracy and its shares corrected for its errors. A measure with macro-F1 under 0.50 stays out of the story.</p>
+        </li>
+        <li>
+          <h3 class="h3">Read, then write</h3>
+          <p class="muted"><code>digest</code> writes a reading packet of headlines, posts and transcripts. Claude reads it before it opens the numbers, checks each storyline against the data and writes <code>blog.md</code> like a news report, with every report linked.</p>
+        </li>
+        <li>
+          <h3 class="h3">Recheck and build the report</h3>
+          <p class="muted"><code>recheck</code> drops linked posts that were deleted since collection. <code>report</code> builds the file with the seven key figures and up to ten sources. <code>--full</code> adds the analysis report.</p>
+        </li>
+        <li>
+          <h3 class="h3">Share and delete with care</h3>
+          <p class="muted"><code>export</code> writes the <code>public/</code> folder: the report and aggregate tables with counts under 10 hidden and no handles, names, links or post text. <code>purge --author HANDLE</code> honours a deletion request across every file built from the posts.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">The query dictionary</h2>
+        <p class="lead">It keeps exact hashtags, phrases and counter-tags apart, so you can report results for each kind of match.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>--type</code></td><td>hashtag, topic or user (a public account).</td></tr>
+            <tr><td><code>--value</code></td><td>The hashtag, topic or account. Several spellings of one hashtag go together, and case doesn't matter, so #MAGA and #maga are one tag.</td></tr>
+            <tr><td><code>--alias</code></td><td>Another hashtag or phrase for the same thing.</td></tr>
+            <tr><td><code>--counter</code></td><td>An opposing hashtag or phrase. Its posts are kept and reported apart.</td></tr>
+            <tr><td><code>--exclude</code></td><td>A phrase that marks a false match, such as "bureau of land management" for #BLM.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">A CamelCase hashtag such as #MakeAmericaGreatAgain also matches the phrase "make america great again" in posts without the tag. An all-lower or all-capital tag can't be split, so give one CamelCase spelling for the phrase. You can test a dictionary on your own posts in <a href={u("/tools/titus-scraper/try/")}>Try it</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">Comparing topics</h2>
+      </div>
+      <p class="muted">Run each topic in its own folder with the same sources, window, cleaning options and models, and write each stance target in its own terms. Audit both before you compare, since a warning in one topic and not the other can create a difference by itself. Then run:</p>
+      <div class="copy-block">
+        <div class="copy-head"><span>Terminal</span><button class="btn btn-small" type="button" data-copy-from="#cmp">Copy</button></div>
+        <pre><code id="cmp">python skills/titus-scraper/scripts/titus_scraper.py compare --runs runs/blm runs/maga --labels "Black Lives Matter" "Make America Great Again" --data runs/blm-vs-maga</code></pre>
+      </div>
+      <p class="muted">A difference counts as clear only when its 95% interval leaves out zero on the platforms that matter and it holds in both topics' robustness tables.</p>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">When something fails</h2>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col">What you see</th><th scope="col">Likely cause and fix</th></tr></thead>
+          <tbody>{fails.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small muted">The full list is in the skill's instructions. The <a href={u("/tools/titus-scraper/sources/")}>Sources</a> tab lists the keys each source needs.</p>
+    </div>
+  </section>
+</Base>

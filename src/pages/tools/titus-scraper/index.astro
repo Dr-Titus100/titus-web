@@ -1,0 +1,166 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import { u } from "../../../lib/url";
+import skills from "../../../data/skills.generated.json";
+import "../../../styles/scraper.css";
+const skill = skills["titus-scraper"];
+const app = {
+  "@type": "SoftwareApplication",
+  name: "titus-scraper",
+  description: "A skill for Claude and a command-line tool that studies a hashtag, a topic or a public account across public social posts and news, and writes a news-style report with seven key figures.",
+  url: new URL(u("/tools/titus-scraper/"), Astro.site).href,
+  applicationCategory: "ResearchApplication",
+  operatingSystem: "Claude, ChatGPT, Claude Code, Codex, Python 3.10 or newer",
+  softwareVersion: skill.version.replace(/^v/, ""),
+  license: "https://opensource.org/licenses/MIT",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Titus Nyarko Nde", url: new URL(u("/about/"), Astro.site).href },
+  sameAs: [skill.repoUrl],
+};
+const figures = [
+  ["Volume", "Posts per day, week or month, with the peaks and the news behind them."],
+  ["Word cloud", "An oval cloud of the most used words."],
+  ["Top terms", "The most used words, counted as the number of posts and articles that use each one."],
+  ["Word network", "Arrows from each word to the words that often follow it, with line width for how often."],
+  ["Hashtag map", "Which hashtags appear together, grouped into communities."],
+  ["Tone by platform", "The share of negative, neutral and positive items on each platform, with 95% intervals."],
+  ["Tone over time", "Mean sentiment per day, week or month, in the same bins as the volume chart."],
+];
+const analyses = [
+  ["Descriptives", "Unique accounts and outlets, original, reply and repost shares, engagement and linked domains."],
+  ["Sentiment", "A RoBERTa model trained on tweets, or VADER when that model isn't installed. Shares come with 95% Wilson intervals."],
+  ["Emotion", "A DistilRoBERTa emotion model with seven emotions."],
+  ["Stance", "Favor, against or none toward a target you name, from a zero-shot DeBERTa model."],
+  ["Topics", "BERTopic for 200 posts or more, and an NMF baseline that always runs, refitted with three seeds to measure stability."],
+  ["Keyness", "The words that set one group apart, such as favor and against, or one platform and the rest."],
+  ["Networks", "A directed word-flow network and a hashtag network with communities, both saved for Gephi."],
+  ["Main headlines", "Headlines grouped into stories across outlets and ranked by how many outlets ran them."],
+  ["Robustness", "Headline shares recomputed nine ways, such as originals only, without suspect accounts or without the top five outlets."],
+];
+---
+<Base fullTitle="titus-scraper: study a hashtag across social posts and the news" title="Scraper" current="scraper" image="/og/titus-scraper.png" jsonLd={app} imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="titus-scraper collects public posts and news on a hashtag, a topic or a public account, audits the data, analyses the text and writes a news-style report. Try its analysis in your browser.">
+  <ToolNav slot="subnav" tool="scraper" current="overview" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">titus-scraper {skill.version}</p>
+      <h1 class="display">Study a hashtag across social posts and the news</h1>
+      <p class="lead">A skill for Claude, and a command-line tool for anyone. Give it a hashtag, a topic or a public account. It collects public posts and articles through official routes, checks the data, analyses the text and writes a news-style report with seven key figures and its sources.</p>
+      <div class="btn-row">
+        <a class="btn" href={u("/tools/titus-scraper/try/")}>Try it in your browser</a>
+        <a class="btn" href={u("/tools/titus-scraper/plan/")}>Plan a study</a>
+        <a class="btn" href={u("/tools/titus-scraper/install/")}>Install</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">How a study runs</h2>
+        <p class="lead">Each study gets its own folder, with a written protocol, a source registry and a log of every request.</p>
+      </div>
+      <div class="grid grid-2 how">
+        <div class="card reveal"><span class="how-n">1</span><h3 class="h3">Plan and approve</h3><p class="muted"><code>init</code> writes the protocol and <code>sources.csv</code>, and records the ethics review. You read each source's terms and approve it. A source without an approved row never runs.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><span class="how-n">2</span><h3 class="h3">Collect</h3><p class="muted">Official APIs, public feeds and sitemaps, at a polite pace. A dry run lists every host it would contact first. A source with a missing key is skipped and reported.</p></div>
+        <div class="card reveal"><span class="how-n">3</span><h3 class="h3">Audit and analyse</h3><p class="muted">The audit shows what each cleaning step removed, the gaps, the failed requests and how much a few accounts or outlets dominate. Then come sentiment, stance, topics, networks and robustness checks.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><span class="how-n">4</span><h3 class="h3">Read, write and report</h3><p class="muted">Claude reads a packet of real posts and headlines before it opens the numbers. It writes the story like a news desk would and builds the report as a PDF, Word, Markdown, web page or LaTeX file.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">Try it on this site</h2>
+        <p class="lead">Two tools run in your browser. Nothing you paste or upload leaves your computer.</p>
+      </div>
+      <div class="grid grid-2">
+        <a class="card tile tile-tall reveal" href={u("/tools/titus-scraper/try/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="12" cy="17" r="2.5" /><path d="M8.3 8.2l2.4 6.6M15.8 7.6l-2.6 7.2M8.5 7l7-0.8" /></svg>
+          <h3 class="h3">Analyse your own posts</h3>
+          <p>Paste posts or open a CSV file. See how the query dictionary matches them, the tone with 95% intervals, the most used words and hashtags, a word cloud, the word network and posts over time.</p>
+          <span class="link-arrow">Open Try it</span>
+        </a>
+        <a class="card tile tile-tall reveal" style="--d: 0.06s" href={u("/tools/titus-scraper/plan/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+          <h3 class="h3">Plan a study</h3>
+          <p>Fill in the topic, the sources, the countries and the dates. Get every command for the study, the approvals and keys it needs, and a request you can paste into Claude.</p>
+          <span class="link-arrow">Plan a study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">What the analysis covers</h2>
+        <p class="lead">Model labels are estimates, so the tool also sets up a two-coder check and corrects the shares for the model's errors.</p>
+      </div>
+      <div class="grid grid-3">
+        {analyses.map(([t, d], i) => <div class="card reveal" style={`--d: ${(i % 3) * 0.06}s`}><h3 class="h3">{t}</h3><p class="muted">{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">The report</h2>
+        <p class="lead">One file opens with a news-style post: the headline finding, the main stories, the storylines, what the news reported, where people stand, a synthesis, the limits and the ten most relevant sources.</p>
+      </div>
+      <h3 class="h3">Seven figures in every report</h3>
+      <ol class="figure-list">
+        {figures.map(([t, d]) => <li><strong>{t}.</strong> {d}</li>)}
+      </ol>
+      <p class="muted">Each figure has a caption and a plain explanation built from the data. <code>report --full</code> adds the full analysis report: the audit, every table, the validation, the methods and every source with its link.</p>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">Compare two to four topics</h2>
+        <p class="lead">Run each topic as its own study with the same sources, window and settings. <code>compare</code> then sets them side by side.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card reveal"><h3 class="h3">Size and timing</h3><p class="muted">Volume per platform, the peak weeks and how closely the two conversations move together.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Tone and stance</h3><p class="muted">Shares side by side with the difference and its 95% interval, overall and on every platform both topics share.</p></div>
+        <div class="card reveal" style="--d: 0.12s"><h3 class="h3">Where they meet</h3><p class="muted">Items found by both searches, accounts active on both (counted, never named), shared hashtags and outlets that covered both.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">Built to be used responsibly</h2>
+        <p class="lead">It reads public material only, through the routes each source offers for machines.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card reveal"><h3 class="h3">Your approval first</h3><p class="muted">Every source needs an approved row in <code>sources.csv</code> after someone reads its terms. Reddit, YouTube and the Guardian also need a named approval or licence. Collection waits for a recorded ethics review.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Limits it keeps</h3><p class="muted">It never logs in for anyone, gets around a paywall, a rate limit or a block, or ignores robots.txt. A fixed list keeps out sites whose terms forbid it, such as Reuters, AP and the BBC.</p></div>
+        <div class="card reveal"><h3 class="h3">Ordinary people stay unnamed</h3><p class="muted">Reports name and quote public figures, organisations and outlets with a link. They paraphrase ordinary users and leave out their names, because a quote can be searched back to its author.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Data that gets deleted</h3><p class="muted"><code>purge</code> honours deletion requests, <code>recheck</code> drops posts deleted since collection, and items expire after the retention period. Only the aggregate <code>public/</code> folder is meant to be shared.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">What runs in your browser, and what needs your computer</h2>
+      </div>
+      <p class="muted">Try it runs the parts of the analysis that need no download of models: the query dictionary, exact duplicates, VADER sentiment with Wilson intervals, word and hashtag counts, the word cloud, the word-flow network and the time charts. It uses the same rules as the tool.</p>
+      <p class="muted">Collection stays with you. Each source has its own terms, keys and approvals that belong to the person running the study, and the tool's ethics and approval checks only work when that person records them. The transformer models for sentiment, emotion, stance and topics are large downloads that run on your own computer. The report builder needs Python packages too.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap center">
+      <p class="small muted">Source code on <a href={skill.repoUrl}>GitHub</a>. MIT licensed. <a href={skill.releaseUrl}>{skill.version} release notes</a>.</p>
+    </div>
+  </section>
+</Base>

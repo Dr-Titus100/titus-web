@@ -1,0 +1,178 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import { u } from "../../../lib/url";
+import "../../../styles/scraper.css";
+---
+<Base fullTitle="Try titus-scraper in your browser" title="Try titus-scraper" current="scraper" image="/og/titus-scraper.png" imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="Paste posts or open a CSV file and run titus-scraper's query matching, VADER sentiment, word counts, word cloud and word network in your browser. Nothing is uploaded.">
+  <ToolNav slot="subnav" tool="scraper" current="try" />
+
+  <section class="hero tool-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">Try it</p>
+      <h1 class="h1">Analyse posts in your browser</h1>
+      <p class="lead">Paste posts or open a CSV file, such as one you exported from a study. The page matches them with the titus-scraper query dictionary and runs the lexical analysis. Your posts stay on your computer.</p>
+    </div>
+  </section>
+
+  <section class="tool-body" id="try">
+    <div class="wrap">
+      <div class="sc-grid">
+        <div class="card">
+          <h2 class="h3">1. The posts</h2>
+          <div class="segmented" role="tablist" aria-label="Where the posts come from" id="src-tabs">
+            <button role="tab" type="button" id="tab-paste" aria-selected="true" aria-controls="src-paste" data-src="paste">Paste posts</button>
+            <button role="tab" type="button" id="tab-csv" aria-selected="false" aria-controls="src-csv" data-src="csv">Open a CSV file</button>
+          </div>
+          <div id="src-paste" role="tabpanel" aria-labelledby="tab-paste" class="field" style="margin-top: 16px">
+            <label for="posts">Posts, one per line</label>
+            <textarea id="posts" spellcheck="false" placeholder="One post per line. To see posts over time, start a line with its date, as in 2026-03-02 followed by the post."></textarea>
+            <p class="sc-hint">A line can also be date, platform and text separated by tabs, as a spreadsheet copies them.</p>
+          </div>
+          <div id="src-csv" role="tabpanel" aria-labelledby="tab-csv" hidden style="margin-top: 16px">
+            <div class="field">
+              <label for="file">CSV or TSV file with a header row</label>
+              <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" />
+              <p class="sc-hint" id="file-status" role="status">The file is read on this computer and never uploaded. Up to 25 MB.</p>
+            </div>
+            <div id="csv-cols" hidden>
+              <div class="sc-row">
+                <div class="field"><label for="col-text">Text column</label><select id="col-text"></select></div>
+                <div class="field"><label for="col-date">Date column</label><select id="col-date"></select></div>
+              </div>
+              <div class="field"><label for="col-platform">Platform column</label><select id="col-platform"></select></div>
+            </div>
+          </div>
+          <button class="btn btn-small" type="button" id="load-sample">Load the sample posts</button>
+          <p class="sc-hint">The sample is 34 made-up posts and headlines about bike lanes in an imaginary city.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="h3">2. The query</h2>
+          <div class="sc-row">
+            <div class="field">
+              <label for="q-kind">Type</label>
+              <select id="q-kind"><option value="hashtag">Hashtag</option><option value="topic">Topic</option></select>
+            </div>
+            <div class="field">
+              <label for="q-value">Hashtag or topic</label>
+              <input type="text" id="q-value" spellcheck="false" placeholder="#CityBikeLanes" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="q-alias">Aliases</label>
+            <input type="text" id="q-alias" spellcheck="false" placeholder="#BikeLanes, bike lane" />
+            <p class="sc-hint">Other hashtags or phrases for the same thing, separated by commas.</p>
+          </div>
+          <div class="field">
+            <label for="q-counter">Counter-tags</label>
+            <input type="text" id="q-counter" spellcheck="false" placeholder="#NoBikeLanes" />
+            <p class="sc-hint">Opposing hashtags or phrases. Their posts are kept and reported apart.</p>
+          </div>
+          <div class="field">
+            <label for="q-exclude">False matches</label>
+            <input type="text" id="q-exclude" spellcheck="false" placeholder="bike lanes game" />
+            <p class="sc-hint">Phrases that mark a post as off topic even when it matches.</p>
+          </div>
+          <button class="btn" type="button" id="run">Analyse the posts</button>
+          <p class="sc-status" id="run-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="small muted center" style="margin-top: 24px">A CamelCase hashtag also matches its words, so #CityBikeLanes finds "city bike lanes". Case doesn't matter. The <a href={u("/tools/titus-scraper/how-to-use/")}>How to use</a> tab explains the query dictionary.</p>
+    </div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="wrap">
+      <div class="card">
+        <h2 class="h3">What matched</h2>
+        <div class="stats" id="r-summary"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only">The query dictionary</caption>
+            <thead><tr><th scope="col">Variant</th><th scope="col">Match type</th><th scope="col">Role</th></tr></thead>
+            <tbody id="r-dict"></tbody>
+          </table>
+        </div>
+        <p class="sc-hint">The tool also merges near-duplicates, sets reposts aside and keeps English posts. This page merges exact duplicates only.</p>
+      </div>
+
+      <div id="r-analysis">
+        <div class="card">
+          <h2 class="h3">Tone</h2>
+          <p class="sc-hint">VADER sentiment, the method the tool falls back to without the transformer model. A compound score of 0.05 or more counts as positive and -0.05 or less as negative. The ranges in brackets are 95% Wilson intervals.</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption class="sr-only">Share of negative, neutral and positive posts</caption>
+              <thead><tr><th scope="col">Group</th><th scope="col" class="num">Posts</th><th scope="col" class="num">Negative</th><th scope="col" class="num">Neutral</th><th scope="col" class="num">Positive</th><th scope="col">Shares</th></tr></thead>
+              <tbody id="r-sent"></tbody>
+            </table>
+          </div>
+          <p class="legend"><span><i class="neg"></i>Negative</span><span><i class="neu"></i>Neutral</span><span><i class="pos"></i>Positive</span></p>
+          <p class="sc-hint" id="r-sent-note"></p>
+        </div>
+
+        <div class="card">
+          <h2 class="h3">Over time</h2>
+          <div id="r-time">
+            <p class="sc-hint" id="r-time-bin"></p>
+            <div id="r-volume"></div>
+            <div id="r-tone-time"></div>
+          </div>
+          <p class="sc-hint" id="r-time-empty" hidden>Add dates to see posts over time. Start each line with a date, or choose a date column in your file.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2 class="h3">Most used words</h2>
+            <p class="sc-hint">Counted as the number of posts that use each word, without stop words and the query's own words.</p>
+            <ol class="hbars" id="r-terms"></ol>
+          </div>
+          <div class="card">
+            <h2 class="h3">Hashtags</h2>
+            <p class="sc-hint">Counted as the number of posts that use each one.</p>
+            <ol class="hbars" id="r-tags"></ol>
+            <p class="sc-hint" id="r-tags-empty" hidden>No hashtags in the matched posts.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px">
+          <h2 class="h3">Word cloud</h2>
+          <div id="r-cloud"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="h3">Word network</h2>
+          <p class="sc-hint">An arrow from A to B means B often follows A within three words. A thicker line means it happens more often. Larger circles are more common words.</p>
+          <div id="r-network"></div>
+          <p class="sc-hint" id="r-net-empty" hidden>Too few repeated word pairs for a network. Try more posts.</p>
+          <div class="table-scroll" id="r-flows-wrap">
+            <table class="data-table">
+              <caption class="sr-only">The strongest word flows</caption>
+              <thead><tr><th scope="col">Flow</th><th scope="col" class="num">Times</th><th scope="col" class="num">The other way</th></tr></thead>
+              <tbody id="r-flows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h3">Posts</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only">Each post with how it matched and its tone</caption>
+            <thead><tr><th scope="col">Post</th><th scope="col">Match</th><th scope="col">Tone</th><th scope="col" class="num">Copies</th></tr></thead>
+            <tbody id="r-posts"></tbody>
+          </table>
+        </div>
+        <p class="sc-hint" id="r-posts-note"></p>
+        <button class="btn btn-small" type="button" id="download">Download the results as CSV</button>
+        <p class="sc-hint">A study keeps posts private. If these are other people's posts, keep the file to yourself and share only counts and shares.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { initTry } from "../../../scripts/scraper/try";
+  initTry();
+</script>
