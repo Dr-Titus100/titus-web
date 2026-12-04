@@ -1,184 +1,224 @@
 WEBVTT
 
-NOTE Release
+NOTE Introduction
 
-00:00:00.000 --> 00:00:05.112
-Meet titus-humanizer, a new editing skill
-for Claude and ChatGPT,
+00:00:00.600 --> 00:00:05.210
+Meet titus-humanizer, an editing skill for Claude and ChatGPT.
 
-00:00:05.112 --> 00:00:07.000
-now published on GitHub.
+00:00:05.250 --> 00:00:09.290
+It edits text so it reads like a careful, plain-spoken person wrote it,
+
+00:00:09.330 --> 00:00:12.290
+and it keeps every fact, number and name.
 
 NOTE Rewrite
 
-00:00:08.000 --> 00:00:10.177
-Give it a draft that sounds like AI,
+00:00:13.240 --> 00:00:15.700
+Here's a typical AI-written sentence.
 
-00:00:10.177 --> 00:00:15.195
-and it marks each pattern that gives the
-draft away. The stock opener. The em dash.
+00:00:15.740 --> 00:00:19.690
+The skill marks the stock opener, the "it's not X, it's Y" framing,
 
-00:00:15.195 --> 00:00:18.823
-The framing that says it isn't just one
-thing, it's another.
+00:00:19.730 --> 00:00:23.150
+the em dash and the tacked-on clause at the end.
 
-00:00:18.823 --> 00:00:21.000
-And the clause tacked on at the end.
+00:00:23.190 --> 00:00:26.320
+Then it writes the plain version, with nothing added.
 
-00:00:22.000 --> 00:00:25.000
-Then it rewrites the sentence in plain
-words, and keeps every fact.
+NOTE Light edits
 
-NOTE Score
+00:00:27.270 --> 00:00:29.420
+By default, it edits lightly.
 
-00:00:27.000 --> 00:00:31.000
-Each rewrite comes with a score from zero
-to one, before and after.
+00:00:29.460 --> 00:00:33.730
+It keeps every sentence that already works, along with your word choices,
 
-00:00:32.000 --> 00:00:37.167
-This sample email from the test suite
-drops from 0.80 to 0.01,
+00:00:33.770 --> 00:00:38.400
+hedges and opinions, and changes only the wording that breaks a rule.
 
-00:00:37.167 --> 00:00:39.000
-with no patterns left.
+00:00:38.440 --> 00:00:42.650
+In this lab note, it changed three phrases and left the rest alone.
 
-00:00:39.000 --> 00:00:43.000
-The score counts writing patterns. It
-isn't an AI detector.
+00:00:42.690 --> 00:00:45.760
+Ask for a full rewrite when a model wrote the draft.
+
+00:00:45.800 --> 00:00:50.580
+After the report, it asks two or three questions about details only you know.
+
+NOTE AI-habit score
+
+00:00:51.530 --> 00:00:56.620
+Every edit ends with a report and an AI-habit score from 0 to 1.
+
+00:00:56.660 --> 00:01:00.100
+This sample email from the test suite drops
+
+00:01:00.140 --> 00:01:04.020
+from 0.80 to 0.01, with no patterns left.
+
+00:01:04.060 --> 00:01:08.810
+The report also checks sentence rhythm and shows how much of your wording it kept.
+
+00:01:08.850 --> 00:01:10.730
+The score counts writing habits.
+
+00:01:10.770 --> 00:01:12.800
+It isn't an AI detector.
 
 NOTE How it works
 
-00:00:44.000 --> 00:00:45.205
-Here's how it works.
+00:01:13.750 --> 00:01:15.500
+It works in four steps.
 
-00:00:45.205 --> 00:00:49.000
-First, it removes hidden characters, such
-as zero-width spaces.
+00:01:15.540 --> 00:01:17.710
+First, it cleans out hidden characters,
 
-00:00:50.000 --> 00:00:51.000
-It applies seven hard rules.
+00:01:17.750 --> 00:01:21.090
+such as zero-width spaces and look-alike letters.
 
-00:00:52.000 --> 00:00:56.000
-It fixes wording that's awkward, flowery,
-vague, unnecessary or illogical.
+00:01:21.130 --> 00:01:25.120
+Then it applies six hard rules: no em dashes or semicolons,
 
-00:00:57.000 --> 00:00:58.000
-It cuts story-level patterns.
+00:01:25.160 --> 00:01:29.610
+no "it's not X, it's Y", no slogans and no chatbot lines.
 
-00:00:59.000 --> 00:01:01.000
-And it scores the original and the
-rewrite.
+00:01:29.650 --> 00:01:32.660
+It fixes wording in five categories: awkward,
+
+00:01:32.700 --> 00:01:36.110
+flowery, vague, unnecessary and illogical.
+
+00:01:36.160 --> 00:01:38.390
+And it cuts story-level patterns.
 
 NOTE Stories
 
-00:01:03.000 --> 00:01:04.459
-It handles fiction, too.
+00:01:39.340 --> 00:01:42.660
+In stories, AI tends to state the moral, match the weather
 
-00:01:04.459 --> 00:01:07.436
-Using the StoryScope study of AI-written
-stories,
+00:01:42.700 --> 00:01:46.790
+to the mood and show fear through a stack of body sensations.
 
-00:01:07.436 --> 00:01:11.873
-it cuts weather that mirrors the mood,
-fear told through body sensations,
+00:01:46.830 --> 00:01:51.470
+The skill cuts those and keeps the writer's real names and odd details.
 
-00:01:11.873 --> 00:01:14.000
-and morals the narrator spells out.
+NOTE Modes
 
-00:01:15.000 --> 00:01:18.000
-The rewrite keeps her decision and names
-the feeling plainly.
+00:01:52.420 --> 00:01:54.290
+You can also ask for a mode.
 
-NOTE Formats
+00:01:54.330 --> 00:01:58.010
+Short and simple uses small words and short sentences.
 
-00:01:20.000 --> 00:01:24.483
-Use it on emails, reports, slide decks,
-résumés, papers and more.
+00:01:58.050 --> 00:02:03.100
+Feedback only quotes each problem and asks a question, so you can fix it yourself.
 
-00:01:24.483 --> 00:01:28.000
-Résumé date ranges and bullets come
-through intact.
+00:02:03.140 --> 00:02:05.640
+The rarity check measures less common words,
+
+00:02:05.680 --> 00:02:09.300
+and rare-word boost swaps vague words for exact ones.
+
+00:02:09.340 --> 00:02:12.890
+Paraphrase restates a text in new words and a new order.
+
+00:02:12.930 --> 00:02:15.810
+And target length fits a text to an exact length
+
+00:02:15.850 --> 00:02:19.380
+or under a limit, in characters, words or pages.
+
+NOTE Paraphrase and length
+
+00:02:20.320 --> 00:02:23.440
+Here, a survey summary is paraphrased with every
+
+00:02:23.470 --> 00:02:27.220
+number kept, then cut to exactly 300 characters.
+
+NOTE Formats and files
+
+00:02:28.180 --> 00:02:31.820
+It works on emails, reports, slide decks, résumés, papers,
+
+00:02:31.860 --> 00:02:36.170
+cover letters, personal statements, blog posts and fiction.
+
+00:02:36.210 --> 00:02:42.120
+Every mode works on pasted text or on a PDF, Word, Markdown or LaTeX file.
+
+00:02:42.160 --> 00:02:46.050
+You get back the same kind of file, with its formatting kept.
+
+00:02:46.090 --> 00:02:49.530
+A PDF comes back as a Word or Markdown file.
+
+NOTE Try it online
+
+00:02:50.480 --> 00:02:55.570
+To try it without installing anything, use the free checker on Titus's website.
+
+00:02:55.610 --> 00:02:58.860
+It scores text in your browser, and the rewrite page
+
+00:02:58.900 --> 00:03:02.600
+works with your own Gemini, Claude or OpenAI key.
 
 NOTE Easiest install
 
-00:01:29.000 --> 00:01:34.537
-The simplest way to install is to copy
-this repository's link into Claude,
+00:03:03.550 --> 00:03:08.570
+The simplest way to install is to copy the repository's link into Claude,
 
-00:01:34.537 --> 00:01:40.000
-Claude Code, ChatGPT, or Codex, and ask it
-to help you install the skill.
+00:03:08.610 --> 00:03:14.100
+Claude Code, ChatGPT or Codex and ask it to help you install the skill.
 
-00:01:40.000 --> 00:01:42.273
+00:03:14.140 --> 00:03:16.160
 It will handle the installation for you,
 
-00:01:42.273 --> 00:01:45.000
-or walk you through any step it can't do
-itself.
-
-00:01:45.000 --> 00:01:48.000
-To install it yourself, follow the steps
-that come next.
+00:03:16.200 --> 00:03:19.270
+or walk you through any step it can't do itself.
 
 NOTE Install in the app
 
-00:01:50.000 --> 00:01:52.065
-To install it in the Claude app,
+00:03:20.220 --> 00:03:25.830
+To install it yourself, download titus-humanizer.zip from the Releases page.
 
-00:01:52.065 --> 00:01:56.000
-first download the zip file from the
-Releases page on GitHub.
+00:03:25.870 --> 00:03:31.430
+In Claude, open Settings, then Capabilities, and turn on Create and edit files.
 
-00:01:56.000 --> 00:02:00.000
-In Settings, open Capabilities, and turn
-on Create and edit files.
+00:03:31.470 --> 00:03:34.230
+Open Plugins, then Skills, choose Upload a skill,
 
-00:02:00.000 --> 00:02:02.092
-Then open Customize, then Skills.
+00:03:34.270 --> 00:03:37.000
+select the zip and turn the skill on.
 
-00:02:02.092 --> 00:02:06.718
-Click plus, choose Create skill, then
-Upload a skill, and select the zip.
+00:03:37.250 --> 00:03:41.740
+In ChatGPT, go to Skills, select Create, then Upload from your computer,
 
-00:02:06.718 --> 00:02:09.000
-Turn the skill on, and you're ready.
-
-00:02:09.000 --> 00:02:11.824
-In ChatGPT, go to Skills, select Create,
-
-00:02:11.824 --> 00:02:15.000
-and upload the same zip without unzipping
-it.
-
-00:02:16.000 --> 00:02:17.856
-If your plan doesn't support skills,
-
-00:02:17.856 --> 00:02:21.000
-you can build a Custom GPT from the
-instructions in the repo.
+00:03:41.780 --> 00:03:45.210
+and choose the same zip without unzipping it.
 
 NOTE Install from the command line
 
-00:02:23.000 --> 00:02:23.852
-In Claude Code,
+00:03:46.160 --> 00:03:51.790
+In Claude Code, add the repository as a plugin marketplace and install the plugin.
 
-00:02:23.852 --> 00:02:28.000
-two commands add the repo as a plugin
-marketplace and install the plugin.
+00:03:51.830 --> 00:03:54.140
+In Codex, clone the repository and copy
 
-00:02:29.000 --> 00:02:30.486
-For Codex, clone the repo,
+00:03:54.180 --> 00:03:57.640
+the skill folder into your agents skills folder.
 
-00:02:30.486 --> 00:02:35.000
-and copy the skill folder into the agents
-skills folder in your home directory.
+00:03:57.680 --> 00:04:00.340
+If your plan has no skills, build a Custom
+
+00:04:00.380 --> 00:04:03.800
+GPT from the instructions in the repository.
 
 NOTE Get it
 
-00:02:37.000 --> 00:02:41.683
-titus-humanizer works in Claude, Claude
-Code, ChatGPT and Codex.
+00:04:04.750 --> 00:04:07.720
+titus-humanizer is free under the MIT license.
 
-00:02:41.683 --> 00:02:46.000
-It's free under the MIT license, and the
-link is on screen.
+00:04:07.760 --> 00:04:08.870
+Get it on GitHub.
