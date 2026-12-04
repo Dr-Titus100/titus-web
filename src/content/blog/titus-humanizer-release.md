@@ -115,11 +115,18 @@ You don't need Claude or ChatGPT to start.
 - **The Checker** at [titusnyarkonde.com](https://titusnyarkonde.com/tools/titus-humanizer/checker/) scores any text, marks each pattern where it appears and removes hidden characters. It runs in your browser with no account, and your text never leaves your computer.
 - **The Rewrite page** sends your draft and the full rulebook to Gemini, Claude or OpenAI with your own API key, then scores the original and the result. You can ask for a light edit, a full rewrite, a paraphrase, a review or feedback only. Google's free tier costs nothing, though Google may use free-tier text to improve its products.
 - **Any chatbot.** Copy the rulebook from the site into Gemini, Copilot, Perplexity or whatever you already use, and ask it to humanize your text. A short version fits assistants with message limits.
-- **Install it.** The simplest way is to give Claude, Claude Code, ChatGPT or Codex the repository link, https://github.com/Dr-Titus100/titus-humanizer.git, and ask it to install the skill. Each release also includes `titus-humanizer.zip`, which you can upload in claude.ai under Plugins > Skills or in the ChatGPT app under Skills. In Claude Code, it installs as a plugin:
+- **Install it.** The simplest way is to give Claude, Claude Code, ChatGPT or Codex the repository link, https://github.com/Dr-Titus100/titus-humanizer.git, and ask it to install the skill. Each release also includes `titus-humanizer.zip`, which you can upload in claude.ai under Plugins > Skills or in ChatGPT under Plugins > Skills. In Claude Code, it installs as a plugin:
 
 ```
 /plugin marketplace add Dr-Titus100/titus-humanizer
 /plugin install titus-humanizer@titus-humanizer
+```
+
+Codex installs it as a plugin too:
+
+```
+codex plugin marketplace add Dr-Titus100/titus-humanizer
+codex plugin add titus-humanizer@titus-humanizer
 ```
 
 The README has the full steps for each, plus a Custom GPT setup for plans without skills. A Custom GPT now takes three Knowledge files: the rules, the script and the word list for the rarity check.

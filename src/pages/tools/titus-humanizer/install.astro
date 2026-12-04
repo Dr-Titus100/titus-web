@@ -71,12 +71,21 @@ const platforms = [
 
       <div class="card platform" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-p-chatgpt" tabindex="0" hidden>
         <h3 class="h3">ChatGPT</h3>
+        <p class="muted platform-intro">ChatGPT has two ways in. If neither is open to your plan, build the Custom GPT below.</p>
+        <h4 class="h4 gpt-h">Upload the skill</h4>
         <ol class="steps">
           <li>Download <a href={skill.zipUrl}>titus-humanizer.zip</a>. Keep it zipped.</li>
-          <li>In the ChatGPT app, go to Skills and select Create.</li>
-          <li>Select "Upload from your computer" and choose the zip.</li>
+          <li>In the sidebar, select Plugins and open the Skills tab.</li>
+          <li>Select Add, then "Upload from your computer", and choose the zip.</li>
         </ol>
         <p class="small muted">OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and an admin may need to turn them on. OpenAI's guide is <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a>.</p>
+        <h4 class="h4 gpt-h">Or install the plugin in the desktop app</h4>
+        <ol class="steps">
+          <li>In Work mode, open the Plugins Directory.</li>
+          <li>Select Add, then Add Marketplace, and enter <code>Dr-Titus100/titus-humanizer</code>.</li>
+          <li>Install Titus Humanizer from its own source. Restart the app if it doesn't appear.</li>
+        </ol>
+        <p class="small muted">If you already added the marketplace in Codex, the source is there already. The plugin isn't in OpenAI's public Plugins Directory, so ChatGPT on the web can't find it in a search.</p>
         <h4 class="h4 gpt-h">No skills on your plan? Build a Custom GPT.</h4>
         <ol class="steps">
           <li>Paste the <a href={u("/skills/titus-humanizer/gpt-instructions.md")}>short instructions</a> into the Instructions field.</li>
@@ -105,9 +114,22 @@ cp -r titus-humanizer/skills/titus-humanizer ~/.claude/skills/</code></pre>
 
       <div class="card platform" id="p-codex" role="tabpanel" aria-labelledby="tab-p-codex" tabindex="0" hidden>
         <h3 class="h3">Codex</h3>
-        <p class="muted platform-intro">Codex loads skills from <code>~/.agents/skills</code> in your home folder, or from <code>.agents/skills</code> inside a project:</p>
+        <p class="muted platform-intro">Add the repository as a plugin marketplace and install the plugin:</p>
         <div class="copy-block">
-          <div class="copy-head"><span>Terminal</span><button class="btn btn-small" data-copy-from="#cx1">Copy</button></div>
+          <div class="copy-head"><span>Plugin commands</span><button class="btn btn-small" data-copy-from="#cx0">Copy</button></div>
+          <pre><code id="cx0">codex plugin marketplace add Dr-Titus100/titus-humanizer
+codex plugin add titus-humanizer@titus-humanizer</code></pre>
+        </div>
+        <p class="muted">To install it from a menu instead, run the first command, then:</p>
+        <ol class="steps">
+          <li>Run <code>codex</code> in your terminal to start a Codex session.</li>
+          <li>Type <code>/plugins</code> to open the plugin browser, which lists plugins by marketplace.</li>
+          <li>Find Titus Humanizer under its own marketplace of the same name, and install it.</li>
+        </ol>
+        <p class="small muted">To update it later, run <code>codex plugin marketplace upgrade titus-humanizer</code>. OpenAI's guide is <a href="https://developers.openai.com/plugins/build/plugins">Package your plugin</a>.</p>
+        <p class="muted">Or copy the skill folder in by hand. Codex loads skills from <code>~/.agents/skills</code> in your home folder, or from <code>.agents/skills</code> inside a project:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Manual install</span><button class="btn btn-small" data-copy-from="#cx1">Copy</button></div>
           <pre><code id="cx1">git clone https://github.com/Dr-Titus100/titus-humanizer.git
 mkdir -p ~/.agents/skills
 cp -r titus-humanizer/skills/titus-humanizer ~/.agents/skills/</code></pre>
