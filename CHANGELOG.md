@@ -2,8 +2,38 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-04
+
+- titus-scraper has its own part of the site. The Tools page lists it, a Scraper menu item sits after Humanizer, and six tabs explain it: Overview, How to use, Plan a study, Try it, Sources and Install. The site pins v2.4.0 (SKILL.md and the script) with checksums.
+- Try it runs the tool's query dictionary, VADER sentiment with Wilson intervals, word and hashtag counts, a word cloud, the word-flow network and the time charts on posts you paste or open from a CSV file. Plan a study builds every command for a study, the approvals and keys it needs, and a request to paste into Claude. Both run in the browser and send nothing.
+- The Privacy and Terms pages have titus-scraper sections, and the footer, the site map and the link preview image cover the new pages.
+- The Scraper Overview and Install pages show the titus-scraper tour video, with a Watch the tour button and a transcript built from its captions file.
+- The Scraper Install page's Codex tab leads with the plugin commands from the re-released v2.4.0, then the `/plugins` menu route and the manual copy. The ChatGPT tab has the Plugins > Skills upload and the desktop app's marketplace install. The pinned checksums still match the new tag.
+- The site uses titus-humanizer v1.5.0. The Overview lists the Paraphrase and Target length modes and file support, and the Rewrite page has a Paraphrase option.
+- The Humanizer Install page matches the re-released v1.5.0. The Codex tab gives the plugin commands and the `/plugins` menu route before the manual copy, and the ChatGPT tab gives the Plugins > Skills upload and the desktop app's marketplace install.
+- The Claude install step for both skills reads: Click the "Add" button, then "Upload plugin", then "Plugin file", and select the zip.
+- The Humanizer Overview and the release post open with the default (a light edit, hidden-character cleanup and the AI-habit score before and after) and list all seven modes, with Review mode added.
+- The titus-humanizer release post has the updated text for v1.5.0, a new highlights GIF under a new file name so caches load it, the dates I wrote and updated it, the Codex commands, and all 13 requests from the README.
+- The Humanizer tour video is the new 4:13 cut with captions in the picture, a 720p copy for phones, a new poster and a transcript built from the captions file. The poster and both video files carry a short hash of their contents in the address, so a browser that saved an old copy fetches the new one.
+- The Sankofa Snake video has a "Read the transcript" panel, built from its captions file.
+- The footer has a Sankofa Snake column with About the game, Play game and How to play. The game moved out of Work and writing, so it isn't listed twice.
+- Experience: the reconciliation tool cut processing to under 1 minute, I built the chatbot in Python with NLP, the hospital internship and both teaching assistant roles have new duties, and the DOE funding, the WASSCE award and the 2024 Graduate Showcase poster have their months.
+
+## 2026-12-02
+
+- The site uses titus-humanizer v1.4.0, with new checksums, and serves its word list (`common_words.txt`) for the Custom GPT setup. The Install page has the Custom GPT upload it as a third Knowledge file, with credit to wordfreq.
+- The Checker and its highlights print "AI vocabulary" and "passive voice" with "(check in context)", as the script does. Passive voice no longer gets the hard-rule color, and the new "bare feeling line" pattern gets the story-pattern color.
+- The Overview describes light edits by default, the six hard rules, the follow-up questions and the Feedback, Short and simple, word rarity and Rare-word boost modes. The site calls the score the AI-habit score.
+- The Rewrite page offers a light edit, a full rewrite and Feedback, and tells the model to skip the follow-up questions, since it can't send answers back.
+- The email and story examples follow the v1.4.0 README and come from the new script. The release post says the latest version is v1.4.0.
+
+## 2026-12-01
+
+- Experience lists the published HPC training pilot study (Journal of Computational Science Education, 17(2), 10-19, November 2026) with its DOI link. It was under "In preparation" before.
+
 ## 2026-11-30
 
+- The titus-humanizer release post says v1.3.0.
 - The site uses titus-humanizer v1.3.0. The release adds a Short and simple mode, with small words, short sentences and three bullets at most, plus rules for everyday words and no filler. The Any chatbot page and the Rewrite page send the new rules.
 - The v1.3.0 script skips links and file paths in the score and writes the "Left as-is and not scored" line itself, so I removed the site's own copy of both from `public/js/titus_glue.py`. The Checker, the demo and the examples show the same scores and lines as before.
 
