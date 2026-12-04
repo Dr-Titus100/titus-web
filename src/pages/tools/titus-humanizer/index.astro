@@ -108,7 +108,7 @@ const app = {
     <div class="wrap">
       <div class="section-head">
         <h2 class="h2">It works on almost anything you write</h2>
-        <p class="lead">Emails, reports, slide decks, résumés, papers, cover letters, personal statements, blog posts and fiction.</p>
+        <p class="lead">Emails, reports, slide decks, résumés, papers, cover letters, personal statements, blog posts and fiction. In Claude and ChatGPT it also edits files (plain text, Markdown, LaTeX, Word and PDF) and keeps their formatting. A PDF comes back as a Word or Markdown file.</p>
       </div>
       <div class="grid grid-3">
         <div class="card reveal"><h3 class="h3">Six hard rules</h3><p class="muted">No em dashes or semicolons, no "it's not X, it's Y", no commands as titles, no slogans and no chatbot phrases. Passive voice is a judgment call, allowed where the genre expects it.</p></div>
@@ -131,6 +131,8 @@ const app = {
         <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Short and simple</h3><p class="muted">Small words, short sentences and no filler, for text that has to be easy to read. Short sentences may not suit formal writing.</p></div>
         <div class="card reveal"><h3 class="h3">Word rarity check</h3><p class="muted">It reports the share of words outside the 5,000 most common English words, before and after an edit. On its own, the check reports and changes nothing.</p></div>
         <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Rare-word boost</h3><p class="muted">For a text of 100 words or more with under 8% rare words, it swaps a few vague common words for exact, less common ones. It changes at most one word per sentence and lists each change.</p></div>
+        <div class="card reveal"><h3 class="h3">Paraphrase</h3><p class="muted">It restates a text in new words and a new order, much like QuillBot, and keeps every fact, number, name and citation. It adds no claims and still follows the hard rules.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Target length</h3><p class="muted">It edits, rewrites or paraphrases a text to an exact length or under a limit, in characters, words or pages. It cuts padding first and never invents content to reach a longer target.</p></div>
       </div>
     </div>
   </section>

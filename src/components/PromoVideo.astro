@@ -7,9 +7,9 @@ import { u } from "../lib/url";
 // label and length. Each video needs NAME.mp4, NAME-720p.mp4 and NAME-poster.jpg in public/media.
 // A NAME.en.vtt file is optional and adds the transcript panel.
 interface Props { name?: string; label?: string; length?: string; meta?: string }
-const { name = "titus-humanizer-promo", label = "titus-humanizer tour video", length = "2 minutes 49 seconds", meta } = Astro.props;
+const { name = "titus-humanizer-promo", label = "titus-humanizer tour video", length = "4 minutes 13 seconds", meta } = Astro.props;
 
-// Phones and small windows get the 720p file (about 3.7 MB). Wider screens get the 1080p file (about 8 MB).
+// Phones and small windows get the 720p file (about 6.6 MB). Wider screens get the 1080p file (about 11.6 MB).
 // The captions are burned into the video itself, so they show in every player with nothing to switch on.
 // The WebVTT file holds the same lines with their timings. The page builds the "Read the transcript"
 // panel from it. It isn't loaded as a captions track, since that would show every line twice.

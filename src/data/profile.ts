@@ -92,7 +92,8 @@ export const roles: Role[] = [
     dates: "Fall 2023 – Spring 2024",
     tag: "teaching",
     points: [
-      "Led tutorials and lab sessions for students in scientific computing and cosmology.",
+      "Led Python lab sessions and tutorials for students in scientific computing and cosmology.",
+      "Held weekly office hours to work through the problems students ran into.",
       "Graded assignments and quizzes.",
     ],
   },
@@ -118,10 +119,10 @@ export const roles: Role[] = [
     points: [
       "Built a churn propensity model for micro-credit and mobile-loan customers that scored each customer's probability of leaving with a 0.986 AUC. I compared seven classifiers (XGBoost, AdaBoost, random forest, extra trees, decision tree, k-NN and a multilayer perceptron), and the bank adopted the model for internal use.",
       "Built a dashboard the customer service team used to answer customers who called to ask why the bank had rejected their loan application. Customers who disputed a score went to an operations team for case-by-case review.",
-      "Cleared about six months of reconciliation backlog with an automated bank reconciliation tool in R, which cut processing time from 30–45 minutes per file to under 10 seconds.",
+      "Cleared about six months of reconciliation backlog with an automated bank reconciliation tool in R, which cut processing time from 30–45 minutes per file to under 1 minute.",
       "Built R Shiny dashboards for the customer service, operations and credit risk departments, including a social media dashboard that tracked engagement and customer sentiment.",
       "Built a Python transcription tool that turns audio recordings into PDF or Word documents. Human Resources used it to transcribe recordings of disciplinary proceedings.",
-      "Built an R Shiny chatbot that answers routine customer service questions, and wrote user documentation for each tool I deployed.",
+      "Built a chatbot in Python with natural language processing (NLP) that answers routine customer service questions, and wrote user documentation for each tool I deployed.",
     ],
   },
   {
@@ -146,6 +147,7 @@ export const roles: Role[] = [
     points: [
       "Led tutorials in econometrics, probability and the R programming language.",
       "Helped five students with their undergraduate projects.",
+      "Graded assignments and quizzes.",
       "Helped run the department's daily administration.",
     ],
   },
@@ -158,6 +160,8 @@ export const roles: Role[] = [
     points: [
       "Filed health insurance claims and kept daily records of patients.",
       "Assigned wards and bed numbers to admitted patients.",
+      "Entered patients' diagnoses and prescriptions into HAMS, the hospital's records system, so they could collect their drugs at the pharmacy.",
+      "Checked patients' health insurance records to see whether they had to pay certain fees.",
     ],
   },
   {
@@ -243,7 +247,7 @@ export const talks = [
   ["Dec 2024", "Lightning talk and e-poster, AGU Annual Meeting, Washington, DC"],
   ["Nov 2024", "Attendee, Supercomputing (SC24), Atlanta"],
   ["Jul 2024", "Poster, International HPC Summer School, Kobe, Japan"],
-  ["2024", "Poster on dark matter halo mass calibration, BSU Graduate Showcase"],
+  ["Apr 2024", "Poster on dark matter halo mass calibration, BSU Graduate Showcase"],
   ["Nov 2023", "Coach and mentor, SCUDEM VIII 2023 modeling challenge"],
   ["Jun 2023", "Attendee, Cluster Cosmology Workshop, University of Arizona"],
   ["Jun 2023", "Attendee, Cosmology Summer School, University of Michigan"],
@@ -267,12 +271,12 @@ export const leadership = [
 
 export const awards = [
   ["Dec 2025", "Bronco Spirit Award for academic excellence and leadership, Boise State University"],
-  ["2021", "U.S. Department of Energy funding (Grant DE-SC0021916) for my Ph.D."],
+  ["Aug 2021", "U.S. Department of Energy funding (Grant DE-SC0021916) for my Ph.D."],
   ["Mar 2020", "IBM certificates in Data Science, Machine Learning and Deep Learning"],
   ["Feb 2020", "Dataquest certificate in Data Science"],
   ["Aug 2019", "Mastercard Foundation Scholar, fully funded M.Sc. at AIMS Rwanda"],
   ["Nov 2018", "Prudential Actuarial Support Scheme (PASS) award for excellence in Actuarial Science, Ghana"],
-  ["2013", "Overall best student in the West African Senior School Certificate Examination (WASSCE), Business Senior High School (BISCO), Tamale, Ghana"],
+  ["Nov 2013", "Overall best student in the West African Senior School Certificate Examination (WASSCE), Business Senior High School (BISCO), Tamale, Ghana"],
 ];
 
 export const skills = [
