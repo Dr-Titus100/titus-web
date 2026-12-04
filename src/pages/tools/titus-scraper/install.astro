@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ToolNav from "../../../components/ToolNav.astro";
+import PromoVideo from "../../../components/PromoVideo.astro";
 import { u } from "../../../lib/url";
 import skills from "../../../data/skills.generated.json";
 import "../../../styles/scraper.css";
@@ -23,6 +24,7 @@ const platforms = [
       <p class="lead">One zip file works in claude.ai, the Claude desktop app and ChatGPT. Claude Code and Codex install it from GitHub, and the command line needs Python 3.10 or newer. For a full study, run it on your own computer, where it can reach every source.</p>
       <div class="btn-row">
         <a class="btn" href={skill.zipUrl}>Download titus-scraper.zip</a>
+        <a class="btn" href="#video">Watch the tour</a>
         <a class="btn" href={skill.releaseUrl}>{skill.version} release notes</a>
       </div>
     </div>
@@ -38,6 +40,7 @@ const platforms = [
           <div class="copy-head"><span>Repository link</span><button class="btn btn-small" type="button" data-copy-from="#repo-link">Copy</button></div>
           <pre><code id="repo-link">{skill.repoUrl}.git</code></pre>
         </div>
+        <p class="small muted">To install it yourself, follow the steps below. A video tour of every feature is further down.</p>
       </div>
     </div>
   </section>
@@ -60,7 +63,7 @@ const platforms = [
         <ol class="steps">
           <li>Download <a href={skill.zipUrl}>titus-scraper.zip</a>. Keep it zipped.</li>
           <li>In Settings, open Capabilities and turn on "Create and edit files". Older layouts call it "Code execution and file creation".</li>
-          <li>Open <a href="https://claude.ai/customize/skills">Plugins, then Skills</a>. Choose the + button, then Create skill, then Upload a skill, and select the zip.</li>
+          <li>Open <a href="https://claude.ai/customize/skills">Plugins, then Skills</a>. Click the "Add" button, then "Upload plugin", then "Plugin file", and select the zip.</li>
           <li>Turn the skill on. Then ask, for example, "Use titus-scraper to study #BlackLivesMatter on Bluesky, Mastodon, GDELT and GhanaWeb over the last six months".</li>
         </ol>
         <p class="small muted">Claude's code sandbox can limit which websites the tool reaches. For a full study, Claude Code, Codex or the command line on your own computer works best.</p>
@@ -85,24 +88,46 @@ cp -r titus-scraper/skills/titus-scraper ~/.claude/skills/</code></pre>
 
       <div class="card platform" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-p-chatgpt" tabindex="0" hidden>
         <h3 class="h3">ChatGPT</h3>
+        <p class="muted platform-intro">ChatGPT has two ways in.</p>
+        <h4 class="h4 gpt-h">Upload the skill</h4>
         <ol class="steps">
           <li>Download <a href={skill.zipUrl}>titus-scraper.zip</a>. Keep it zipped.</li>
-          <li>In the ChatGPT app, go to Skills and select Create.</li>
-          <li>Select "Upload from your computer" and choose the zip.</li>
+          <li>In the sidebar, select Plugins and open the Skills tab.</li>
+          <li>Select Add, then "Upload from your computer", and choose the zip.</li>
         </ol>
-        <p class="small muted">OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and an admin may need to turn them on. ChatGPT's code environment can also limit which websites the tool reaches. OpenAI's guide is <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a>.</p>
+        <p class="small muted">OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and an admin may need to turn them on. OpenAI's guide is <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a>.</p>
+        <h4 class="h4 gpt-h">Or install the plugin in the desktop app</h4>
+        <ol class="steps">
+          <li>In Work mode, open the Plugins Directory.</li>
+          <li>Select Add, then Add Marketplace, and enter <code>Dr-Titus100/titus-scraper</code>.</li>
+          <li>Install Titus Scraper from its own source. Restart the app if it doesn't appear.</li>
+        </ol>
+        <p class="small muted">If you already added the marketplace in Codex, the source is there already. The plugin isn't in OpenAI's public Plugins Directory, so ChatGPT on the web can't find it in a search. ChatGPT's code environment can also limit which websites the tool reaches.</p>
       </div>
 
       <div class="card platform" id="p-codex" role="tabpanel" aria-labelledby="tab-p-codex" tabindex="0" hidden>
         <h3 class="h3">Codex</h3>
-        <p class="muted">Codex loads skills from <code>~/.agents/skills</code> in your home folder, or from <code>.agents/skills</code> inside a project:</p>
+        <p class="muted platform-intro">Add the repository as a plugin marketplace and install the plugin:</p>
         <div class="copy-block">
-          <div class="copy-head"><span>Terminal</span><button class="btn btn-small" type="button" data-copy-from="#cx1">Copy</button></div>
+          <div class="copy-head"><span>Plugin commands</span><button class="btn btn-small" type="button" data-copy-from="#cx0">Copy</button></div>
+          <pre><code id="cx0">codex plugin marketplace add Dr-Titus100/titus-scraper
+codex plugin add titus-scraper@titus-scraper</code></pre>
+        </div>
+        <p class="muted">To install it from a menu instead, run the first command, then:</p>
+        <ol class="steps">
+          <li>Run <code>codex</code> in your terminal to start a Codex session.</li>
+          <li>Type <code>/plugins</code> to open the plugin browser, which lists plugins by marketplace.</li>
+          <li>Find Titus Scraper under its own marketplace of the same name, and install it.</li>
+        </ol>
+        <p class="small muted">To update it later, run <code>codex plugin marketplace upgrade titus-scraper</code>. OpenAI's guide is <a href="https://developers.openai.com/plugins/build/plugins">Package your plugin</a>.</p>
+        <p class="muted">Or copy the skill folder in by hand. Codex loads skills from <code>~/.agents/skills</code> in your home folder, or from <code>.agents/skills</code> inside a project:</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>Manual install</span><button class="btn btn-small" type="button" data-copy-from="#cx1">Copy</button></div>
           <pre><code id="cx1">git clone {skill.repoUrl}.git
 mkdir -p ~/.agents/skills
 cp -r titus-scraper/skills/titus-scraper ~/.agents/skills/</code></pre>
         </div>
-        <p class="small muted">Then install the Python packages, as on the Command line tab. The collectors read websites, so allow network access when Codex asks. OpenAI's guide is <a href="https://developers.openai.com/codex/build-skills">Build skills</a>.</p>
+        <p class="small muted">Either way, install the Python packages next, as on the Command line tab. The collectors read websites, so allow network access when Codex asks. OpenAI's guide is <a href="https://developers.openai.com/codex/build-skills">Build skills</a>.</p>
       </div>
 
       <div class="card platform" id="p-cli" role="tabpanel" aria-labelledby="tab-p-cli" tabindex="0" hidden>
@@ -132,7 +157,17 @@ conda activate titus-scraper</code></pre>
     </div>
   </section>
 
-  <section class="section section-soft">
+  <section class="section section-soft" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The tour</p>
+        <h2 class="h2">Every feature in four and a half minutes</h2>
+      </div>
+      <PromoVideo name="titus-scraper-promo" label="titus-scraper tour video" length="4 minutes 29 seconds" />
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap wrap-narrow">
       <div class="section-head">
         <h2 class="h2">The files on their own</h2>
@@ -149,6 +184,8 @@ conda activate titus-scraper</code></pre>
 <style>
   .platform-tabs { margin-bottom: 32px; }
   .platform .steps { margin-top: 24px; }
+  .platform-intro { margin: 12px 0 0; }
+  .gpt-h { margin: 32px 0 12px; }
 </style>
 <script>
   import { initTabs } from "../../../scripts/tabs";

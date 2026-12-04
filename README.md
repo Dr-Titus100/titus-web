@@ -118,6 +118,8 @@ ffmpeg -i new.mp4 -vf scale=-2:720 -c:v libx264 -preset slow -crf 26 -pix_fmt yu
 
 If you replace the video, update the captions file in the same commit.
 
+The titus-scraper tour (`titus-scraper-promo`) and the Sankofa Snake video (`sankofa-snake-promo`) work the same way, each with its own `.en.vtt` file. Pass the file name to `<PromoVideo name="..." />`. Each captions file was made from the Markdown captions table that comes with the video: every `## N. Title` heading becomes a `NOTE Title` line and every table row becomes a cue.
+
 ## Adding posts, pages and tools
 
 - **A blog post.** Copy `src/content/blog/_template.md` to a new file without the underscore, such as `my-first-post.md`, fill it in and set `draft: false`. It appears at `/blog/my-first-post/`, and the home page lists the three newest posts. List its topics in `tags`, such as `tags: ["Research", "AI"]`, and reuse tags that exist when they fit. Tag names and colors are in `src/lib/tags.ts`. For a story, also set `fiction: true`, and the post shows a "Fiction" tag everywhere it appears.

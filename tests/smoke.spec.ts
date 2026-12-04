@@ -700,3 +700,31 @@ test("Plan a study quotes hashtags for the shell and lists the approvals", async
   await expect(page.locator("#plan-todo")).toContainText("Reddit for Researchers");
   await expect(page.locator("#plan-prompt")).toContainText("I need about 100 posts in total.");
 });
+
+test("the footer has a column for each tool and the game", async ({ page }) => {
+  await page.goto("");
+  const cols = page.locator(".footer-col summary");
+  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Elsewhere"]);
+  const game = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Sankofa Snake" }) });
+  await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play"]);
+});
+
+test("the Scraper tour and the Sankofa Snake video have a transcript", async ({ page }) => {
+  const videos: [string, RegExp, RegExp][] = [
+    ["tools/titus-scraper/", /titus-scraper-promo-poster\.jpg/, /Meet titus-scraper/],
+    ["tools/titus-scraper/install/", /titus-scraper-promo-poster\.jpg/, /Meet titus-scraper/],
+    ["games/sankofa-snake/", /sankofa-snake-promo-poster\.jpg/, /Meet Sankofa Snake/],
+  ];
+  for (const [path, poster, words] of videos) {
+    await page.goto(path);
+    await expect(page.locator("#video video"), path).toHaveAttribute("poster", poster);
+    await page.locator("#transcript summary").click();
+    await expect(page.locator("#transcript .transcript-body"), path).toContainText(words);
+  }
+});
+
+test("the Scraper's Codex tab has the plugin commands", async ({ page }) => {
+  await page.goto("tools/titus-scraper/install/");
+  await page.getByRole("tab", { name: "Codex" }).click();
+  await expect(page.locator("#cx0")).toHaveText("codex plugin marketplace add Dr-Titus100/titus-scraper\ncodex plugin add titus-scraper@titus-scraper");
+});
