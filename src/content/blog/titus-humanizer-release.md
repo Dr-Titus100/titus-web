@@ -139,11 +139,13 @@ Once installed, you use it by asking:
 - "Rewrite this and tell me what you changed" adds a list of changes.
 - "Does this sound like AI?" returns a review that quotes each problem, names its category and gives a plainer version.
 - "Give me feedback only" quotes each problem with a question that helps you fix it yourself.
+- "Here's my revised draft" after a review returns the old and new scores and says which problems the revision fixed, which remain and which are new.
 - "Keep it short and simple" returns short sentences in small words.
 - "Check word rarity" reports the share of less common words before and after an edit.
 - "Use less common words" swaps vague common words for exact ones and lists each swap.
 - "Paraphrase this" restates the text in new words and keeps every fact.
 - "Cut this to 1,000 words" or "Make it exactly 500 characters" fits the text to that length.
+- Any of these with a PDF, Word, Markdown or LaTeX file attached gives the same result back as the same kind of file, with its formatting kept. A PDF comes back as a Word or Markdown file.
 - "Do a deeper rewrite of this story" allows the structural changes.
 
 ## What the score measures
