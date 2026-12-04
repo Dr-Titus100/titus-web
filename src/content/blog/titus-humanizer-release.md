@@ -54,8 +54,9 @@ Without dashes and semicolons, text can slide into commas and periods alone, so 
 
 ## Modes you can ask for
 
-Each mode runs for the request where you ask for it, unless you ask the skill to keep it on.
+With no mode named, the skill does its default: a light edit, hidden-character cleanup and the AI-habit score before and after. It has seven modes. Each one applies only to the request where you ask for it, unless you ask the skill to keep it on.
 
+- **Review.** Ask "Does this sound like AI?" or "Review this", and it gives the score, then lists each problem with the exact words, where they are, the category and a plainer version. It rewrites nothing and notes what already works. Bring back a revised draft, and it gives the old and new scores and says which problems are fixed, which remain and which are new.
 - **Feedback.** It quotes each problem and asks a question you can answer, with no replacement wording, so you can revise the text yourself.
 - **Short and simple.** Small words, short sentences, no filler and lists of three bullets at most, for text that has to be easy to read. Short sentences may not suit formal writing but they are easy to understand.
 - **Word rarity check.** It reports the share of words outside the 5,000 most common English words, before and after an edit, and lists the less common words the edit dropped, so the skill can put your own exact words back. On its own, the check reports and changes nothing. The word list comes from wordfreq by Robyn Speer.

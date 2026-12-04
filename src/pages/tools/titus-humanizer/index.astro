@@ -124,9 +124,10 @@ const app = {
     <div class="wrap">
       <div class="section-head">
         <h2 class="h2">Modes you can ask for</h2>
-        <p class="lead">Each mode runs for that request only, unless you ask the skill to keep it on.</p>
+        <p class="lead">With no mode named, the skill does its default: a light edit, hidden-character cleanup and the AI-habit score before and after. Each of the seven modes applies only to that request unless you ask to keep it on.</p>
       </div>
       <div class="grid grid-2">
+        <div class="card reveal span-2"><h3 class="h3">Review</h3><p class="muted">Ask "Does this sound like AI?" or "Review this". It gives the score, then lists each problem with the exact words, where they are, the category and a plainer version. It rewrites nothing and notes what already works. Bring back a revised draft, and it says which problems are fixed, which remain and which are new.</p></div>
         <div class="card reveal"><h3 class="h3">Feedback</h3><p class="muted">It quotes each problem and asks a question you can answer, with no replacement wording, so you can revise the text yourself.</p></div>
         <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Short and simple</h3><p class="muted">Small words, short sentences and no filler, for text that has to be easy to read. Short sentences may not suit formal writing.</p></div>
         <div class="card reveal"><h3 class="h3">Word rarity check</h3><p class="muted">It reports the share of words outside the 5,000 most common English words, before and after an edit. On its own, the check reports and changes nothing.</p></div>
