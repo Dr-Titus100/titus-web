@@ -1,0 +1,255 @@
+WEBVTT
+
+NOTE Introduction
+
+00:00:00.600 --> 00:00:04.600
+Hi, I'm Titus. This is titus-scraper,
+
+00:00:04.640 --> 00:00:07.930
+a tool I built that works as a skill for Claude, ChatGPT,
+
+00:00:07.970 --> 00:00:11.130
+and as a command-line tool for anyone.
+
+00:00:11.170 --> 00:00:17.630
+It studies a hashtag, a topic or a public account across public social posts and news,
+
+00:00:17.670 --> 00:00:20.720
+and turns what it finds into one report.
+
+00:00:20.760 --> 00:00:22.860
+Let me show you how it works.
+
+NOTE Clone and init
+
+00:00:23.540 --> 00:00:27.020
+First, I clone the repository and look inside.
+
+00:00:27.060 --> 00:00:28.050
+A study starts with init.
+
+00:00:28.090 --> 00:00:32.470
+I give it a hashtag, here Black Lives Matter,
+
+00:00:32.510 --> 00:00:35.850
+with its other spellings and the sources I want.
+
+00:00:35.890 --> 00:00:41.620
+Spellings such as #MAGA and #MakeAmericaGreatAgain merge into one topic,
+
+00:00:41.660 --> 00:00:43.630
+whatever their case.
+
+00:00:43.670 --> 00:00:46.960
+I can also compare two to four topics.
+
+NOTE Source registry
+
+00:00:47.640 --> 00:00:54.740
+Init writes two files: a study protocol and sources.csv, the source registry.
+
+00:00:54.780 --> 00:00:58.930
+The tool reads only the sources I approve here, after I've read their terms.
+
+00:00:58.970 --> 00:01:03.860
+Let me approve the sitemaps and GhanaWeb rows.
+
+00:01:03.900 --> 00:01:08.740
+It never logs in for anyone, and never gets around a paywall,
+
+00:01:08.780 --> 00:01:11.320
+a rate limit or a block.
+
+NOTE Dry run and sources
+
+00:01:12.000 --> 00:01:14.210
+Before collecting, I do a dry run.
+
+00:01:14.250 --> 00:01:17.660
+It shows what would run and which sites it would contact,
+
+00:01:17.700 --> 00:01:20.720
+without sending anything.
+
+00:01:20.760 --> 00:01:25.810
+Bluesky still needs its app password, Mastodon and GDELT are ready,
+
+00:01:25.850 --> 00:01:28.770
+and anything I haven't approved is skipped.
+
+00:01:28.810 --> 00:01:33.810
+It also reads Threads and Instagram, YouTube and Reddit with approval,
+
+00:01:33.850 --> 00:01:40.010
+The New York Times API, about 170 English-language news sites and blog feeds.
+
+NOTE Article text
+
+00:01:40.690 --> 00:01:44.300
+Article text comes only from sites I approve.
+
+00:01:44.340 --> 00:01:51.120
+It follows robots.txt and waits at least 10 seconds between requests to a site.
+
+NOTE Audit
+
+00:01:51.800 --> 00:01:56.690
+After collecting, I run the audit, before any model runs.
+
+00:01:56.730 --> 00:02:00.910
+It checks for gaps, failed requests and duplicates,
+
+00:02:00.950 --> 00:02:05.110
+and it warns me when a few accounts wrote most of the posts.
+
+NOTE Analyze
+
+00:02:05.790 --> 00:02:10.730
+Then analyze measures sentiment, emotion and stance with 95% intervals,
+
+00:02:10.770 --> 00:02:16.980
+and finds topics, distinctive words and the main headlines.
+
+00:02:17.020 --> 00:02:20.550
+These figures come from the self-test's sample data.
+
+00:02:20.590 --> 00:02:24.050
+Seven key figures show posts over time, an oval word cloud,
+
+00:02:24.090 --> 00:02:29.770
+the most used words, the word network, the hashtag network,
+
+00:02:29.810 --> 00:02:34.090
+the tone by platform and sentiment over time.
+
+NOTE Word network
+
+00:02:34.770 --> 00:02:42.090
+In the word network, arrows show which words follow which, and line width shows how often.
+
+NOTE Compare
+
+00:02:42.770 --> 00:02:47.220
+To compare topics, I point compare at two run folders.
+
+00:02:47.260 --> 00:02:50.200
+It sets volume, tone and stance side by side,
+
+00:02:50.240 --> 00:02:56.660
+with an interval for each difference, and shows how much the topics overlap.
+
+NOTE Validate
+
+00:02:57.340 --> 00:03:03.720
+Next, two people label a sample by hand, and agree measures how well they agree.
+
+00:03:03.760 --> 00:03:06.320
+Score then checks each model against the people
+
+00:03:06.360 --> 00:03:08.230
+and corrects the shares for the model's errors.
+
+00:03:08.270 --> 00:03:13.930
+Robustness checks recompute the headline numbers
+
+00:03:13.970 --> 00:03:16.720
+on other reasonable versions of the data.
+
+NOTE Report
+
+00:03:17.400 --> 00:03:20.950
+Finally, report builds the PDF.
+
+00:03:20.990 --> 00:03:23.360
+It's a news-style blog post with seven key figures,
+
+00:03:23.400 --> 00:03:28.640
+every important finding and the ten most relevant sources.
+
+00:03:28.680 --> 00:03:33.380
+It also comes as Word, Markdown, a web page or LaTeX,
+
+00:03:33.420 --> 00:03:37.260
+and --full adds the full analysis report.
+
+NOTE Responsible research
+
+00:03:37.940 --> 00:03:40.400
+It's built for responsible research.
+
+00:03:40.440 --> 00:03:44.680
+It leads with aggregates and doesn't quote ordinary users.
+
+00:03:44.720 --> 00:03:50.290
+Purge honors deletion requests, recheck drops deleted posts before I publish,
+
+00:03:50.330 --> 00:03:53.770
+and export writes the only folder meant to be shared.
+
+NOTE Easiest install
+
+00:03:54.450 --> 00:03:57.910
+The simplest way to install it is to copy the repository's link
+
+00:03:57.950 --> 00:04:05.480
+into Claude, Claude Code, ChatGPT or Codex and ask it to help you install the skill.
+
+00:04:05.520 --> 00:04:09.510
+It handles the installation for you, or walks you through
+
+00:04:09.550 --> 00:04:11.910
+any step it can't do itself.
+
+NOTE Install in the apps
+
+00:04:12.590 --> 00:04:16.590
+To install it yourself in Claude, download titus-scraper.zip
+
+00:04:16.630 --> 00:04:18.670
+from the Releases page.
+
+00:04:18.710 --> 00:04:23.620
+Under Settings, then Capabilities, turn on Create and edit files.
+
+00:04:23.660 --> 00:04:28.030
+Then upload the zip under Plugins, then Skills.
+
+00:04:28.070 --> 00:04:32.900
+In ChatGPT, select Plugins in the left-side panel,
+
+00:04:32.940 --> 00:04:38.130
+click on Skills, then Add, then Upload from your computer.
+
+00:04:38.170 --> 00:04:43.140
+In these apps, the sandbox can limit which websites the tool reaches.
+
+00:04:43.180 --> 00:04:48.630
+For a full study, use Claude Code, Codex or the command line.
+
+NOTE Command line
+
+00:04:49.310 --> 00:04:52.990
+In Claude Code, I add the repository as a plugin marketplace
+
+00:04:53.030 --> 00:04:54.920
+and install the plugin.
+
+00:04:54.960 --> 00:04:59.100
+On the command line, I install the packages with pip and run the self-test,
+
+00:04:59.140 --> 00:05:01.960
+which writes a sample report.
+
+00:05:02.000 --> 00:05:07.110
+In Codex, add the repository as a plugin marketplace and install the plugin,
+
+00:05:07.150 --> 00:05:11.550
+or copy the skill folder into your agents skills folder.
+
+NOTE Get it
+
+00:05:12.300 --> 00:05:16.280
+titus-scraper is free under the MIT license.
+
+00:05:16.320 --> 00:05:19.350
+Get it on GitHub, and let me know what you study with it.

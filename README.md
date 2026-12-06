@@ -88,15 +88,28 @@ The demo on the overview page and the before-and-after reports come from `src/da
 
 The site's font is Inter, under the SIL Open Font License. The two variable font files and the license are in `src/fonts/`, and `src/styles/global.css` loads them. They came from the `@fontsource-variable/inter` 5.2.5 package.
 
-The tour video has two files in `public/media/`: `titus-humanizer-promo.mp4` at 1080p and `titus-humanizer-promo-720p.mp4` for screens up to 900 px wide. If you replace the video, make the 720p copy with:
+The site has four videos in `public/media/`, each with the same set of files:
+
+| Name | Page |
+| --- | --- |
+| `titus-humanizer-live-demo` | Humanizer Overview |
+| `titus-scraper-promo` | Scraper Overview |
+| `titus-scraper-live-demo` | Scraper Terminal |
+| `sankofa-snake-live-demo` | Sankofa Snake About the game |
+
+For each name there is `NAME.mp4` at 1080p, `NAME-720p.mp4` for screens up to 900 px wide, `NAME-poster.jpg` and `NAME.en.vtt` with the captions. A page shows one with `<PromoVideo name="NAME" label="..." length="..." />`.
+
+Cloudflare serves files up to 25 MiB, so a 1080p file must stay under that. Copy a small file as it is, and re-encode a large one:
 
 ```
-ffmpeg -i titus-humanizer-promo.mp4 -vf scale=-2:720 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k titus-humanizer-promo-720p.mp4
+ffmpeg -i new.mp4 -c copy -movflags +faststart public/media/NAME.mp4
+ffmpeg -i new.mp4 -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart public/media/NAME.mp4
+ffmpeg -i new.mp4 -vf scale=-2:720 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart public/media/NAME-720p.mp4
 ```
 
-## Captions for the tour video
+## Captions for the videos
 
-The tour video has its captions burned into the picture, so they show in every player without a captions button. The same lines, with their timings, live in `public/media/titus-humanizer-promo.en.vtt`, a WebVTT file. `src/components/PromoVideo.astro` builds the "Read the transcript" panel under the video from that file. It doesn't load the file as a captions track, since that would show every line twice. Each cue is a time range and the words spoken in it:
+Each video has its captions burned into the picture, so they show in every player without a captions button. The same lines, with their timings, live in `public/media/NAME.en.vtt`, a WebVTT file. `src/components/PromoVideo.astro` builds the "Read the transcript" panel under the video from that file. Its button reads "Close the transcript" while the panel is open. It doesn't load the file as a captions track, since that would show every line twice. Each cue is a time range and the words spoken in it:
 
 ```
 WEBVTT
@@ -107,18 +120,7 @@ NOTE Release
 The first line of the narration.
 ```
 
-A `NOTE` line starts a new section of the transcript, and its text becomes the section's title. The cues under it join into one paragraph.
-
-To replace the video, copy the new file to `public/media/titus-humanizer-promo.mp4` (with `-movflags +faststart`) and make the 720p copy for phones:
-
-```
-ffmpeg -i new.mp4 -c copy -movflags +faststart public/media/titus-humanizer-promo.mp4
-ffmpeg -i new.mp4 -vf scale=-2:720 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart public/media/titus-humanizer-promo-720p.mp4
-```
-
-If you replace the video, update the captions file in the same commit.
-
-The titus-scraper tour (`titus-scraper-promo`) and the Sankofa Snake video (`sankofa-snake-promo`) work the same way, each with its own `.en.vtt` file. Pass the file name to `<PromoVideo name="..." />`. Each captions file was made from the Markdown captions table that comes with the video: every `## N. Title` heading becomes a `NOTE Title` line and every table row becomes a cue.
+A `NOTE` line starts a new section of the transcript, and its text becomes the section's title. The cues under it join into one paragraph. Each captions file was made from the Markdown captions table that comes with the video: every `## N. Title` heading becomes a `NOTE Title` line and every table row becomes a cue. If you replace a video, update its captions file in the same commit.
 
 ## Adding posts, pages and tools
 

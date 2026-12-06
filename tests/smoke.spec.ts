@@ -648,7 +648,7 @@ test("the Scraper has its own menu item and tabs, and the Tools page lists it", 
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.getByRole("navigation", { name: "Site", exact: true }).getByRole("link", { name: "Scraper" })).toHaveAttribute("aria-current", "page");
   const tabs = page.getByRole("navigation", { name: "Scraper" });
-  await expect(tabs.locator(".subnav-links a")).toHaveText(["Overview", "How to use", "Plan a study", "Try it", "Sources", "Install"]);
+  await expect(tabs.locator(".subnav-links a")).toHaveText(["Overview", "How to use", "Terminal", "Plan a study", "Try it", "Sources", "Install"]);
   await expect(tabs.locator(".subnav-links a", { hasText: "Overview" })).toHaveAttribute("aria-current", "page");
 });
 
@@ -709,17 +709,52 @@ test("the footer has a column for each tool and the game", async ({ page }) => {
   await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play"]);
 });
 
-test("the Scraper tour and the Sankofa Snake video have a transcript", async ({ page }) => {
+test("each video has a transcript whose button reads Close while it is open", async ({ page }) => {
   const videos: [string, RegExp, RegExp][] = [
+    ["tools/titus-humanizer/", /titus-humanizer-live-demo-poster\.jpg/, /This is titus-humanizer/],
     ["tools/titus-scraper/", /titus-scraper-promo-poster\.jpg/, /Meet titus-scraper/],
-    ["tools/titus-scraper/install/", /titus-scraper-promo-poster\.jpg/, /Meet titus-scraper/],
-    ["games/sankofa-snake/", /sankofa-snake-promo-poster\.jpg/, /Meet Sankofa Snake/],
+    ["tools/titus-scraper/terminal/", /titus-scraper-live-demo-poster\.jpg/, /This is titus-scraper/],
+    ["games/sankofa-snake/", /sankofa-snake-live-demo-poster\.jpg/, /This is Sankofa Snake/],
   ];
   for (const [path, poster, words] of videos) {
     await page.goto(path);
     await expect(page.locator("#video video"), path).toHaveAttribute("poster", poster);
-    await page.locator("#transcript summary").click();
+    const button = page.locator("#transcript summary");
+    await expect(button, path).toHaveText("Read the transcript");
+    await button.click();
     await expect(page.locator("#transcript .transcript-body"), path).toContainText(words);
+    await expect(button, path).toHaveText("Close the transcript");
+    await button.click();
+    await expect(page.locator("#transcript .transcript-body"), path).toBeHidden();
+    await expect(button, path).toHaveText("Read the transcript");
+  }
+});
+
+test("the Install pages have no video, and the Humanizer Install page scores a file from the terminal", async ({ page }) => {
+  for (const path of ["tools/titus-humanizer/install/", "tools/titus-scraper/install/"]) {
+    await page.goto(path);
+    await expect(page.locator("video"), path).toHaveCount(0);
+  }
+  await page.goto("tools/titus-humanizer/install/");
+  await expect(page.locator("#terminal h2")).toHaveText("Score a file from the terminal");
+  await expect(page.locator("#t2")).toHaveText("python3 titus_tools.py score draft.docx");
+});
+
+test("the Terminal tab walks through a study and copies working commands", async ({ page }) => {
+  await page.goto("tools/titus-scraper/terminal/");
+  await expect(page.locator("ol.term > li")).toHaveCount(15);
+  await expect(page.locator("#s5")).toContainText('ts init "${Q[@]}" "${P[@]}" "${W[@]}"');
+});
+
+test("the home page shows each tool as a card with its GIF, and the Tools page uses the same GIFs", async ({ page }) => {
+  await page.goto("");
+  const cards = page.locator(".home-tool");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator("h3")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake"]);
+  await expect(cards.locator("img").first()).toHaveAttribute("src", /\/media\/tools\/titus-humanizer\.gif$/);
+  await page.goto("tools/");
+  for (const n of ["titus-humanizer", "titus-scraper", "sankofa-snake"]) {
+    await expect(page.locator(`.tool-shot img[src$="/media/tools/${n}.gif"]`)).toHaveCount(1);
   }
 });
 

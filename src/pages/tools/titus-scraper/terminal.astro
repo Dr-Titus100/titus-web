@@ -1,0 +1,232 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import PromoVideo from "../../../components/PromoVideo.astro";
+import { u } from "../../../lib/url";
+import skills from "../../../data/skills.generated.json";
+import "../../../styles/scraper.css";
+const skill = skills["titus-scraper"];
+const files = [
+  ["protocol.md", "The study's question, query, window, sources and ethics review, written by init."],
+  ["sources.csv", "The source registry. A source runs only when its row says approve, with a reviewer and a date."],
+  ["requests.jsonl", "Every request the run sent or refused, with the reason and a checksum of each answer."],
+  ["manifest.jsonl and access_report.md", "What each source returned, and which sources were skipped and why."],
+  ["outputs/audit.md", "The data check: cleaning steps, gaps, failed requests and how much a few accounts dominate."],
+  ["outputs/figures/", "The seven key figures and the rest of the charts, as PNG files."],
+  ["outputs/summary.json", "Every number the analysis produced."],
+  ["outputs/reading_packet.md", "Headlines, posts and transcripts to read before writing."],
+  ["outputs/report.pdf", "The finished report. Other formats sit next to it."],
+  ["public/", "The only folder to share: the report and aggregate tables with small counts hidden."],
+];
+---
+<Base fullTitle="Run titus-scraper from the terminal" title="Run titus-scraper from the terminal" current="scraper" image="/og/titus-scraper.png" imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="Step-by-step instructions for running a titus-scraper study on the command line, from cloning the repository to the shared report, with a live demo video.">
+  <ToolNav slot="subnav" tool="scraper" current="terminal" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">Terminal</p>
+      <h1 class="h1">Run a study from the terminal</h1>
+      <p class="lead">Every step Claude runs for you, you can run yourself on the command line. This page walks through a whole study, from cloning the repository to the report you share, as in the live demo below.</p>
+      <div class="btn-row">
+        <a class="btn" href="#video">Watch the demo</a>
+        <a class="btn" href={u("/tools/titus-scraper/plan/")}>Build the commands for your study</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Live demo</p>
+        <h2 class="h2">A study in the terminal, in five minutes</h2>
+        <p class="lead">Titus clones the repository, sets up a study of #BlackLivesMatter, approves the sources and runs each step. The figures come from the self-test's sample data.</p>
+      </div>
+      <PromoVideo name="titus-scraper-live-demo" label="titus-scraper live demo video" length="5 minutes 24 seconds" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">Before you start</h2>
+      </div>
+      <ul class="figure-list">
+        <li>Python 3.10 or newer, and git. On Windows, type <code>python</code> where this page says <code>python3</code>.</li>
+        <li>An email address sites can reach you at. The tool sends it with its requests.</li>
+        <li>A decision from an ethics review, or a note of who decided the study doesn't need one. <code>collect</code> won't run without it.</li>
+        <li>Keys for the sources that need them, such as a Bluesky app password. Mastodon, GDELT, feeds and sitemaps need none.</li>
+        <li>About an hour for a first study. Most of it is reading each source's terms.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">Step by step</h2>
+        <p class="lead">The example studies #BlackLivesMatter on Bluesky, Mastodon, GDELT and GhanaWeb from May to November 2026. Change the query, sources and dates for your own study.</p>
+      </div>
+      <ol class="steps sc-steps term">
+        <li>
+          <h3 class="h3">Clone the repository and install the packages</h3>
+          <p class="muted">Use a virtual environment so the packages stay out of the rest of your system.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>pip</span><button class="btn btn-small" type="button" data-copy-from="#s1">Copy</button></div>
+            <pre><code id="s1">git clone {skill.repoUrl}.git
+cd titus-scraper
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+          </div>
+          <p class="small muted">With conda, run <code>conda env create -f environment.yml</code> and <code>conda activate titus-scraper</code> instead. On Windows, activate the virtual environment with <code>.venv\Scripts\activate</code>. The transformer models, Reddit and video transcription are optional and listed as comments in both package files.</p>
+        </li>
+        <li>
+          <h3 class="h3">Run the self-test</h3>
+          <p class="muted">It runs every collector against canned answers and every later step on made-up data, and writes a sample report to <code>runs/selftest</code>. If it passes, the install works.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Self-test</span><button class="btn btn-small" type="button" data-copy-from="#s2">Copy</button></div>
+            <pre><code id="s2">python3 skills/titus-scraper/scripts/titus_scraper.py selftest --data runs/selftest</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Make a shortcut and set your contact address</h3>
+          <p class="muted">The demo types <code>ts</code> in place of the full path to the script. The alias lasts until you close the terminal.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Shortcut</span><button class="btn btn-small" type="button" data-copy-from="#s3">Copy</button></div>
+            <pre><code id="s3">alias ts="python3 skills/titus-scraper/scripts/titus_scraper.py"
+export TITUS_SCRAPER_CONTACT="you@example.org"</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Set the keys and check the sources</h3>
+          <p class="muted">Set a key only for the sources you use. <code>check</code> lists each source, whether it is ready and what it still needs.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Keys</span><button class="btn btn-small" type="button" data-copy-from="#s4">Copy</button></div>
+            <pre><code id="s4">export BSKY_HANDLE="you.bsky.social"
+export BSKY_APP_PASSWORD="your-app-password"
+ts check</code></pre>
+          </div>
+          <p class="small muted">The other keys are <code>YOUTUBE_API_KEY</code>, <code>GUARDIAN_API_KEY</code>, <code>NYT_API_KEY</code>, <code>REDDIT_CLIENT_ID</code> and <code>REDDIT_CLIENT_SECRET</code>, <code>THREADS_ACCESS_TOKEN</code>, and <code>IG_USER_ID</code> and <code>IG_ACCESS_TOKEN</code>. A source without its key is skipped and named in the access report.</p>
+        </li>
+        <li>
+          <h3 class="h3">Start the study with init</h3>
+          <p class="muted">Give it the query, the sources and the ethics decision. Several spellings of one hashtag go together, whatever their case. <code>--counter</code> keeps an opposing tag apart and <code>--exclude</code> drops false matches. <code>--approve</code> writes the ready-made approvals for GDELT, Mastodon and Bluesky.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>init</span><button class="btn btn-small" type="button" data-copy-from="#s5">Copy</button></div>
+            <pre><code id="s5">Q=(--type hashtag --value BlackLivesMatter --alias "#BLM" --counter "#AllLivesMatter" --exclude "bureau of land management")
+P=(--platforms bluesky,mastodon,gdelt,sitemaps --site ghanaweb.com)
+W=(--since 2026-05-01 --until 2026-11-01)
+
+ts init "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --approve gdelt,mastodon,bluesky --reviewer "Your Name" \
+  --ethics exempt --ethics-ref "University IRB, exemption 2026-123, 2026-11-10" --data runs/blm</code></pre>
+          </div>
+          <p class="small muted">init writes <code>runs/blm/protocol.md</code> and <code>runs/blm/sources.csv</code>, and names the sources still waiting for approval. A study of one account uses <code>--type user</code>, and <code>collect</code> then needs <code>--public-figure</code> with the reason the account is a public figure, organisation or outlet.</p>
+        </li>
+        <li>
+          <h3 class="h3">Approve the other sources</h3>
+          <p class="muted">Open <code>runs/blm/sources.csv</code> in a spreadsheet or a text editor. Read the terms of each source still blank, here sitemaps and <code>site:ghanaweb.com</code>. For each one you accept, set <code>decision</code> to <code>approve</code> and fill in <code>reviewer</code> and <code>date_checked</code>. Reddit, YouTube and the Guardian API also need <code>approval_ref</code>. robots.txt is not permission.</p>
+        </li>
+        <li>
+          <h3 class="h3">Do a dry run</h3>
+          <p class="muted">It lists each source, whether it is approved and the hosts it would contact, and sends nothing. Fix anything marked as missing before you collect.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Dry run</span><button class="btn btn-small" type="button" data-copy-from="#s7">Copy</button></div>
+            <pre><code id="s7">ts collect "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --data runs/blm --dry-run</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Collect</h3>
+          <p class="muted">Each search stops at 5,000 posts unless you set a total with <code>--max-posts</code>, which the sources share evenly. The tool follows robots.txt and waits at least 10 seconds between requests to one news site.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>collect</span><button class="btn btn-small" type="button" data-copy-from="#s8">Copy</button></div>
+            <pre><code id="s8">ts collect "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --max-posts 2000 --data runs/blm</code></pre>
+          </div>
+          <p class="small muted">Article text is a separate, optional step. Add <code>--fulltext DOMAIN</code> to init for each site whose pages you may read, approve its row, then run <code>ts fetch-text --data runs/blm</code>.</p>
+        </li>
+        <li>
+          <h3 class="h3">Audit the data</h3>
+          <p class="muted">Run the audit before any model. It shows what each cleaning step removed, empty weeks, failed requests and duplicates, and warns when a few accounts wrote most of the posts. Read <code>outputs/audit.md</code> before you go on.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>audit</span><button class="btn btn-small" type="button" data-copy-from="#s9">Copy</button></div>
+            <pre><code id="s9">ts audit "$&#123;Q[@]&#125;" "$&#123;W[@]&#125;" --data runs/blm</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Analyze</h3>
+          <p class="muted">It measures sentiment, emotion and stance with 95% intervals, finds topics, distinctive words and the main headlines, and draws the seven key figures. <code>--lexical-only</code> skips the models.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>analyze</span><button class="btn btn-small" type="button" data-copy-from="#s10">Copy</button></div>
+            <pre><code id="s10">ts analyze "$&#123;Q[@]&#125;" "$&#123;W[@]&#125;" --stance-target "the Black Lives Matter movement" --data runs/blm</code></pre>
+          </div>
+          <p class="small muted">The charts land in <code>outputs/figures/</code>. In the word network, arrows show which words follow which, and line width shows how often.</p>
+        </li>
+        <li>
+          <h3 class="h3">Check the models by hand</h3>
+          <p class="muted"><code>sample</code> draws posts for two people to label on their own. <code>agree</code> reports Cohen's kappa and Krippendorff's alpha. After you settle each blank cell in <code>validation/adjudicate.csv</code> together, <code>score</code> checks the model against the people and corrects its shares for its errors.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Validation</span><button class="btn btn-small" type="button" data-copy-from="#s11">Copy</button></div>
+            <pre><code id="s11">ts sample --data runs/blm --tasks stance,sentiment --n 300
+ts agree  --data runs/blm --tasks stance,sentiment
+ts score  --data runs/blm --tasks stance,sentiment</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Compare topics, if you want</h3>
+          <p class="muted">Run the steps above for each topic in its own folder, with the same dates and sources. <code>compare</code> sets volume, tone and stance side by side, with an interval for each difference, and shows how much the topics overlap.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>compare</span><button class="btn btn-small" type="button" data-copy-from="#s12">Copy</button></div>
+            <pre><code id="s12">ts compare --runs runs/blm runs/maga --labels "Black Lives Matter" "Make America Great Again" --data runs/blm-vs-maga</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Read, then write the post</h3>
+          <p class="muted"><code>digest</code> writes a reading packet of headlines, posts and transcripts. Read it before the numbers, then write <code>outputs/blog.md</code> from it, <code>audit.md</code> and <code>summary.json</code>. With the skill installed, Claude writes it for you.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>digest</span><button class="btn btn-small" type="button" data-copy-from="#s13">Copy</button></div>
+            <pre><code id="s13">ts digest --data runs/blm</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Recheck and build the report</h3>
+          <p class="muted"><code>recheck</code> drops linked posts deleted since you collected them. <code>report</code> builds a PDF with seven key figures and the ten most relevant sources. <code>--format</code> adds Word, Markdown, a web page or LaTeX, and <code>--full</code> adds the full analysis report.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>report</span><button class="btn btn-small" type="button" data-copy-from="#s14">Copy</button></div>
+            <pre><code id="s14">ts recheck --data runs/blm
+ts report  --data runs/blm --blog runs/blm/outputs/blog.md --format pdf,docx</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3">Share the public folder</h3>
+          <p class="muted"><code>export</code> writes <code>public/</code>: the report and aggregate tables, with counts under 10 hidden and no handles, names, links or post text. Share only that folder. <code>purge</code> honors a deletion request across every file built from the posts.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>export</span><button class="btn btn-small" type="button" data-copy-from="#s15">Copy</button></div>
+            <pre><code id="s15">ts export --data runs/blm
+ts purge  --data runs/blm --author someone.bsky.social</code></pre>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">What the run folder holds</h2>
+        <p class="lead">Everything for one study stays in its folder, here <code>runs/blm</code>.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col">File</th><th scope="col">What it holds</th></tr></thead>
+          <tbody>
+            {files.map(([f, d]) => <tr><td><code>{f}</code></td><td>{d}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Items are deleted 365 days after collection unless init sets <code>--retain-days</code>, and YouTube items after 30 days. When a step fails, the <a href={u("/tools/titus-scraper/how-to-use/")}>How to use</a> tab lists the common errors and their fixes. Every option is in the <a href={skill.repoUrl}>README on GitHub</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .term > li { margin-bottom: 40px; }
+  .term .copy-block { margin: 12px 0; }
+</style>

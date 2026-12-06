@@ -2,6 +2,15 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-06
+
+- The Humanizer Overview and the Sankofa Snake page show Titus's new live demo videos, each with a transcript built from its captions file. The Scraper Overview has the new cut of its promo video and transcript. The old Humanizer and Sankofa Snake videos are gone.
+- The Scraper has a Terminal tab: a step-by-step guide to a whole study on the command line, from cloning the repository to the shared report, with the live demo video.
+- The Humanizer and Scraper Install pages no longer show a video. The Humanizer Install page explains how to score a file, compare a rewrite and run the other script commands from the terminal.
+- The home page shows the three tools as equal cards with their GIFs, then the blog and links to Experience, About and Contact. The large Humanizer section is gone.
+- The "Read the transcript" button under each video reads "Close the transcript" while the transcript is open.
+- Each card on the Tools page shows its tool's GIF in place of a still image.
+
 ## 2026-12-04
 
 - titus-scraper has its own part of the site. The Tools page lists it, a Scraper menu item sits after Humanizer, and six tabs explain it: Overview, How to use, Plan a study, Try it, Sources and Install. The site pins v2.4.0 (SKILL.md and the script) with checksums.

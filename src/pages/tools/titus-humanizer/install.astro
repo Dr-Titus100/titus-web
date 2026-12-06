@@ -2,7 +2,6 @@
 import Base from "../../../layouts/Base.astro";
 import ToolNav from "../../../components/ToolNav.astro";
 import Examples from "../../../components/Examples.astro";
-import PromoVideo from "../../../components/PromoVideo.astro";
 import { u } from "../../../lib/url";
 import skills from "../../../data/skills.generated.json";
 const skill = skills["titus-humanizer"];
@@ -24,7 +23,6 @@ const platforms = [
       <p class="lead">The quickest route is to give your assistant the repository link and let it do the work. To install by hand, one zip file works in claude.ai, the Claude desktop app and ChatGPT, and Claude Code and Codex install it from GitHub.</p>
       <div class="btn-row">
         <a class="btn" href={skill.zipUrl}>Download titus-humanizer.zip</a>
-        <a class="btn" href="#video">Watch the tour</a>
         <a class="btn" href={skill.releaseUrl}>{skill.version} release notes</a>
       </div>
     </div>
@@ -40,7 +38,6 @@ const platforms = [
           <div class="copy-head"><span>Repository link</span><button class="btn btn-small" data-copy-from="#repo-link">Copy</button></div>
           <pre><code id="repo-link">{skill.repoUrl}.git</code></pre>
         </div>
-        <p class="small muted">To install it yourself, follow the steps below. A video tour of every feature is further down.</p>
       </div>
     </div>
   </section>
@@ -141,13 +138,60 @@ cp -r titus-humanizer/skills/titus-humanizer ~/.agents/skills/</code></pre>
     </div>
   </section>
 
-  <section class="section section-soft" id="video">
-    <div class="wrap">
+  <section class="section section-soft" id="terminal">
+    <div class="wrap wrap-narrow">
       <div class="section-head">
-        <p class="eyebrow">The tour</p>
-        <h2 class="h2">Every feature in under three minutes</h2>
+        <p class="eyebrow">Command line</p>
+        <h2 class="h2">Score a file from the terminal</h2>
+        <p class="lead">The scoring script runs on its own, with no assistant. It needs Python 3.9 or newer and nothing else.</p>
       </div>
-      <PromoVideo />
+      <ol class="steps term-steps">
+        <li>
+          <h3 class="h4">Get the script</h3>
+          <p class="muted">Clone the repository, or download <a href={u("/skills/titus-humanizer/titus_tools.py")} download>titus_tools.py</a> and, for the word rarity check, <a href={u("/skills/titus-humanizer/common_words.txt")} download>common_words.txt</a> into the same folder.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Terminal</span><button class="btn btn-small" data-copy-from="#t1">Copy</button></div>
+            <pre><code id="t1">git clone https://github.com/Dr-Titus100/titus-humanizer.git
+cd titus-humanizer/skills/titus-humanizer/scripts</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h4">Score your file</h3>
+          <p class="muted">Give it the path to your draft. It reads .txt, .md, .tex, .docx and .pdf files. A .doc, .odt or .rtf file needs LibreOffice, and a PDF may need <code>pip install pypdf</code>.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Score</span><button class="btn btn-small" data-copy-from="#t2">Copy</button></div>
+            <pre><code id="t2">python3 titus_tools.py score draft.docx</code></pre>
+          </div>
+          <p class="muted">It prints the AI-habit score from 0 to 1, the word and sentence counts, each pattern with an example, and any hard-rule patterns or hidden characters it found. For a short sample email it prints:</p>
+          <pre class="term-out"><code>AI-habit score: 0.60 (high)
+Words: 57, sentences: 4
+  AI vocabulary (check in context) x6, e.g. "landscape"
+  em dash x1, e.g. "—"
+  reject-then-assert x1, e.g. "isn't just a tracker — it's"
+  chatbot residue x1, e.g. "I hope this helps"
+Hard-rule patterns left: em dash x1, reject-then-assert x1, chatbot residue x1
+Hidden characters found: none</code></pre>
+        </li>
+        <li>
+          <h3 class="h4">Compare a rewrite with the original</h3>
+          <p class="muted"><code>report</code> scores both files and lists the patterns before, the patterns left and how many words the rewrite kept.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>Before and after</span><button class="btn btn-small" data-copy-from="#t3">Copy</button></div>
+            <pre><code id="t3">python3 titus_tools.py report draft.docx rewrite.docx</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h4">Clean, check rarity and check length</h3>
+          <p class="muted"><code>clean</code> writes the text without hidden characters and prints what it removed. <code>rarity</code> lists words outside the 5,000 most common. <code>length</code> counts characters, words and pages, and with a target says how much to cut or add.</p>
+          <div class="copy-block">
+            <div class="copy-head"><span>More commands</span><button class="btn btn-small" data-copy-from="#t4">Copy</button></div>
+            <pre><code id="t4">python3 titus_tools.py clean draft.txt > draft-clean.txt
+python3 titus_tools.py rarity draft.txt
+python3 titus_tools.py length draft.txt 500 words --max</code></pre>
+          </div>
+        </li>
+      </ol>
+      <p class="small muted">On Windows, type <code>python</code> in place of <code>python3</code>. The score counts the writing habits the skill edits out. It isn't an AI detector.</p>
     </div>
   </section>
 
@@ -164,6 +208,10 @@ cp -r titus-humanizer/skills/titus-humanizer ~/.agents/skills/</code></pre>
   .gpt-h { margin: 32px 0 12px; }
   .other-chatbots { margin-top: 40px; }
   .platform { animation: resultsIn 0.6s var(--ease); }
+  .term-steps > li h3 { margin: 0 0 8px; }
+  .term-steps > li p { margin: 0 0 8px; }
+  .term-out { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term-out, #terminal .copy-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 
 <script>

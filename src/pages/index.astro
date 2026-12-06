@@ -4,21 +4,20 @@ import { getCollection } from "astro:content";
 import { u } from "../lib/url";
 import PostTags from "../components/PostTags.astro";
 import { links } from "../data/profile";
-import skills from "../data/skills.generated.json";
-const skill = skills["titus-humanizer"];
+import { tools } from "../data/tools";
 const posts = (await getCollection("blog", (p) => !p.data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
-<Base title="Titus Nyarko Nde" current="home" description="Titus Nyarko Nde is a data scientist with a Ph.D. in Computing. He builds machine learning models, measures how far to trust them, and makes tools that help people write clearly with AI.">
+<Base title="Titus Nyarko Nde" current="home" description="Titus Nyarko Nde is a data scientist with a Ph.D. in Computing. He builds machine learning models, measures how far to trust them, and makes free tools for writing and research with AI.">
   <section class="home-hero">
     <div class="wrap wrap-text home-hero-grid">
       <img class="home-portrait portrait-ring" src={u("/images/titus.jpg")} alt="Titus Nyarko Nde" width="300" height="300" />
       <div class="home-hero-text">
         <p class="eyebrow">Data scientist</p>
         <h1 class="display">Titus Nyarko Nde</h1>
-        <p class="home-intro">I build machine learning models, work out how far to trust their answers, and make tools that help people write clearly with AI.</p>
+        <p class="home-intro">I build machine learning models, work out how far to trust their answers, and make free tools for writing and research with AI.</p>
         <div class="btn-row">
           <a class="btn" href={u("/about/")}>About</a>
           <a class="btn" href={u("/experience/")}>Experience</a>
@@ -30,59 +29,35 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month:
     <dl class="wrap wrap-text home-facts">
       <div><dt>Ph.D. in Computing</dt><dd>Boise State University, 2026</dd></div>
       <div><dt>100+ citations</dt><dd>My credit-scoring paper in Risks. <a href={links.scholar}>Google Scholar</a>, as of November 2026</dd></div>
-      <div><dt>titus-humanizer</dt><dd>An open-source writing skill, {skill.version}</dd></div>
+      <div><dt>Three open-source projects</dt><dd>titus-humanizer, titus-scraper and the Sankofa Snake game</dd></div>
     </dl>
   </section>
 
-  <section class="section-tight" id="explore">
+  <section class="section-tight" id="work">
     <div class="wrap">
       <div class="section-head reveal">
-        <h2 class="h2">What you'll find here</h2>
+        <p class="eyebrow">Tools and a game</p>
+        <h2 class="h2">What I build</h2>
+        <p class="lead">Free, open-source tools for writing and research with AI, and a snake game in kente colors. Each one is free to try on this site.</p>
       </div>
       <div class="grid grid-3">
-        <a class="card tile home-tile reveal" href={u("/tools/")}>
-          <span class="home-icon" style="background: linear-gradient(135deg,#0071e3,#5e5ce6)" aria-hidden="true">⚙</span>
-          <h3 class="h3">Tools</h3>
-          <p>Skills and plugins I build for AI assistants. Most have a free way to try them in your browser.</p>
-          <span class="link-arrow">See the tools</span>
-        </a>
-        <a class="card tile home-tile reveal" style="--d: 0.08s" href={u("/blog/")}>
-          <span class="home-icon" style="background: linear-gradient(135deg,#ff9f0a,#ff375f)" aria-hidden="true">✎</span>
-          <h3 class="h3">Blog</h3>
-          <p>What I write about AI, data science and building tools.</p>
-          <span class="link-arrow">Read the blog</span>
-        </a>
-        <a class="card tile home-tile reveal" style="--d: 0.16s" href={u("/experience/")}>
-          <span class="home-icon" style="background: linear-gradient(135deg,#34c759,#0a8f3c)" aria-hidden="true">★</span>
-          <h3 class="h3">Experience</h3>
-          <p>My work in AI evaluation, banking and research, with the education and skills behind it.</p>
-          <span class="link-arrow">See my experience</span>
-        </a>
+        {tools.map((t, i) => (
+          <article class="card home-tool reveal" style={`--d: ${i * 0.06}s`}>
+            <img class="home-tool-shot" src={u(t.image.gif)} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" />
+            <p class="small muted home-tool-kind">{t.kind}, version {t.version.replace(/^v/, "")}</p>
+            <h3 class="h3"><a class="home-tool-link" href={u(t.href)}>{t.name}</a></h3>
+            <p class="muted">{t.blurb}</p>
+            <span class="link-arrow">{t.cta}</span>
+          </article>
+        ))}
+      </div>
+      <div class="btn-row center reveal" style="margin-top: 28px">
+        <a class="btn" href={u("/tools/")}>All tools</a>
       </div>
     </div>
   </section>
 
-  <section class="section section-soft" id="work">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">titus-humanizer</p>
-        <h2 class="h2">Plain rewrites that keep every fact</h2>
-        <p class="lead">Check any text for AI-writing patterns in your browser, then rewrite it with the assistant you already use.</p>
-        <div class="btn-row center home-actions">
-          <a class="btn" href={u("/tools/titus-humanizer/checker/")}>Try the Checker</a>
-          <a class="btn" href={u("/tools/titus-humanizer/")}>Learn more</a>
-        </div>
-      </div>
-      <figure class="shot reveal">
-        <picture>
-          <source srcset={u("/images/checker-light.webp")} type="image/webp" />
-          <img src={u("/images/checker-light.jpg")} alt="The Checker scoring a sample email 0.80, high, with each AI-writing pattern highlighted in the text" width="1152" height="770" loading="lazy" decoding="async" />
-        </picture>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section">
+  <section class="section section-soft">
     <div class="wrap">
       <div class="section-head reveal">
         <h2 class="h2">From the blog</h2>
@@ -108,6 +83,33 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month:
       </div>
     </div>
   </section>
+  <section class="section" id="explore">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2 class="h2">More about me</h2>
+      </div>
+      <div class="grid grid-3">
+        <a class="card tile home-tile reveal" href={u("/experience/")}>
+          <span class="home-icon" style="background: linear-gradient(135deg,#34c759,#0a8f3c)" aria-hidden="true">★</span>
+          <h3 class="h3">Experience</h3>
+          <p>My work in AI evaluation, banking and research, with the education, papers and talks behind it.</p>
+          <span class="link-arrow">See my experience</span>
+        </a>
+        <a class="card tile home-tile reveal" style="--d: 0.08s" href={u("/about/")}>
+          <span class="home-icon" style="background: linear-gradient(135deg,#0071e3,#5e5ce6)" aria-hidden="true">✦</span>
+          <h3 class="h3">About</h3>
+          <p>Who I am, what I work on and how I came to build these tools.</p>
+          <span class="link-arrow">Read about me</span>
+        </a>
+        <a class="card tile home-tile reveal" style="--d: 0.16s" href={u("/about/#contact")}>
+          <span class="home-icon" style="background: linear-gradient(135deg,#ff9f0a,#ff375f)" aria-hidden="true">✉</span>
+          <h3 class="h3">Contact</h3>
+          <p>Questions about a tool, a talk or a role. Write to me through the contact form.</p>
+          <span class="link-arrow">Contact me</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </Base>
 <style>
   .home-hero { padding: 120px 0 96px; }
@@ -121,15 +123,24 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month:
   .home-facts div { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
   .home-facts dt { font-size: 32px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
   .home-facts dd { margin: 0; font-size: 14px; color: var(--ink-soft); }
-  .home-actions { margin-top: 24px; }
-  .shot { margin: 0 auto; max-width: 1000px; padding: 20px; border-radius: var(--radius-lg); background: var(--bg-raised); border: 1px solid var(--line-soft); }
-  .shot img { width: 100%; height: auto; border-radius: 14px; }
-  #explore { scroll-margin-top: 64px; padding-top: 8px; }
+  .home-tool { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 28px; transition: transform 0.5s var(--ease); }
+  .home-tool:hover { transform: translateY(-4px); }
+  .home-tool p, .home-tool h3 { margin: 0; padding: 0 8px; }
+  .home-tool .link-arrow { padding: 0 8px; margin-top: auto; }
+  .home-tool-shot { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line-soft); margin-bottom: 8px; }
+  .home-tool-kind { margin-top: 4px; }
+  .home-tool-link { color: inherit; }
+  .home-tool-link:hover { text-decoration: none; }
+  /* The title's link covers the whole card, so a click anywhere on it opens the tool. */
+  .home-tool-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .home-tool-link:focus-visible { outline: none; }
+  .home-tool-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -4px; }
+  #work { scroll-margin-top: 64px; padding-top: 8px; }
   .home-tile { min-height: 260px; gap: 10px; padding: 40px; transition: transform 0.5s var(--ease); }
   .home-tile:hover { transform: translateY(-4px) scale(1.01); }
   .home-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: #fff; margin-bottom: 8px; }
   .empty-blog { min-height: 0; padding: 36px 28px; }
-  @media (prefers-reduced-motion: reduce) { .home-tile, .home-tile:hover { transition: none; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .home-tile, .home-tile:hover, .home-tool, .home-tool:hover { transition: none; transform: none; } }
   @media (max-width: 1068px) {
     .home-hero-grid { grid-template-columns: minmax(0, 1fr) 240px; gap: 40px; }
     .home-portrait { width: 240px; height: 240px; }
@@ -145,8 +156,7 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month:
     .home-facts div { padding: 16px 0; gap: 4px; }
     .home-facts div:last-child { border-bottom: 1px solid var(--line); }
     .home-facts dt { font-size: 24px; }
-    .shot { padding: 10px; border-radius: 20px; }
-    .shot img { border-radius: 12px; }
+    .home-tool { padding: 16px 16px 24px; }
     .home-tile { min-height: 0; padding: 28px 24px; }
   }
 </style>
