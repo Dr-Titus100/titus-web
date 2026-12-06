@@ -385,7 +385,9 @@ pre code { background: none !important; padding: 0; }
 @media (max-width: 734px) { .video-frame { border-radius: 18px; } }
 
 /* Footer: 12 px gray text on light gray, a short note, site-map columns, then copyright and legal links. */
-.footer { background: var(--bg-soft); color: var(--ink-soft); font-size: 12px; line-height: 1.33; padding: 32px 0 40px; }
+.footer { background: var(--bg-soft); border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 12px; line-height: 1.33; padding: 32px 0 40px; }
+/* When a page ends in a soft section, the footer switches to the page colour so the two stay apart. */
+main:has(> section.section-soft:last-of-type) + .footer { background: var(--bg); }
 .footer .wrap { max-width: var(--max-text); }
 .footer a { color: var(--ink-mid); }
 .footer-note { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); line-height: 1.5; }

@@ -25,6 +25,7 @@ const pages = [
   "games/sankofa-snake/",
   "games/sankofa-snake/play/",
   "games/sankofa-snake/how-to-play/",
+  "games/sankofa-snake/teaching/",
   "privacy/",
   "terms/",
   "site-map/",
@@ -387,13 +388,13 @@ test("Sankofa Snake has its own menu item and the Tools card opens it", async ({
   expect(labels.indexOf("Blog")).toBe(labels.indexOf("Sankofa Snake") + 1);
 });
 
-test("Sankofa Snake has About, Play game and How to play tabs", async ({ page, isMobile }) => {
+test("Sankofa Snake has About, Play game, How to play and Teaching tabs", async ({ page, isMobile }) => {
   const errors = collectErrors(page);
   await page.goto("games/sankofa-snake/");
   const tabs = page.getByRole("navigation", { name: "Sankofa Snake" });
   // On a phone the tabs fold into a menu button.
   const open = async () => { if (isMobile) await page.getByRole("button", { name: "Open the Sankofa Snake menu" }).click(); };
-  await expect(tabs.locator(".subnav-links a")).toHaveText(["About the game", "Play game", "How to play"]);
+  await expect(tabs.locator(".subnav-links a")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
   await expect(tabs.locator(".subnav-links a", { hasText: "About the game" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator("[data-sankofa-snake]")).toHaveCount(0);
 
@@ -706,7 +707,7 @@ test("the footer has a column for each tool and the game", async ({ page }) => {
   const cols = page.locator(".footer-col summary");
   await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Elsewhere"]);
   const game = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Sankofa Snake" }) });
-  await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play"]);
+  await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
 });
 
 test("each video has a transcript whose button reads Close while it is open", async ({ page }) => {
@@ -762,4 +763,74 @@ test("the Scraper's Codex tab has the plugin commands", async ({ page }) => {
   await page.goto("tools/titus-scraper/install/");
   await page.getByRole("tab", { name: "Codex" }).click();
   await expect(page.locator("#cx0")).toHaveText("codex plugin marketplace add Dr-Titus100/titus-scraper\ncodex plugin add titus-scraper@titus-scraper");
+});
+
+test("the Teaching page has Python, R and TypeScript tabs with six lessons each", async ({ page }) => {
+  await page.goto("games/sankofa-snake/teaching/");
+  await expect(page.locator('[aria-label="Language"] [role="tab"]')).toHaveText(["Python", "R", "TypeScript"]);
+  for (const id of ["python", "r", "typescript"]) await expect(page.locator(`#l-${id} article.lesson`)).toHaveCount(6);
+  await expect(page.locator("#l-python")).toBeVisible();
+  await page.locator("#tab-l-r").click();
+  await expect(page.locator("#l-r")).toBeVisible();
+  await expect(page.locator("#l-python")).toBeHidden();
+  await expect(page.locator("#r-1-try")).toContainText('test_that("wraps around the top of the Farm"');
+  await page.goto("games/sankofa-snake/teaching/#typescript-4");
+  await expect(page.locator("#l-typescript")).toBeVisible();
+});
+
+test("the Teaching labs run the game's rules in the browser", async ({ page }) => {
+  await page.goto("games/sankofa-snake/teaching/");
+  // Lesson 1: 11 moves up from row 10 wrap to row 19.
+  await page.locator('#lab-grid [data-dir="up"]').click();
+  for (let i = 0; i < 11; i++) await page.locator("#lab-grid [data-step]").click();
+  await expect(page.locator("#lab-grid [data-state]")).toContainText("snake:  (5, 19)");
+  // Lesson 4: seed 1 gives 0.62707 first, as in Python and R, and the daily challenge matches the game.
+  await expect(page.locator("#lab-random [data-numbers] tr").first()).toContainText("0.62707");
+  await page.locator("#lab-daily [data-date]").fill("2026-12-06");
+  await expect(page.locator("#lab-daily [data-daily]")).toHaveText("The Farm, with solid walls, a brisk pace and power-ups.");
+  // Lesson 3: a closed wall leaves 46 open cells out of reach.
+  await page.locator('#lab-map [data-preset="closed"]').click();
+  await page.locator("#lab-map [data-fill]").click();
+  await expect(page.locator("#lab-map [data-mapresult]")).toContainText("reached 40 of 86 open cells");
+  // Lesson 5: throwing the leftover away costs a move at 50 frames a second.
+  await page.locator("#lab-loop [data-fps]").fill("50");
+  await page.locator("#lab-loop [data-drop]").check();
+  await expect(page.locator("#lab-loop [data-loopresult]")).toContainText("made 5 moves");
+});
+
+test("a page that ends in a soft section keeps it apart from the footer", async ({ page }) => {
+  for (const path of ["tools/titus-scraper/install/", "about/", "tools/titus-scraper/plan/"]) {
+    await page.goto(path);
+    const [last, foot] = await page.evaluate(() => {
+      const sections = document.querySelectorAll("main > section");
+      const bg = (e: Element) => getComputedStyle(e).backgroundColor;
+      return [bg(sections[sections.length - 1]), bg(document.querySelector("footer")!)];
+    });
+    expect(last).not.toBe(foot);
+  }
+});
+
+test("the worked study on Plan a study runs every step on the sample posts", async ({ page }) => {
+  await page.goto("tools/titus-scraper/plan/");
+  await expect(page.locator("#study article.st-session")).toHaveCount(9);
+  // Cleaning: 34 posts, one duplicate, one false match and two that match nothing.
+  await expect(page.locator("#st-funnel li").last()).toContainText("30");
+  await expect(page.locator("#st-types")).toHaveText("Of the 30 kept posts, 18 matched a hashtag, 7 matched a phrase and 5 matched a counter-tag.");
+  // The post tester explains each decision.
+  await page.getByRole("button", { name: "A phone game" }).click();
+  await expect(page.locator("#st-test-out")).toContainText("false match");
+  // A wider alias brings the fire service headline in.
+  await page.locator("#st-alias").fill("#BikeLanes, bike lane, Harbour Road");
+  await expect(page.locator("#st-types")).toContainText("Of the 31 kept posts");
+  // Tone, the tests and the findings come from the same numbers.
+  await expect(page.locator("#st-tone tr")).toHaveCount(31);
+  await expect(page.locator("#st-h1-out")).toContainText("95% interval");
+  await expect(page.locator("#st-findings")).toContainText("The search returned 34 posts.");
+  // Students can label posts and compare with VADER.
+  await page.locator("#st-tone select").first().selectOption("positive");
+  await expect(page.locator("#st-agree")).toContainText("You labelled 1 post.");
+  // The study fills the planner and its commands.
+  await page.locator("#st-fill").click();
+  await expect(page.locator("#plan-commands")).toContainText("--since 2026-03-01 --until 2026-04-30");
+  await expect(page.locator("#plan-commands")).toContainText("--counter '#NoBikeLanes'");
 });

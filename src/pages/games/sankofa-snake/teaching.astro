@@ -1,0 +1,392 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ToolNav from "../../../components/ToolNav.astro";
+import { u } from "../../../lib/url";
+import { lessons, languages, repo } from "../../../data/teaching";
+
+// The lesson text marks code with backticks. This escapes the text and turns each `piece` into <code>.
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const md = (t: string) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+---
+<Base title="Teach programming with Sankofa Snake" current="sankofa-snake" image="/og/sankofa-snake.png" imageAlt="The Sankofa bird logo next to the Ocean level of Sankofa Snake, where a snake of kente blocks swims toward a cowrie shell between ocean currents" description="Six lessons that use the code of Sankofa Snake to teach programming in Python, R and TypeScript, with tests to run, questions on paper, answers for the teacher and labs that run in the browser.">
+  <ToolNav slot="subnav" tool="sankofa-snake" current="teaching" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">Teaching</p>
+      <h1 class="h1">Teach programming with the game's own code</h1>
+      <p class="lead">Sankofa Snake has the same rules written three times, in Python, R and TypeScript. These six lessons use that code to teach grids, functions, data files, random numbers, game loops and collision checks. Each lesson has code to read, a test to run, questions on paper and the answers.</p>
+      <div class="btn-row">
+        <a class="btn" href="#lessons">Choose a language</a>
+        <a class="btn" href="#labs">Open the browser labs</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="how">
+    <div class="wrap wrap-text">
+      <div class="how">
+        <div>
+          <h2 class="h2">How a lesson runs</h2>
+          <p class="muted how-sub">Each lesson takes 45 to 60 minutes. The same five steps work in all three languages.</p>
+          <ol class="steps">
+            <li><strong>Play for five minutes.</strong> Students <a href={u("/games/sankofa-snake/play/")}>play the game</a> and notice the rule the lesson is about, such as where the snake comes back after it leaves the board.</li>
+            <li><strong>Answer on paper.</strong> Short questions make students predict what the code will do before they read it.</li>
+            <li><strong>Read the code.</strong> Each lesson shows the lines that make the rule work, with the file they come from.</li>
+            <li><strong>Run a test.</strong> Students paste a short test into their own lesson file, run it and then change it.</li>
+            <li><strong>Check in the browser.</strong> The labs at the bottom of this page run the same ideas live, so the whole class can see them on a projector.</li>
+          </ol>
+        </div>
+        <figure class="how-shot">
+          <img src={u("/media/tools/sankofa-snake.gif")} alt="Sankofa Snake being played. A snake of kente blocks steers around obstacles toward a cowrie shell." width="800" height="450" loading="lazy" />
+          <figcaption class="small muted">Start every lesson with the game itself.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="plan">
+    <div class="wrap wrap-text">
+      <div class="section-head">
+        <h2 class="h2">Six lessons</h2>
+        <p class="lead muted">Teach them in order. Each one builds on the one before it.</p>
+      </div>
+      <div class="lesson-grid">
+        {lessons.map((l) => (
+          <div class="card lesson-card">
+            <p class="eyebrow">Lesson {l.n}</p>
+            <h3 class="h4">{l.title}</h3>
+            <p class="small muted">{l.idea}.</p>
+            <ul class="small learn">
+              {l.learn.map((x) => <li>{x[0].toUpperCase() + x.slice(1)}.</li>)}
+            </ul>
+            <p class="small lab-links">{l.labs.map((lab) => <a href={lab.href}>{lab.label}</a>)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="lessons">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">The lessons in each language</h2>
+        <p class="lead muted">Pick the language your class uses. The ideas are the same in all three, and the differences between them make good discussions.</p>
+      </div>
+      <div class="center platform-tabs">
+        <div class="segmented" role="tablist" aria-label="Language">
+          {languages.map((l, i) => (
+            <button role="tab" type="button" id={`tab-l-${l.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`l-${l.id}`} tabindex={i === 0 ? 0 : -1} data-lang={l.id}>{l.name}</button>
+          ))}
+        </div>
+      </div>
+
+      {languages.map((l, i) => (
+        <div class="lang" id={`l-${l.id}`} role="tabpanel" aria-labelledby={`tab-l-${l.id}`} tabindex="0" hidden={i !== 0}>
+          <div class="card">
+            <p class="eyebrow">{l.name}</p>
+            <h3 class="h3">Getting ready</h3>
+            <p class="muted lang-needs">Students need <Fragment set:html={md(l.needs)} /></p>
+            <ol class="steps">
+              {l.setup.map((s, j) => (
+                <li>
+                  <Fragment set:html={md(s.text)} />
+                  {s.block && (
+                    <div class="copy-block">
+                      <div class="copy-head"><span>{s.block.label}</span><button class="btn btn-small" type="button" data-copy-from={`#${l.id}-setup-${j}`}>Copy</button></div>
+                      <pre><code id={`${l.id}-setup-${j}`}>{s.block.code}</code></pre>
+                    </div>
+                  )}
+                </li>
+              ))}
+              <li>
+                <Fragment set:html={md(l.testFile.text)} />
+                <div class="copy-block">
+                  <div class="copy-head"><span>{l.testFile.block.label}</span><button class="btn btn-small" type="button" data-copy-from={`#${l.id}-testfile`}>Copy</button></div>
+                  <pre><code id={`${l.id}-testfile`}>{l.testFile.block.code}</code></pre>
+                </div>
+                <div class="copy-block">
+                  <div class="copy-head"><span>{l.testFile.run.label}</span><button class="btn btn-small" type="button" data-copy-from={`#${l.id}-run`}>Copy</button></div>
+                  <pre><code id={`${l.id}-run`}>{l.testFile.run.code}</code></pre>
+                </div>
+              </li>
+            </ol>
+            <nav class="jump small" aria-label={`${l.name} lessons`}>
+              {lessons.map((x) => <a href={`#${l.id}-${x.n}`}>Lesson {x.n}</a>)}
+            </nav>
+          </div>
+
+          {l.lessons.map((ll, j) => {
+            const meta = lessons[j];
+            const id = `${l.id}-${meta.n}`;
+            return (
+              <article class="card lesson" id={id}>
+                <p class="eyebrow">{l.name} lesson {meta.n}</p>
+                <h3 class="h3">{meta.title}</h3>
+
+                <h4 class="h4 part">Questions on paper</h4>
+                <ol class="questions">
+                  {ll.questions.map((q) => <li set:html={md(q)} />)}
+                </ol>
+
+                <h4 class="h4 part">Read the code</h4>
+                <p set:html={md(ll.read.text)} />
+                <div class="copy-block">
+                  <div class="copy-head"><span>{ll.read.file}</span><button class="btn btn-small" type="button" data-copy-from={`#${id}-read`}>Copy</button></div>
+                  <pre><code id={`${id}-read`}>{ll.read.code}</code></pre>
+                </div>
+
+                <h4 class="h4 part">Run a test</h4>
+                <p set:html={md(ll.tryIt.text)} />
+                <div class="copy-block">
+                  <div class="copy-head"><span>{l.testFile.block.label}</span><button class="btn btn-small" type="button" data-copy-from={`#${id}-try`}>Copy</button></div>
+                  <pre><code id={`${id}-try`}>{ll.tryIt.code}</code></pre>
+                </div>
+                {ll.tryIt.after && <p set:html={md(ll.tryIt.after)} />}
+
+                <p class="small lab-links"><span class="muted">In the browser:</span>{meta.labs.map((lab) => <a href={lab.href}>{lab.label}</a>)}</p>
+
+                <details class="answers">
+                  <summary>Answers for the teacher</summary>
+                  <ol>
+                    {ll.answers.map((a) => <li set:html={md(a)} />)}
+                  </ol>
+                </details>
+              </article>
+            );
+          })}
+
+          <div class="card">
+            <h3 class="h3">Longer projects</h3>
+            <ul class="projects">
+              {l.projects.map((p) => <li set:html={md(p)} />)}
+            </ul>
+            <p class="small muted">The full {l.name} guide, with more exercises and notes, is in the <a href={l.guide}>sankofa-snake repository</a>.</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="labs">
+    <div class="wrap wrap-text">
+      <div class="section-head">
+        <h2 class="h2">Labs in the browser</h2>
+        <p class="lead muted">These labs run the game's rules on this page. They need no install, so they suit a projector or a class without the software.</p>
+      </div>
+
+      <div class="card lab" id="lab-grid">
+        <p class="eyebrow">Lessons 1, 2 and 6</p>
+        <h3 class="h3">Steer a snake on the grid</h3>
+        <p class="muted">The Farm's snake starts at (5, 10) facing right. Press a direction, then Step, or use the arrow keys while the grid has focus. Each move shows the new state. Switch the edges to walls to see a crash.</p>
+        <div class="lab-row">
+          <div class="grid-wrap">
+            <div class="grid" data-grid tabindex="0" role="img" aria-label="A 20 by 20 grid with the snake on it"></div>
+          </div>
+          <div class="lab-side">
+            <div class="segmented edges" role="group" aria-label="Edges">
+              <button type="button" aria-pressed="true" data-edges="wrap">Wrap</button>
+              <button type="button" aria-pressed="false" data-edges="walls">Walls</button>
+            </div>
+            <div class="pad" aria-label="Turn">
+              <button class="btn btn-small" type="button" data-dir="up" aria-label="Turn up">Up</button>
+              <button class="btn btn-small" type="button" data-dir="left" aria-label="Turn left">Left</button>
+              <button class="btn btn-small" type="button" data-dir="right" aria-label="Turn right">Right</button>
+              <button class="btn btn-small" type="button" data-dir="down" aria-label="Turn down">Down</button>
+            </div>
+            <div class="btn-row lab-buttons">
+              <button class="btn btn-small" type="button" data-step>Step</button>
+              <button class="btn btn-small" type="button" data-run>Run</button>
+              <button class="btn btn-small" type="button" data-grow>Grow by 1</button>
+              <button class="btn btn-small" type="button" data-reset>Reset</button>
+            </div>
+            <p class="small" data-move aria-live="polite">Press a direction to start.</p>
+            <pre class="state"><code data-state></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab" id="lab-remainder">
+        <p class="eyebrow">Lesson 1</p>
+        <h3 class="h3">The remainder in each language</h3>
+        <p class="muted">Type any column and board width. The table shows what each language gives. JavaScript's % keeps the sign of the left number, so the web game adds the width and takes the remainder again.</p>
+        <div class="fields">
+          <label>Column x <input type="number" value="-1" step="1" data-rx /></label>
+          <label>Board width <input type="number" value="20" min="1" step="1" data-rn /></label>
+        </div>
+        <table class="lab-table">
+          <thead><tr><th scope="col">Language</th><th scope="col">Code</th><th scope="col">Result</th></tr></thead>
+          <tbody data-rtable></tbody>
+        </table>
+      </div>
+
+      <div class="card lab" id="lab-map">
+        <p class="eyebrow">Lesson 3</p>
+        <h3 class="h3">Draw a map and run the flood fill</h3>
+        <p class="muted">Click cells to add or remove a stall (#). The snake starts at (2, 2) facing right, so (1, 2) and (0, 2) must stay open. The text on the right is the map exactly as a level file stores it. Run the fill to see which open cells the snake can reach.</p>
+        <div class="btn-row lab-buttons">
+          <button class="btn btn-small" type="button" data-preset="gap">Wall with a gap</button>
+          <button class="btn btn-small" type="button" data-preset="closed">Closed wall</button>
+          <button class="btn btn-small" type="button" data-preset="empty">Empty board</button>
+          <button class="btn btn-small" type="button" data-fill>Run the flood fill</button>
+        </div>
+        <div class="lab-row">
+          <div class="grid-wrap">
+            <div class="grid grid-10" data-map role="group" aria-label="A 10 by 10 map. Click a cell to add or remove a stall."></div>
+          </div>
+          <div class="lab-side">
+            <pre class="state"><code data-maptext></code></pre>
+            <p class="small" data-mapresult aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab" id="lab-random">
+        <p class="eyebrow">Lesson 4</p>
+        <h3 class="h3">Random numbers from a seed</h3>
+        <p class="muted">This is the game's own generator, mulberry32. The same seed gives the same numbers here, in Python, in R and in the game. Text such as a date becomes a seed through seedFrom.</p>
+        <div class="fields">
+          <label>Seed <input type="text" value="1" data-seed inputmode="numeric" /></label>
+          <a class="btn btn-small" data-playseed href={u("/games/sankofa-snake/play/?seed=1")}>Play the game with this seed</a>
+        </div>
+        <p class="small" data-seedinfo></p>
+        <table class="lab-table">
+          <thead><tr><th scope="col">Call</th><th scope="col">Number</th><th scope="col">Cell of 300</th></tr></thead>
+          <tbody data-numbers></tbody>
+        </table>
+        <div class="btn-row lab-buttons">
+          <button class="btn btn-small" type="button" data-draw>Draw 10,000 numbers</button>
+        </div>
+        <div class="hist" data-hist aria-live="polite"></div>
+        <p class="small" data-chi></p>
+      </div>
+
+      <div class="card lab" id="lab-daily">
+        <p class="eyebrow">Lesson 4</p>
+        <h3 class="h3">The daily challenge for any date</h3>
+        <p class="muted">The game turns the text "sankofa-daily:" plus the date into a seed and draws four numbers. They pick the world, the edges, the pace and whether power-ups appear.</p>
+        <div class="fields">
+          <label>Date <input type="date" data-date /></label>
+        </div>
+        <p data-daily aria-live="polite"></p>
+        <pre class="state"><code data-dailysteps></code></pre>
+      </div>
+
+      <div class="card lab" id="lab-loop">
+        <p class="eyebrow">Lesson 5</p>
+        <h3 class="h3">The game loop at any frame rate</h3>
+        <p class="muted">The screen draws a frame many times a second, and the snake moves only when a whole move's time has built up. Change the frame rate and the speed, then throw the leftover time away to see why the game carries it to the next frame.</p>
+        <div class="fields">
+          <label>Frames a second <input type="number" value="60" min="1" max="240" step="1" data-fps /></label>
+          <label>Moves a second <input type="number" value="6" min="1" max="20" step="1" data-speed /></label>
+          <label class="check"><input type="checkbox" data-drop /> Throw the leftover away</label>
+        </div>
+        <p data-loopresult aria-live="polite"></p>
+        <div class="frames" data-frames aria-hidden="true"></div>
+        <p class="small muted">Each box is one frame in the first second. A filled box is a frame where the snake moved.</p>
+      </div>
+
+      <p class="center small muted lab-source">The labs use the same rules as the game, copied from <a href={repo}>the sankofa-snake repository</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initTabs } from "../../../scripts/tabs";
+  import { initLabs } from "../../../scripts/teaching-labs";
+  const list = document.querySelector<HTMLElement>('[aria-label="Language"]')!;
+  const tabs = initTabs(list, (b) => {
+    document.querySelectorAll<HTMLElement>(".lang").forEach((p) => { p.hidden = p.id !== `l-${b.dataset.lang}`; });
+  });
+  // A link such as teaching/#r opens that language, and #r-3 opens lesson 3 in R.
+  function openFromHash() {
+    const id = location.hash.slice(1);
+    const tab = tabs.tabs.find((t) => t.dataset.lang === id.split("-")[0]);
+    if (!tab) return;
+    tabs.select(tab);
+    document.getElementById(id)?.scrollIntoView();
+  }
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+  initLabs(document);
+</script>
+
+<style>
+  .how { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .how-sub { margin: 8px 0 28px; }
+  .how-shot { margin: 0; }
+  .how-shot img { width: 100%; height: auto; border-radius: 18px; display: block; }
+  .how-shot figcaption { margin-top: 10px; text-align: center; }
+  .lesson-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .lesson-card { padding: 28px; }
+  .lesson-card .h4 { margin-bottom: 8px; }
+  .learn { padding-left: 18px; margin: 12px 0; }
+  .learn li { margin-bottom: 4px; }
+  .lab-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0 0; }
+  .lang { margin-top: 24px; }
+  .lang > .card + .card { margin-top: 24px; }
+  .lang-needs { margin: 8px 0 24px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line-soft); padding-top: 16px; }
+  .lesson .part { margin: 28px 0 10px; }
+  .lesson .questions { padding-left: 20px; }
+  .lesson .questions li { margin-bottom: 6px; }
+  .answers { margin-top: 24px; border-top: 1px solid var(--line-soft); padding-top: 16px; }
+  .answers summary { cursor: pointer; font-weight: 600; color: var(--link); }
+  .answers ol { padding-left: 20px; margin-top: 12px; }
+  .answers li { margin-bottom: 8px; }
+  .projects { padding-left: 20px; }
+  .projects li { margin-bottom: 8px; }
+
+  .lab { margin-top: 24px; }
+  .lab .muted { margin-top: 8px; }
+  .lab-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 20px; align-items: start; }
+  .grid-wrap { max-width: 440px; width: 100%; }
+  .grid { display: grid; grid-template-columns: repeat(20, 1fr); aspect-ratio: 1; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .grid:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .grid-10 { grid-template-columns: repeat(10, 1fr); }
+  .grid :global(.c) { background: var(--bg-raised); border: 0; padding: 0; min-width: 0; font: inherit; font-size: 10px; color: var(--ink-soft); }
+  .grid :global(.c.snake) { background: #c2410c; }
+  .grid :global(.c.head) { background: #7c2d12; }
+  .grid :global(.c.food) { background: #f59e0b; border-radius: 50%; }
+  .grid :global(.c.crash) { background: var(--bad); }
+  .grid :global(.c.wall) { background: var(--ink-mid); }
+  .grid :global(.c.start) { background: #c2410c; color: #fff; font-weight: 600; }
+  .grid :global(.c.reached) { background: var(--accent-soft); }
+  .grid :global(.c.unreached) { background: rgba(201, 48, 44, 0.18); }
+  .grid-10 :global(.c) { cursor: pointer; }
+  .lab-side { min-width: 0; }
+  .edges { margin-bottom: 16px; }
+  .pad { display: grid; grid-template-columns: repeat(3, auto); grid-template-areas: ". up ." "left . right" ". down ."; gap: 6px; justify-content: start; margin-bottom: 16px; }
+  .pad [data-dir="up"] { grid-area: up; }
+  .pad [data-dir="left"] { grid-area: left; }
+  .pad [data-dir="right"] { grid-area: right; }
+  .pad [data-dir="down"] { grid-area: down; }
+  .lab-buttons { margin: 16px 0; gap: 8px; }
+  .state { font-size: 13px; margin: 12px 0 0; white-space: pre; overflow-x: auto; }
+  .fields { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 20px 0 12px; }
+  .fields label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+  .fields label.check { flex-direction: row; align-items: center; font-weight: 400; }
+  .fields input[type="number"], .fields input[type="text"], .fields input[type="date"] { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink); width: 160px; }
+  .lab-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  .lab-table th, .lab-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
+  .lab-table td:first-child { white-space: nowrap; }
+  .lab-table :global(.diff) { color: var(--bad); font-weight: 600; }
+  .hist { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; align-items: end; height: 160px; margin-top: 8px; }
+  .hist :global(.bar) { background: var(--accent); border-radius: 4px 4px 0 0; position: relative; min-height: 2px; }
+  .hist :global(.bar span) { position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--ink-soft); }
+  .hist :global(.bar i) { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 11px; font-style: normal; color: var(--ink-soft); }
+  [data-chi] { margin-top: 28px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 12px; }
+  .frames :global(b) { width: 10px; height: 18px; border-radius: 2px; background: var(--line-soft); }
+  .frames :global(b.m) { background: #c2410c; }
+  .lab-source { margin-top: 32px; }
+  @media (max-width: 1068px) {
+    .lesson-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 734px) {
+    .how { grid-template-columns: 1fr; gap: 32px; }
+    .lesson-grid { grid-template-columns: 1fr; }
+    .lab-row { grid-template-columns: 1fr; }
+    .fields input[type="number"], .fields input[type="text"], .fields input[type="date"] { width: 130px; }
+  }
+</style>
