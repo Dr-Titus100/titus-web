@@ -90,7 +90,7 @@ const python: Language = {
     { text: "Give the whole class the same board. A fixed seed puts the cowries and stalls in the same places for everyone, and `--fixed` plays every level exactly as its file draws it.", block: { label: "Terminal", code: "python -m sankofa_snake --seed 42\npython -m sankofa_snake --fixed" } },
   ],
   testFile: {
-    text: "Students write their tests in a new file, `tests/test_lesson.py`. Each exercise adds a method to `LessonTest`.",
+    text: "Students write their tests in a new file, `tests/test_lesson.py`. Each exercise adds a method to `LessonTest`. Paste each test below the line `class LessonTest(unittest.TestCase):` in place of `pass`. The copied tests already have the four spaces they need inside the class.",
     block: { label: "tests/test_lesson.py", code: `import sys
 import unittest
 from dataclasses import replace
@@ -312,13 +312,13 @@ def move_ms(state: GameState) -> float:
     return 1000 / speed_now(state)`,
       },
       tryIt: {
-        text: "The first test checks one move on the Farm. The second is a loop for students to finish: it plays frames of `frame_ms` milliseconds for one second and counts the moves.",
+        text: "The first test checks one move on the Farm. The second is a loop for students to finish as a method of `LessonTest`: it plays frames of `frame_ms` milliseconds for one second and counts the moves.",
         code: `def test_one_move_on_the_farm(self):
     game = create_game(LEVELS[0], 1)
     self.assertAlmostEqual(move_ms(game), 1000 / 6)
 
 
-def moves_in_one_second(frame_ms):
+def moves_in_one_second(self, frame_ms):
     game = turn(create_game(LEVELS[0], 1), "up")
     carry = 0.0
     moves = 0
@@ -328,7 +328,7 @@ def moves_in_one_second(frame_ms):
         # take it out, tick, and count the move.
         time += frame_ms
     return moves`,
-        after: "It should give 6 moves at 60 frames a second and still 6 at 30. The loop lab below shows the same count, and what goes wrong if the leftover time is thrown away.",
+        after: "Check it with `self.assertEqual(self.moves_in_one_second(1000 / 60), 6)`. It should give 6 at 60 frames a second and still 6 at 30. The loop lab below shows the same count, and what goes wrong if the leftover time is thrown away.",
       },
       questions: [
         "A level moves 8 cells a second. How long does one move take?",
@@ -991,5 +991,8 @@ it("crashes into an obstacle straight ahead", () => {
     "Write a computer player that steers toward the cowrie and measure how often it clears each level.",
   ],
 };
+
+// Each Python test is a method of LessonTest, so the copy keeps the four spaces it needs inside the class.
+for (const l of python.lessons) l.tryIt.code = l.tryIt.code.split("\n").map((line) => (line ? `    ${line}` : line)).join("\n");
 
 export const languages: Language[] = [python, r, typescript];
