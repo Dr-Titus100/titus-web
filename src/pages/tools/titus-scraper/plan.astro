@@ -126,8 +126,254 @@ const formats = [["pdf", "PDF"], ["docx", "Word"], ["md", "Markdown"], ["html", 
       </div>
     </div>
   </section>
+  <section class="section section-soft study" id="study">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <p class="eyebrow">A worked study</p>
+        <h2 class="h2">From a hunch to findings, one question at a time</h2>
+        <p class="lead muted">This lesson takes one small idea through a whole titus-scraper study. Each session asks the next question a researcher would ask, makes one decision and lets you test it on this page. The posts are 34 made-up posts about bike lanes in an imaginary city, the same ones the <a href={u("/tools/titus-scraper/try/")}>Try it</a> tab uses, so every number below comes from real code on data you can read.</p>
+      </div>
+
+      <div class="card st-teach">
+        <h3 class="h4">Teaching it in class</h3>
+        <ul class="st-plan">
+          <li><strong>Time.</strong> Two classes of about 50 minutes. Sessions 1 to 4 plan the study. Sessions 5 to 9 run it and write it up.</li>
+          <li><strong>Before class.</strong> Nothing to install. Everything runs in the browser. Students who want to run the real tool later can follow the <a href={u("/tools/titus-scraper/install/")}>Install</a> and <a href={u("/tools/titus-scraper/terminal/")}>Terminal</a> tabs.</li>
+          <li><strong>Each session.</strong> Read the question aloud, let students answer before they touch the demo, try the demo together, then do the "Your turn" task in pairs. "Check your thinking" holds the answers.</li>
+        </ul>
+        <ol class="st-toc small">
+          <li><a href="#st-1">An idea becomes a hypothesis</a></li>
+          <li><a href="#st-2">Words that find the posts</a></li>
+          <li><a href="#st-3">Where and when to look</a></li>
+          <li><a href="#st-4">Whether you may collect</a></li>
+          <li><a href="#st-5">Collect and clean</a></li>
+          <li><a href="#st-6">Measure the tone</a></li>
+          <li><a href="#st-7">Test the hypotheses</a></li>
+          <li><a href="#st-8">What people talked about</a></li>
+          <li><a href="#st-9">Write the findings</a></li>
+        </ol>
+      </div>
+
+      <article class="card st-session" id="st-1">
+        <p class="eyebrow">Session 1</p>
+        <h3 class="h3">An idea becomes a hypothesis</h3>
+        <p class="st-q">The idea: "The city is building protected bike lanes on Harbour Road, and people online seem to have opinions." What exactly do we want to know?</p>
+        <p>A study needs a question narrow enough to answer with posts. Climb the ladder one rung at a time.</p>
+        <ol class="st-ladder">
+          <li><span>Idea</span>People talk about the Harbour Road bike lanes.</li>
+          <li><span>Topic</span>Online talk about the lanes during the build, March and April 2026.</li>
+          <li><span>Question</span>Is that talk mostly for or against the lanes, and did it change when the first section opened on 6 April?</li>
+          <li><span>Hypotheses</span>H1: positive posts outnumber negative ones. H2: the positive share is higher after the opening. H3: posts with the counter-tag #NoBikeLanes are less positive than the main posts.</li>
+        </ol>
+        <h4 class="h4 st-try">Try it: build a hypothesis</h4>
+        <div class="sc-row st-fields">
+          <div class="field"><label for="st-who">Which posts</label>
+            <select id="st-who"><option>posts with #CityBikeLanes or its aliases</option><option>all the posts about the lanes</option><option>posts with #NoBikeLanes</option></select></div>
+          <div class="field"><label for="st-measure">What we measure</label>
+            <select id="st-measure"><option>the share of positive posts</option><option>the share of negative posts</option></select></div>
+        </div>
+        <div class="field"><label for="st-compare">Compared with what</label>
+          <select id="st-compare"><option>is larger than the share of negative posts</option><option>is larger after the first lane opened on 6 April than before it</option><option>is larger than in counter-tag posts</option></select></div>
+        <p class="st-out" id="st-hyp" aria-live="polite"></p>
+        <p class="small muted" id="st-null"></p>
+        <p><strong>Your turn.</strong> Write one hypothesis for a topic in your own town. Check that it names the posts, the measure and the comparison.</p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>"Do people like the lanes?" can't be tested, because it names no measure and no comparison. "The positive share is larger after 6 April than before" can, because the data can show it to be false. Only a hypothesis the data could prove wrong is worth testing.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-2">
+        <p class="eyebrow">Session 2</p>
+        <h3 class="h3">Words that find the posts</h3>
+        <p class="st-q">Which hashtags and phrases will find posts about the lanes, and which will find the wrong posts?</p>
+        <p>The tool searches with a dictionary. The main hashtag finds most posts. Aliases catch other spellings. Counter-tags collect the other side, kept apart so they don't mix with the main posts. False matches are phrases that look right but mean something else.</p>
+        <div class="sc-row st-fields">
+          <div class="field"><label for="st-value">Main hashtag</label><input type="text" id="st-value" spellcheck="false" /></div>
+          <div class="field"><label for="st-alias">Aliases</label><input type="text" id="st-alias" spellcheck="false" /></div>
+          <div class="field"><label for="st-counter">Counter-tags</label><input type="text" id="st-counter" spellcheck="false" /></div>
+          <div class="field"><label for="st-exclude">False matches</label><input type="text" id="st-exclude" spellcheck="false" /></div>
+        </div>
+        <p class="small"><button class="btn btn-small" type="button" id="st-reset">Put the lesson's dictionary back</button></p>
+        <div class="table-scroll">
+          <table class="data-table"><thead><tr><th scope="col">Variant</th><th scope="col">Type</th><th scope="col">Role</th></tr></thead><tbody id="st-dict"></tbody></table>
+        </div>
+        <h4 class="h4 st-try">Try it: would the tool collect this post?</h4>
+        <div class="field"><label for="st-test">A post</label><input type="text" id="st-test" value="Fire service says Harbour Road design leaves room for emergency vehicles" /></div>
+        <p class="st-out" id="st-test-out" aria-live="polite"></p>
+        <div class="btn-row st-examples">
+          <button class="btn btn-small" type="button" data-st-example="Fire service says Harbour Road design leaves room for emergency vehicles">A news headline</button>
+          <button class="btn btn-small" type="button" data-st-example="Council approves protected bike lanes on Harbour Road">Another headline</button>
+          <button class="btn btn-small" type="button" data-st-example="Great news! The city bike lanes plan passed 7 to 4.">Spelled out</button>
+          <button class="btn btn-small" type="button" data-st-example="Rode the new lane with my daughter this morning. #BikeLanes">An alias</button>
+          <button class="btn btn-small" type="button" data-st-example="Two weeks of roadworks and my commute doubled. #NoBikeLanes">The other side</button>
+          <button class="btn btn-small" type="button" data-st-example="Anyone else playing the new bike lanes game on their phone?">A phone game</button>
+        </div>
+        <p><strong>Your turn.</strong> The fire service headline is about the lanes, but the tool doesn't collect it. Add <code>Harbour Road</code> to the aliases and watch Session 5 change. Then ask what else an alias that wide could bring in.</p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>The second headline is collected even though it has no hashtag. The tool spells each hashtag out as a phrase, so #BikeLanes also finds "bike lanes". The fire service headline names neither, so it is missed until <code>Harbour Road</code> joins the aliases. That alias would also catch posts about a crash or a concert on Harbour Road, so read a sample of what a new alias brings in before you keep it. Watch the counter posts too. Two #NoBikeLanes posts name Harbour Road, and the tool checks main phrases before counter-tags, so they move into the main group. A wide alias can blur the two sides. The phone game stays out because "bike lanes game" is on the false-match list.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-3">
+        <p class="eyebrow">Session 3</p>
+        <h3 class="h3">Where and when to look</h3>
+        <p class="st-q">Where do people talk about a local street project, and which dates cover the story?</p>
+        <p>Local debate happens on open social networks and in local news. This study uses Bluesky and Mastodon, which allow research collection through their public APIs, and GDELT for news. The dates run from 1 March, before the council vote, to 30 April, three weeks after the first lane opened. That gives a before and an after for H2.</p>
+        <button class="btn" type="button" id="st-fill">Put this study in the planner</button>
+        <p class="st-out" id="st-filled" aria-live="polite"></p>
+        <p><strong>Your turn.</strong> After you press the button, scroll up to the Commands card. Find the dates, the sources and the counter-tag in the commands. Then add YouTube as a source and read what the checklist asks for.</p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>Changing the dates after you see the results would let you pick the window that suits your hypothesis. Fix the window before you collect, and write the reason down. YouTube needs a named approval and deletes its items 30 days after collection, so the checklist adds both.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-4">
+        <p class="eyebrow">Session 4</p>
+        <h3 class="h3">Whether you may collect</h3>
+        <p class="st-q">Are we allowed to collect these posts, and what do we owe the people who wrote them?</p>
+        <p>The tool keeps an audit trail and asks for an ethics decision before it collects. Tick each check once your class has talked it through.</p>
+        <fieldset class="st-ethics" id="st-ethics">
+          <legend class="sc-label">Before collecting</legend>
+          <label class="check"><input type="checkbox" /> The study collects public posts only, through each platform's official API.</label>
+          <label class="check"><input type="checkbox" /> An ethics board has decided the study is exempt, and the reference is in the plan.</label>
+          <label class="check"><input type="checkbox" /> The report shows counts and short paraphrases, never usernames.</label>
+          <label class="check"><input type="checkbox" /> A named person approves the sources before collection starts.</label>
+          <label class="check"><input type="checkbox" /> The raw data stays on the research computer and is deleted when the study ends.</label>
+        </fieldset>
+        <p class="st-out" id="st-ethics-out" aria-live="polite"></p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>Public posts still belong to the people who wrote them. A resident who posted about parking didn't agree to be quoted in a report, so the tool reports totals and keeps the posts on the research computer.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-5">
+        <p class="eyebrow">Session 5</p>
+        <h3 class="h3">Collect and clean</h3>
+        <p class="st-q">The search came back. Which posts belong in the study?</p>
+        <p>Here the 34 sample posts play the part of the search results. Cleaning merges exact duplicates, removes false matches and leaves out posts the dictionary doesn't match. Change the dictionary in Session 2 and this table updates.</p>
+        <ol class="st-funnel" id="st-funnel"></ol>
+        <p id="st-types"></p>
+        <details class="st-posts"><summary>See all 34 posts and what happened to each</summary>
+          <div class="table-scroll">
+            <table class="data-table"><thead><tr><th scope="col" class="num">#</th><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Post</th><th scope="col">Result</th></tr></thead><tbody id="st-posts"></tbody></table>
+          </div>
+        </details>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>Post 7 repeats post 1 word for word, so it counts once. Counting it twice would give one post double weight. Post 8 is about a phone game and is removed as a false match. Post 16, about the farmers market, matches nothing, so it never enters the study.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-6">
+        <p class="eyebrow">Session 6</p>
+        <h3 class="h3">Measure the tone</h3>
+        <p class="st-q">How do we turn a post into positive, neutral or negative, and can we trust the result?</p>
+        <p>The tool uses VADER, a word list that gives each post a score from -1 to 1. A score of 0.05 or more is positive, -0.05 or less is negative, and anything between is neutral. A study should always check the machine against people.</p>
+        <h4 class="h4 st-try">Try it: label posts yourself</h4>
+        <p>Pick your own label for at least ten posts. The page tells you how often VADER agrees with you.</p>
+        <div class="table-scroll">
+          <table class="data-table st-tone-table"><thead><tr><th scope="col" class="num">#</th><th scope="col">Post</th><th scope="col" class="num">Score</th><th scope="col">VADER</th><th scope="col">You</th></tr></thead><tbody id="st-tone"></tbody></table>
+        </div>
+        <p class="st-out" id="st-agree" aria-live="polite"></p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>VADER reads words, one at a time. Post 17 ("Painted lines are not protection. Glad Harbour Road gets real kerbs") supports the lanes but scores negative. Post 28 ("More people walking and riding past my cafe now. Sales are up a little") is good news with no feeling words, so it scores 0. Real studies hand-label a random sample and report the agreement. Low agreement means the tone results need a warning or a better model.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-7">
+        <p class="eyebrow">Session 7</p>
+        <h3 class="h3">Test the hypotheses</h3>
+        <p class="st-q">Do the shares differ by more than chance would explain?</p>
+        <p>Each share comes with a 95% Wilson interval, drawn as the dark band on each bar. When two intervals don't overlap, the difference is unlikely to be chance. When they overlap, the sample can't tell the two apart.</p>
+        <h4 class="h4 st-try">H1: positive posts outnumber negative ones</h4>
+        <div class="st-bars" id="st-h1"></div>
+        <p class="st-out" id="st-h1-out"></p>
+        <h4 class="h4 st-try">H2: the positive share is higher after the opening</h4>
+        <div class="st-bars" id="st-h2"></div>
+        <p class="st-out" id="st-h2-out"></p>
+        <h4 class="h4 st-try">H3: counter posts are less positive</h4>
+        <div class="st-bars" id="st-h3"></div>
+        <p class="st-out" id="st-h3-out"></p>
+        <p><strong>Your turn.</strong> Go back to Session 2 and remove the counter-tag. What happens to H1 and H3? Why?</p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>H1 stays the same, because counter posts were never part of the main group. H3 loses all its posts, because the #NoBikeLanes posts now match nothing. Keeping the two sides apart is what lets a study compare them. With 30 posts the intervals are wide. Overlapping intervals mean the data can't decide, and the hypothesis may still be true. The real study would need hundreds of posts in each group.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-8">
+        <p class="eyebrow">Session 8</p>
+        <h3 class="h3">What people talked about</h3>
+        <p class="st-q">Tone tells us how people felt. What did they talk about, and did the subject change?</p>
+        <p>The tool counts how many posts use each word, leaving out common words and the words of the query itself.</p>
+        <div class="st-words">
+          <div><h4 class="h4">Before 6 April</h4><ol id="st-words-before"></ol></div>
+          <div><h4 class="h4">From 6 April</h4><ol id="st-words-after"></ol></div>
+        </div>
+        <p><strong>Your turn.</strong> Open the <a href={u("/tools/titus-scraper/try/")}>Try it</a> tab, press "Load the sample posts" and read the word-flow network. Which arrows show the story moving from the plan to the street?</p>
+        <details class="st-check"><summary>Check your thinking</summary>
+          <p>"Harbour" and "road" top both lists because nearly every post names the street, so a researcher would add them to the study's stop words. Below them, the subject moves from the council, the plan, loading bays and traders to the new lane and the Mill Street junction. Word counts also suggest the next study, such as whether the Mill Street signal changed the tone in May.</p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-9">
+        <p class="eyebrow">Session 9</p>
+        <h3 class="h3">Write the findings</h3>
+        <p class="st-q">What can we honestly say, and what can't we say?</p>
+        <p>This write-up comes from the numbers above, so it changes when you change the dictionary. A findings section reports the method, the numbers with their intervals, each hypothesis in turn and the limits.</p>
+        <div class="st-findings" id="st-findings" aria-live="polite"></div>
+        <p><strong>Your turn.</strong> Run the same study on real posts. Press "Put this study in the planner" in Session 3, copy the commands, and follow the <a href={u("/tools/titus-scraper/terminal/")}>Terminal</a> tab, or paste the request from the "Or ask Claude" card into Claude with the skill installed.</p>
+      </article>
+    </div>
+  </section>
 </Base>
 <script>
   import { initPlan } from "../../../scripts/scraper/plan";
+  import { initStudy } from "../../../scripts/scraper/study";
   initPlan();
+  initStudy();
 </script>
+
+<style>
+  .study .section-head { margin-bottom: 32px; }
+  .st-teach, .st-session { margin-top: 24px; }
+  .st-plan { padding-left: 20px; margin: 12px 0; }
+  .st-plan li { margin-bottom: 8px; }
+  .st-toc { columns: 2; padding-left: 20px; margin: 16px 0 0; }
+  .st-q { font-size: 19px; font-weight: 600; margin: 12px 0; }
+  .st-ladder { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+  .st-ladder li { background: var(--bg-soft); border-radius: 12px; padding: 12px 14px; }
+  .st-ladder span { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin-bottom: 4px; }
+  .st-try { margin: 24px 0 12px; }
+  .st-fields { margin-top: 12px; }
+  .st-fields select, .st-session select { width: 100%; }
+  .st-out { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .st-out:empty { display: none; }
+  .st-examples { gap: 8px; margin: 8px 0 16px; }
+  .st-check, .st-posts { margin-top: 16px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+  .st-check summary, .st-posts summary { cursor: pointer; font-weight: 600; color: var(--link); }
+  .st-ethics { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+  .st-ethics .check { font-size: 15px; }
+  .st-funnel { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 6px; }
+  .st-funnel li { display: flex; justify-content: space-between; gap: 12px; background: var(--bg-soft); border-radius: 10px; padding: 10px 14px; }
+  .st-funnel li:last-child { background: var(--accent-soft); font-weight: 600; }
+  .st-session :global(tr.st-dropped) td { color: var(--ink-soft); text-decoration: line-through; }
+  .st-session :global(tr.st-dropped) td:last-child { text-decoration: none; }
+  .st-session :global(.st-positive) { color: var(--good); font-weight: 600; }
+  .st-session :global(.st-negative) { color: var(--bad); font-weight: 600; }
+  .st-tone-table :global(select) { font: inherit; font-size: 14px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink); width: auto; }
+  .st-bars { display: grid; gap: 10px; }
+  .st-bars :global(.st-bar) { display: grid; grid-template-columns: 120px minmax(0, 1fr) 110px; gap: 12px; align-items: center; font-size: 14px; }
+  .st-bars :global(.st-track) { position: relative; height: 18px; background: var(--line-soft); border-radius: 9px; overflow: hidden; }
+  .st-bars :global(.st-fill) { position: absolute; left: 0; top: 0; bottom: 0; opacity: 0.55; }
+  .st-bars :global(.st-ci) { position: absolute; top: 6px; height: 6px; background: var(--ink); border-radius: 3px; }
+  .st-bars :global(.st-bar-val) { text-align: right; font-variant-numeric: tabular-nums; }
+  .st-words { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 12px 0; }
+  .st-words ol { padding-left: 20px; margin: 8px 0 0; }
+  .st-words :global(li) { display: flex; justify-content: space-between; gap: 12px; max-width: 220px; }
+  .st-findings :global(p) { margin: 0 0 12px; }
+  .st-findings { background: var(--bg-soft); border-radius: 14px; padding: 16px 18px; margin: 12px 0 16px; }
+  @media (max-width: 734px) {
+    .st-toc { columns: 1; }
+    .st-bars :global(.st-bar) { grid-template-columns: 90px minmax(0, 1fr) 80px; }
+    .st-words { grid-template-columns: 1fr; }
+  }
+</style>

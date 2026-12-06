@@ -797,3 +797,40 @@ test("the Teaching labs run the game's rules in the browser", async ({ page }) =
   await page.locator("#lab-loop [data-drop]").check();
   await expect(page.locator("#lab-loop [data-loopresult]")).toContainText("made 5 moves");
 });
+
+test("a page that ends in a soft section keeps it apart from the footer", async ({ page }) => {
+  for (const path of ["tools/titus-scraper/install/", "about/", "tools/titus-scraper/plan/"]) {
+    await page.goto(path);
+    const [last, foot] = await page.evaluate(() => {
+      const sections = document.querySelectorAll("main > section");
+      const bg = (e: Element) => getComputedStyle(e).backgroundColor;
+      return [bg(sections[sections.length - 1]), bg(document.querySelector("footer")!)];
+    });
+    expect(last).not.toBe(foot);
+  }
+});
+
+test("the worked study on Plan a study runs every step on the sample posts", async ({ page }) => {
+  await page.goto("tools/titus-scraper/plan/");
+  await expect(page.locator("#study article.st-session")).toHaveCount(9);
+  // Cleaning: 34 posts, one duplicate, one false match and two that match nothing.
+  await expect(page.locator("#st-funnel li").last()).toContainText("30");
+  await expect(page.locator("#st-types")).toHaveText("Of the 30 kept posts, 18 matched a hashtag, 7 matched a phrase and 5 matched a counter-tag.");
+  // The post tester explains each decision.
+  await page.getByRole("button", { name: "A phone game" }).click();
+  await expect(page.locator("#st-test-out")).toContainText("false match");
+  // A wider alias brings the fire service headline in.
+  await page.locator("#st-alias").fill("#BikeLanes, bike lane, Harbour Road");
+  await expect(page.locator("#st-types")).toContainText("Of the 31 kept posts");
+  // Tone, the tests and the findings come from the same numbers.
+  await expect(page.locator("#st-tone tr")).toHaveCount(31);
+  await expect(page.locator("#st-h1-out")).toContainText("95% interval");
+  await expect(page.locator("#st-findings")).toContainText("The search returned 34 posts.");
+  // Students can label posts and compare with VADER.
+  await page.locator("#st-tone select").first().selectOption("positive");
+  await expect(page.locator("#st-agree")).toContainText("You labelled 1 post.");
+  // The study fills the planner and its commands.
+  await page.locator("#st-fill").click();
+  await expect(page.locator("#plan-commands")).toContainText("--since 2026-03-01 --until 2026-04-30");
+  await expect(page.locator("#plan-commands")).toContainText("--counter '#NoBikeLanes'");
+});
