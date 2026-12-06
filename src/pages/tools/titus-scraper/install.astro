@@ -1,7 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ToolNav from "../../../components/ToolNav.astro";
-import PromoVideo from "../../../components/PromoVideo.astro";
 import { u } from "../../../lib/url";
 import skills from "../../../data/skills.generated.json";
 import "../../../styles/scraper.css";
@@ -24,7 +23,6 @@ const platforms = [
       <p class="lead">One zip file works in claude.ai, the Claude desktop app and ChatGPT. Claude Code and Codex install it from GitHub, and the command line needs Python 3.10 or newer. For a full study, run it on your own computer, where it can reach every source.</p>
       <div class="btn-row">
         <a class="btn" href={skill.zipUrl}>Download titus-scraper.zip</a>
-        <a class="btn" href="#video">Watch the tour</a>
         <a class="btn" href={skill.releaseUrl}>{skill.version} release notes</a>
       </div>
     </div>
@@ -40,7 +38,6 @@ const platforms = [
           <div class="copy-head"><span>Repository link</span><button class="btn btn-small" type="button" data-copy-from="#repo-link">Copy</button></div>
           <pre><code id="repo-link">{skill.repoUrl}.git</code></pre>
         </div>
-        <p class="small muted">To install it yourself, follow the steps below. A video tour of every feature is further down.</p>
       </div>
     </div>
   </section>
@@ -157,17 +154,7 @@ conda activate titus-scraper</code></pre>
     </div>
   </section>
 
-  <section class="section section-soft" id="video">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">The tour</p>
-        <h2 class="h2">Every feature in four and a half minutes</h2>
-      </div>
-      <PromoVideo name="titus-scraper-promo" label="titus-scraper tour video" length="4 minutes 29 seconds" />
-    </div>
-  </section>
-
-  <section class="section">
+  <section class="section section-soft">
     <div class="wrap wrap-narrow">
       <div class="section-head">
         <h2 class="h2">The files on their own</h2>

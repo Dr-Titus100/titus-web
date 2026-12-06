@@ -4,11 +4,11 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { u } from "../lib/url";
 
-// Defaults are the titus-humanizer tour. Another page passes its own file name (without .mp4),
+// Defaults are the titus-humanizer live demo. Another page passes its own file name (without .mp4),
 // label and length. Each video needs NAME.mp4, NAME-720p.mp4 and NAME-poster.jpg in public/media.
 // A NAME.en.vtt file is optional and adds the transcript panel.
 interface Props { name?: string; label?: string; length?: string; meta?: string }
-const { name = "titus-humanizer-promo", label = "titus-humanizer tour video", length = "4 minutes 13 seconds", meta } = Astro.props;
+const { name = "titus-humanizer-live-demo", label = "titus-humanizer live demo video", length = "5 minutes 8 seconds", meta } = Astro.props;
 
 // Phones and small windows get the 720p file (about 6.6 MB). Wider screens get the 1080p file (about 11.6 MB).
 // The captions are burned into the video itself, so they show in every player with nothing to switch on.
@@ -51,7 +51,7 @@ for (const block of vtt.split(/\r?\n\r?\n/)) {
   <p class="small muted center video-meta">{meta ?? `${length}, with captions`}</p>
   {transcript.length > 0 && (
     <details class="transcript" id="transcript">
-      <summary class="btn">Read the transcript</summary>
+      <summary class="btn" data-open-label="Close the transcript" data-closed-label="Read the transcript">Read the transcript</summary>
       <div class="transcript-body">
         {transcript.filter((t) => t.text).map((t) => (<>{t.title && <h3 class="transcript-h">{t.title}</h3>}<p>{t.text}</p></>))}
       </div>
@@ -87,5 +87,13 @@ for (const block of vtt.split(/\r?\n\r?\n/)) {
       video.play().catch(() => {});
       video.focus();
     });
+  });
+  // The transcript button says what a click will do: Read the transcript while it is closed,
+  // Close the transcript while it is open.
+  document.querySelectorAll<HTMLDetailsElement>("details.transcript").forEach((d) => {
+    const summary = d.querySelector<HTMLElement>("summary")!;
+    const label = () => { summary.textContent = d.open ? summary.dataset.openLabel! : summary.dataset.closedLabel!; };
+    d.addEventListener("toggle", label);
+    label();
   });
 </script>

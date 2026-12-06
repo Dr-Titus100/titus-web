@@ -21,11 +21,10 @@ export const tools = [
     cta: "Try the Checker",
     more: { label: "Learn more", href: "/tools/titus-humanizer/" },
     image: {
-      webp: "/images/checker-light.webp",
-      jpg: "/images/checker-light.jpg",
-      alt: "The titus-humanizer Checker scoring a sample email 0.80, high, with each AI-writing pattern highlighted",
-      width: 1152,
-      height: 770,
+      gif: "/media/tools/titus-humanizer.gif",
+      alt: "Highlights from the titus-humanizer tour: a sentence with its AI-writing patterns marked, the AI-habit score for a sample email, a story before and after, the seven modes, a paraphrase cut to 300 characters and the install steps",
+      width: 800,
+      height: 450,
     },
   },
   {
@@ -44,11 +43,10 @@ export const tools = [
     cta: "Try it in your browser",
     more: { label: "Learn more", href: "/tools/titus-scraper/" },
     image: {
-      webp: "/images/titus-scraper.webp",
-      jpg: "/images/titus-scraper.jpg",
-      alt: "titus-scraper's Try it tab showing a word network for sample posts about bike lanes",
-      width: 1152,
-      height: 770,
+      gif: "/media/tools/titus-scraper.gif",
+      alt: "Highlights from the titus-scraper tour: several spellings of one hashtag merged into one topic, the report's key figures, the source registry, the steps from protocol to report, the word network and a comparison of two topics",
+      width: 800,
+      height: 450,
     },
   },
   {
@@ -65,11 +63,10 @@ export const tools = [
     cta: "Play the game",
     more: { label: "See the code", href: games["sankofa-snake"].repoUrl },
     image: {
-      webp: "/images/sankofa-snake.webp",
-      jpg: "/images/sankofa-snake.jpg",
-      alt: "Sankofa Snake in the Market level: a snake of woven kente blocks winds between market stalls toward a cowrie shell",
-      width: 1152,
-      height: 770,
+      gif: "/media/tools/sankofa-snake.gif",
+      alt: "Highlights from the Sankofa Snake video: the Sankofa bird logo, a snake of kente blocks collecting cowries, the Road level with trotros and taxis, the stars for each level and the instrument for each world",
+      width: 800,
+      height: 450,
     },
   },
 ];

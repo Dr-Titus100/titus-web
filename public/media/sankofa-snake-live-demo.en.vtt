@@ -1,0 +1,143 @@
+WEBVTT
+
+NOTE Introduction
+
+00:00:00.600 --> 00:00:01.640
+Hi, I'm Titus.
+
+00:00:01.680 --> 00:00:07.070
+This is Sankofa Snake, a free snake game in kente colors that I built.
+
+00:00:07.110 --> 00:00:10.250
+You play it right in your browser.
+
+00:00:10.290 --> 00:00:13.090
+Sankofa is an Akan word from Ghana.
+
+00:00:13.130 --> 00:00:15.450
+It means, go back and get it.
+
+00:00:15.490 --> 00:00:21.770
+The logo is the Sankofa bird, turning its head back to pick up an egg.
+
+NOTE Play
+
+00:00:22.520 --> 00:00:25.110
+Let me open the game and choose a level.
+
+00:00:25.150 --> 00:00:27.170
+I'll start on the Farm.
+
+00:00:27.210 --> 00:00:32.920
+I steer a snake of woven kente blocks with the arrow keys and collect cowrie shells.
+
+00:00:32.960 --> 00:00:36.970
+Each cowrie plays the next note up a five-note scale.
+
+00:00:37.010 --> 00:00:43.110
+On the Farm, that's the gyil, a wooden xylophone from Ghana's Upper West.
+
+00:00:43.150 --> 00:00:46.760
+Eat 20 cowries to clear a level and open the next one.
+
+00:00:46.800 --> 00:00:48.790
+Clearing a level earns a star,
+
+00:00:48.830 --> 00:00:53.290
+and a high score with a fast finish earns up to two more.
+
+NOTE Nine worlds
+
+00:00:54.040 --> 00:00:55.500
+There are nine levels.
+
+00:00:55.540 --> 00:00:58.990
+Each one adds a new world and one new rule.
+
+00:00:59.030 --> 00:01:03.620
+In the Park, the snake speeds up after every five cowries.
+
+00:01:03.660 --> 00:01:09.810
+In the Market, stalls of different sizes block my way, in new places every run.
+
+00:01:09.850 --> 00:01:13.440
+In the City, the edges become solid walls.
+
+00:01:13.480 --> 00:01:17.000
+On the Road, trotros and taxis drive across the board.
+
+00:01:17.040 --> 00:01:21.050
+They stop for the snake, so only my head can hit one.
+
+00:01:21.090 --> 00:01:26.920
+The Lab adds power-ups: slow motion, shrink, and a pass through my own tail.
+
+00:01:26.960 --> 00:01:29.670
+The Maze is a new maze every run.
+
+00:01:29.710 --> 00:01:32.690
+In the Ocean, currents push the snake sideways.
+
+00:01:32.730 --> 00:01:35.070
+Swimming with a current speeds me up,
+
+00:01:35.110 --> 00:01:38.640
+and swimming against it slows me to half speed.
+
+00:01:38.680 --> 00:01:42.540
+And the Weaving village brings every challenge together, at top speed.
+
+NOTE Ways to play
+
+00:01:43.290 --> 00:01:48.260
+The daily challenge is the same for everyone on the same date, so I can build a streak.
+
+00:01:48.300 --> 00:01:51.930
+Free play is the classic game in any world I've opened.
+
+00:01:51.970 --> 00:01:57.290
+And Practice opens every level at a slower speed, which suits a class demo.
+
+NOTE Sound
+
+00:01:58.040 --> 00:02:01.880
+Every world plays its notes on its own instrument:
+
+00:02:01.920 --> 00:02:06.070
+a bamboo flute in the Park, an iron bell in the Market
+
+00:02:06.110 --> 00:02:08.870
+and water drops in the Ocean.
+
+00:02:08.910 --> 00:02:14.050
+The browser makes every sound in code, so the game loads no sound files.
+
+NOTE Phones and privacy
+
+00:02:14.800 --> 00:02:19.930
+On a phone or tablet, I swipe on the board or press the arrow buttons.
+
+00:02:19.970 --> 00:02:22.450
+My progress stays on my device.
+
+00:02:22.490 --> 00:02:27.470
+The game sends nothing, and it has no ads or trackers.
+
+NOTE Teaching and ports
+
+00:02:28.220 --> 00:02:33.040
+For teachers, six free lessons use the game's code to teach programming
+
+00:02:33.080 --> 00:02:35.510
+in TypeScript, Python and R.
+
+00:02:35.550 --> 00:02:40.870
+The game also runs in Python with Pygame, and in R with Shiny.
+
+NOTE Play it
+
+00:02:41.620 --> 00:02:44.890
+Sankofa Snake is free to play on my website.
+
+00:02:44.930 --> 00:02:48.080
+The link is on screen. Go back and get it.

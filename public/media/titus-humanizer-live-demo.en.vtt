@@ -1,0 +1,248 @@
+WEBVTT
+
+NOTE Introduction
+
+00:00:00.600 --> 00:00:01.730
+Hi, I'm Titus.
+
+00:00:01.770 --> 00:00:08.410
+This is titus-humanizer, an editing skill I built for Claude and ChatGPT.
+
+00:00:08.450 --> 00:00:13.810
+It edits text so it reads like a careful, plain-spoken person wrote it,
+
+00:00:13.850 --> 00:00:16.930
+and it keeps every fact, number and name.
+
+00:00:16.970 --> 00:00:19.770
+Let me show you how it works.
+
+NOTE Mark and fix
+
+00:00:20.520 --> 00:00:25.770
+I'll paste a typical AI-written sentence into Claude and ask it to humanize it.
+
+00:00:25.810 --> 00:00:31.050
+The skill marks the stock opener, the "it's not X, it's Y" framing,
+
+00:00:31.090 --> 00:00:35.380
+the em dash and the tacked-on clause at the end.
+
+00:00:35.420 --> 00:00:39.220
+Then it writes the plain version, with nothing added.
+
+NOTE Light edits
+
+00:00:39.970 --> 00:00:43.080
+By default, it edits lightly.
+
+00:00:43.120 --> 00:00:47.860
+It keeps every sentence that already works, along with my word choices,
+
+00:00:47.900 --> 00:00:53.050
+hedges and opinions, and changes only the wording that breaks a rule.
+
+00:00:53.090 --> 00:00:58.560
+In this lab note, it changed three phrases and left the rest alone.
+
+00:00:58.600 --> 00:01:02.810
+When a model wrote the draft, I ask for a full rewrite.
+
+00:01:02.850 --> 00:01:06.130
+After the report, it asks me two or three questions
+
+00:01:06.170 --> 00:01:08.470
+about details only I know.
+
+NOTE The report
+
+00:01:09.220 --> 00:01:14.530
+Every edit ends with a report and an AI-habit score from 0 to 1.
+
+00:01:14.570 --> 00:01:19.130
+Here's the script on a sample email from the test suite.
+
+00:01:19.170 --> 00:01:23.780
+It drops from 0.80 to 0.01, with no patterns left.
+
+00:01:23.820 --> 00:01:28.870
+The report also checks sentence rhythm and shows how much of my wording it kept.
+
+00:01:28.910 --> 00:01:31.250
+The score counts writing habits.
+
+00:01:31.290 --> 00:01:33.670
+It isn't an AI detector.
+
+NOTE How it works
+
+00:01:34.420 --> 00:01:36.490
+It works in four steps.
+
+00:01:36.530 --> 00:01:39.010
+First, it cleans out hidden characters,
+
+00:01:39.050 --> 00:01:42.720
+such as zero-width spaces and look-alike letters.
+
+00:01:42.760 --> 00:01:48.030
+Then it applies six hard rules: no em dashes or semicolons,
+
+00:01:48.070 --> 00:01:53.710
+no "it's not X, it's Y", no slogans and no chatbot lines.
+
+00:01:53.750 --> 00:01:56.740
+It fixes wording in five categories:
+
+00:01:56.780 --> 00:02:01.580
+awkward, flowery, vague, unnecessary and illogical.
+
+00:02:01.620 --> 00:02:04.380
+And it cuts story-level patterns.
+
+NOTE Stories
+
+00:02:05.130 --> 00:02:07.950
+In stories, AI tends to state the moral,
+
+00:02:07.990 --> 00:02:14.140
+match the weather to the mood and show fear through a stack of body sensations.
+
+00:02:14.180 --> 00:02:19.060
+The skill cuts those and keeps the writer's real names and odd details.
+
+NOTE Modes
+
+00:02:19.810 --> 00:02:22.000
+I can also ask for a mode.
+
+00:02:22.040 --> 00:02:23.750
+Review gives me the score,
+
+00:02:23.790 --> 00:02:28.690
+then quotes each problem with its category and a plainer version.
+
+00:02:28.730 --> 00:02:32.420
+Short and simple uses small words and short sentences.
+
+00:02:32.460 --> 00:02:36.080
+Feedback only quotes each problem and asks me a question,
+
+00:02:36.120 --> 00:02:38.110
+so I can fix it myself.
+
+00:02:38.150 --> 00:02:41.290
+The rarity check measures less common words,
+
+00:02:41.330 --> 00:02:45.680
+and rare-word boost swaps vague words for exact ones.
+
+00:02:45.720 --> 00:02:50.090
+Paraphrase restates a text in new words and a new order.
+
+00:02:50.130 --> 00:02:55.440
+And target length fits a text to an exact length or under a limit,
+
+00:02:55.480 --> 00:02:58.510
+in characters, words or pages.
+
+NOTE Paraphrase and length
+
+00:02:59.260 --> 00:03:03.410
+Here, a survey summary is paraphrased with every number kept,
+
+00:03:03.450 --> 00:03:06.460
+then cut to exactly 300 characters.
+
+NOTE Files
+
+00:03:07.210 --> 00:03:12.210
+It works on emails, reports, slide decks, résumés, papers,
+
+00:03:12.250 --> 00:03:17.880
+cover letters, personal statements, blog posts and fiction.
+
+00:03:17.920 --> 00:03:25.750
+Every mode works on pasted text or on a PDF, Word, Markdown or LaTeX file.
+
+00:03:25.790 --> 00:03:30.080
+I get back the same kind of file, with its formatting kept.
+
+00:03:30.120 --> 00:03:33.950
+A PDF comes back as a Word or Markdown file.
+
+NOTE Try it online
+
+00:03:34.700 --> 00:03:39.690
+To try it without installing anything, use the free checker on my website.
+
+00:03:39.730 --> 00:03:42.000
+It scores text in your browser,
+
+00:03:42.040 --> 00:03:47.850
+and the rewrite page works with your own Gemini, Claude or OpenAI key.
+
+NOTE Easiest install
+
+00:03:48.600 --> 00:03:52.980
+The simplest way to install it is to copy the repository's link
+
+00:03:53.020 --> 00:03:55.920
+into Claude, Claude Code, ChatGPT or Codex
+
+00:03:55.960 --> 00:03:59.350
+and ask it to help you install the skill.
+
+00:03:59.390 --> 00:04:01.500
+It handles the installation for you,
+
+00:04:01.540 --> 00:04:05.070
+or walks you through any step it can't do itself.
+
+NOTE Install in the apps
+
+00:04:05.820 --> 00:04:11.470
+To install it myself, I download titus-humanizer.zip from the Releases page.
+
+00:04:11.510 --> 00:04:18.080
+In Claude, I open Settings, then Capabilities, and turn on Create and edit files.
+
+00:04:18.120 --> 00:04:22.140
+Then I open Plugins, then Skills, choose Upload a skill,
+
+00:04:22.180 --> 00:04:25.370
+select the zip and turn the skill on.
+
+00:04:25.410 --> 00:04:29.170
+In ChatGPT, I select Plugins in the left-side panel,
+
+00:04:29.210 --> 00:04:33.400
+click on Skills, then Add, then Upload from your computer,
+
+00:04:33.440 --> 00:04:37.330
+and choose the same zip without unzipping it.
+
+NOTE Claude Code and Codex
+
+00:04:38.080 --> 00:04:41.610
+In Claude Code, I add the repository as a plugin marketplace
+
+00:04:41.650 --> 00:04:43.530
+and install the plugin.
+
+00:04:43.570 --> 00:04:48.120
+Codex works the same way, with its own plugin marketplace command.
+
+00:04:48.160 --> 00:04:51.360
+If your plan has no skills, build a Custom GPT
+
+00:04:51.400 --> 00:04:54.820
+from the instructions in the repository.
+
+NOTE Get it
+
+00:04:55.570 --> 00:04:59.030
+titus-humanizer is free under the MIT license.
+
+00:04:59.070 --> 00:05:03.250
+Get it on GitHub, and let me know how it works for you.

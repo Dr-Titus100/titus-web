@@ -23,10 +23,9 @@ import { tools } from "../../data/tools";
               <a class="btn" href={t.more.href.startsWith("http") ? t.more.href : u(t.more.href)}>{t.more.label}</a>
             </div>
           </div>
-          <picture class="tool-shot">
-            <source srcset={u(t.image.webp)} type="image/webp" />
-            <img src={u(t.image.jpg)} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" />
-          </picture>
+          <div class="tool-shot">
+            <img src={u(t.image.gif)} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" />
+          </div>
         </article>
       ))}
     </div>
