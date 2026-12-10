@@ -26,8 +26,8 @@
   "homepage": "https://github.com/Dr-Titus100/titus-web#readme",
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.5",
-    "astro": "^7.4.12",
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13",
     "pyodide": "^314.0.8"
   },
   "private": true,
