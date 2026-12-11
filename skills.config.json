@@ -35,16 +35,16 @@
       "slug": "titus-scraper",
       "name": "titus-scraper",
       "repo": "Dr-Titus100/titus-scraper",
-      "ref": "v2.4.0",
+      "ref": "v2.5.1",
       "zipAsset": "titus-scraper.zip",
       "files": {
         "SKILL.md": {
           "path": "skills/titus-scraper/SKILL.md",
-          "sha256": "a8def5f7247a6e9fe958a9f28574416a7853dbe46b5b55953ae9bfdb7a8b1738"
+          "sha256": "b785db63d1749f4b65bb1685e738a5e4149b44cf566545ae33a10d1179c4ca4a"
         },
         "titus_scraper.py": {
           "path": "skills/titus-scraper/scripts/titus_scraper.py",
-          "sha256": "7845b9bfe579f3680a590b6ac51d50ae5dce4dbf779b8b341156d7eae54423b9"
+          "sha256": "65e075841228818849f6086ac62791b7728eb4f2392a57ac77c638aa3b0bef0f"
         }
       },
       "check": [

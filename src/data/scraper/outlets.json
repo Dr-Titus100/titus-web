@@ -3,917 +3,1210 @@
   {
    "domain": "ghanaweb.com",
    "name": "GhanaWeb",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "headlines"
   },
   {
    "domain": "3news.com",
    "name": "TV3 News (3news)",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "ai-no"
   },
   {
    "domain": "myjoyonline.com",
    "name": "MyJoyOnline",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "headlines"
   },
   {
    "domain": "citinewsroom.com",
    "name": "Citi Newsroom",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "read"
   },
   {
    "domain": "graphic.com.gh",
    "name": "Graphic Online",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "headlines"
   },
   {
    "domain": "modernghana.com",
    "name": "Modern Ghana",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "read"
   },
   {
    "domain": "gna.org.gh",
    "name": "Ghana News Agency",
-   "country": "Ghana"
+   "country": "Ghana",
+   "status": "headlines"
   },
   {
    "domain": "punchng.com",
    "name": "Punch",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "unknown"
   },
   {
    "domain": "premiumtimesng.com",
    "name": "Premium Times",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "read"
   },
   {
    "domain": "vanguardngr.com",
    "name": "Vanguard",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "unknown"
   },
   {
    "domain": "guardian.ng",
    "name": "The Guardian Nigeria",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "headlines"
   },
   {
    "domain": "channelstv.com",
    "name": "Channels TV",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "unknown"
   },
   {
    "domain": "thecable.ng",
    "name": "TheCable",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "ai-no"
   },
   {
    "domain": "dailytrust.com",
    "name": "Daily Trust",
-   "country": "Nigeria"
+   "country": "Nigeria",
+   "status": "ai-no"
   },
   {
    "domain": "nation.africa",
    "name": "Nation",
-   "country": "Kenya"
+   "country": "Kenya",
+   "status": "headlines"
   },
   {
    "domain": "standardmedia.co.ke",
    "name": "The Standard",
-   "country": "Kenya"
+   "country": "Kenya",
+   "status": "headlines"
   },
   {
    "domain": "the-star.co.ke",
    "name": "The Star",
-   "country": "Kenya"
+   "country": "Kenya",
+   "status": "headlines"
   },
   {
    "domain": "monitor.co.ug",
    "name": "Daily Monitor",
-   "country": "Uganda"
+   "country": "Uganda",
+   "status": "headlines"
   },
   {
    "domain": "newvision.co.ug",
    "name": "New Vision",
-   "country": "Uganda"
+   "country": "Uganda",
+   "status": "headlines"
   },
   {
    "domain": "thecitizen.co.tz",
    "name": "The Citizen",
-   "country": "Tanzania"
+   "country": "Tanzania",
+   "status": "headlines"
   },
   {
    "domain": "newtimes.co.rw",
    "name": "The New Times",
-   "country": "Rwanda"
+   "country": "Rwanda",
+   "status": "blocked"
   },
   {
    "domain": "news24.com",
    "name": "News24",
-   "country": "South Africa"
+   "country": "South Africa",
+   "status": "headlines"
   },
   {
    "domain": "dailymaverick.co.za",
    "name": "Daily Maverick",
-   "country": "South Africa"
+   "country": "South Africa",
+   "status": "read"
   },
   {
    "domain": "iol.co.za",
    "name": "IOL",
-   "country": "South Africa"
+   "country": "South Africa",
+   "status": "claude"
   },
   {
    "domain": "timeslive.co.za",
    "name": "TimesLIVE",
-   "country": "South Africa"
+   "country": "South Africa",
+   "status": "claude"
   },
   {
    "domain": "mg.co.za",
    "name": "Mail & Guardian",
-   "country": "South Africa"
+   "country": "South Africa",
+   "status": "unknown"
   },
   {
-   "domain": "herald.co.zw",
+   "domain": "heraldonline.co.zw",
    "name": "The Herald",
-   "country": "Zimbabwe"
+   "country": "Zimbabwe",
+   "status": "unreviewed"
   },
   {
    "domain": "newsday.co.zw",
    "name": "NewsDay",
-   "country": "Zimbabwe"
+   "country": "Zimbabwe",
+   "status": "headlines"
   },
   {
    "domain": "lusakatimes.com",
    "name": "Lusaka Times",
-   "country": "Zambia"
+   "country": "Zambia",
+   "status": "unknown"
   },
   {
    "domain": "nyasatimes.com",
    "name": "Nyasa Times",
-   "country": "Malawi"
+   "country": "Malawi",
+   "status": "blocked"
   },
   {
    "domain": "mmegi.bw",
    "name": "Mmegi",
-   "country": "Botswana"
+   "country": "Botswana",
+   "status": "unknown"
   },
   {
    "domain": "namibian.com.na",
    "name": "The Namibian",
-   "country": "Namibia"
+   "country": "Namibia",
+   "status": "headlines"
   },
   {
-   "domain": "observer.gm",
-   "name": "The Point / Observer",
-   "country": "Gambia"
+   "domain": "thepoint.gm",
+   "name": "The Point",
+   "country": "Gambia",
+   "status": "read"
   },
   {
    "domain": "awokonewspaper.sl",
    "name": "Awoko",
-   "country": "Sierra Leone"
+   "country": "Sierra Leone",
+   "status": "unknown"
   },
   {
    "domain": "frontpageafricaonline.com",
    "name": "FrontPage Africa",
-   "country": "Liberia"
+   "country": "Liberia",
+   "status": "unknown"
   },
   {
    "domain": "addisstandard.com",
    "name": "Addis Standard",
-   "country": "Ethiopia"
+   "country": "Ethiopia",
+   "status": "unreviewed"
   },
   {
    "domain": "egyptindependent.com",
    "name": "Egypt Independent",
-   "country": "Egypt"
+   "country": "Egypt",
+   "status": "read"
   },
   {
    "domain": "english.ahram.org.eg",
    "name": "Ahram Online",
-   "country": "Egypt"
+   "country": "Egypt",
+   "status": "unreviewed"
   },
   {
    "domain": "moroccoworldnews.com",
    "name": "Morocco World News",
-   "country": "Morocco"
+   "country": "Morocco",
+   "status": "headlines"
   },
   {
    "domain": "libyaobserver.ly",
    "name": "Libya Observer",
-   "country": "Libya"
+   "country": "Libya",
+   "status": "ai-no"
   },
   {
    "domain": "sudantribune.com",
    "name": "Sudan Tribune",
-   "country": "Sudan"
+   "country": "Sudan",
+   "status": "unreviewed"
   },
   {
    "domain": "allafrica.com",
    "name": "AllAfrica",
-   "country": "Africa (regional)"
+   "country": "Africa (regional)",
+   "status": "headlines"
   },
   {
    "domain": "theafricareport.com",
    "name": "The Africa Report",
-   "country": "Africa (regional)"
+   "country": "Africa (regional)",
+   "status": "claude"
   },
   {
    "domain": "apnews.com",
    "name": "Associated Press",
-   "country": "United States"
+   "country": "United States",
+   "status": "blocked"
   },
   {
    "domain": "nytimes.com",
    "name": "The New York Times",
-   "country": "United States"
+   "country": "United States",
+   "status": "blocked"
   },
   {
    "domain": "washingtonpost.com",
    "name": "The Washington Post",
-   "country": "United States"
+   "country": "United States",
+   "status": "blocked"
   },
   {
    "domain": "usatoday.com",
    "name": "USA Today",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "latimes.com",
    "name": "Los Angeles Times",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "cnn.com",
    "name": "CNN",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "foxnews.com",
    "name": "Fox News",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "nbcnews.com",
    "name": "NBC News",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "cbsnews.com",
    "name": "CBS News",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "abcnews.go.com",
    "name": "ABC News",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "npr.org",
    "name": "NPR",
-   "country": "United States"
-  },
-  {
-   "domain": "pbs.org",
-   "name": "PBS NewsHour",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "politico.com",
    "name": "Politico",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "thehill.com",
    "name": "The Hill",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "axios.com",
    "name": "Axios",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "newsweek.com",
    "name": "Newsweek",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "time.com",
    "name": "TIME",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "theatlantic.com",
    "name": "The Atlantic",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "propublica.org",
    "name": "ProPublica",
-   "country": "United States"
+   "country": "United States",
+   "status": "blocked"
   },
   {
    "domain": "nationalreview.com",
    "name": "National Review",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "motherjones.com",
    "name": "Mother Jones",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "theroot.com",
    "name": "The Root",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "thegrio.com",
    "name": "theGrio",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "washingtontimes.com",
    "name": "The Washington Times",
-   "country": "United States"
+   "country": "United States",
+   "status": "read"
   },
   {
    "domain": "nypost.com",
    "name": "New York Post",
-   "country": "United States"
+   "country": "United States",
+   "status": "blocked"
   },
   {
    "domain": "vox.com",
    "name": "Vox",
-   "country": "United States"
+   "country": "United States",
+   "status": "headlines"
   },
   {
    "domain": "reuters.com",
    "name": "Reuters",
-   "country": "International"
+   "country": "International",
+   "status": "blocked"
   },
   {
    "domain": "cbc.ca",
    "name": "CBC News",
-   "country": "Canada"
+   "country": "Canada",
+   "status": "headlines"
   },
   {
    "domain": "globalnews.ca",
    "name": "Global News",
-   "country": "Canada"
+   "country": "Canada",
+   "status": "read"
   },
   {
    "domain": "ctvnews.ca",
    "name": "CTV News",
-   "country": "Canada"
+   "country": "Canada",
+   "status": "claude"
   },
   {
    "domain": "theglobeandmail.com",
    "name": "The Globe and Mail",
-   "country": "Canada"
+   "country": "Canada",
+   "status": "headlines"
   },
   {
    "domain": "nationalpost.com",
    "name": "National Post",
-   "country": "Canada"
+   "country": "Canada",
+   "status": "headlines"
   },
   {
    "domain": "jamaica-gleaner.com",
    "name": "The Gleaner",
-   "country": "Jamaica"
+   "country": "Jamaica",
+   "status": "read"
   },
   {
    "domain": "jamaicaobserver.com",
    "name": "Jamaica Observer",
-   "country": "Jamaica"
+   "country": "Jamaica",
+   "status": "unknown"
   },
   {
    "domain": "guardian.co.tt",
    "name": "Trinidad Guardian",
-   "country": "Trinidad and Tobago"
-  },
-  {
-   "domain": "newsday.co.tt",
-   "name": "Newsday",
-   "country": "Trinidad and Tobago"
+   "country": "Trinidad and Tobago",
+   "status": "read"
   },
   {
    "domain": "nationnews.com",
    "name": "Nation News",
-   "country": "Barbados"
+   "country": "Barbados",
+   "status": "unreviewed"
   },
   {
    "domain": "tribune242.com",
    "name": "The Tribune",
-   "country": "Bahamas"
+   "country": "Bahamas",
+   "status": "unknown"
   },
   {
    "domain": "stabroeknews.com",
    "name": "Stabroek News",
-   "country": "Guyana"
+   "country": "Guyana",
+   "status": "headlines"
   },
   {
    "domain": "batimes.com.ar",
    "name": "Buenos Aires Times",
-   "country": "Argentina"
+   "country": "Argentina",
+   "status": "unknown"
   },
   {
    "domain": "mexiconewsdaily.com",
    "name": "Mexico News Daily",
-   "country": "Mexico"
+   "country": "Mexico",
+   "status": "unknown"
   },
   {
    "domain": "ticotimes.net",
    "name": "The Tico Times",
-   "country": "Costa Rica"
+   "country": "Costa Rica",
+   "status": "headlines"
   },
   {
    "domain": "riotimesonline.com",
    "name": "The Rio Times",
-   "country": "Brazil"
+   "country": "Brazil",
+   "status": "headlines"
   },
   {
    "domain": "bbc.co.uk",
    "name": "BBC News",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "blocked"
   },
   {
    "domain": "bbc.com",
    "name": "BBC News",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "blocked"
   },
   {
    "domain": "theguardian.com",
    "name": "The Guardian",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "blocked"
   },
   {
    "domain": "independent.co.uk",
    "name": "The Independent",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "read"
   },
   {
    "domain": "news.sky.com",
    "name": "Sky News",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "headlines"
   },
   {
    "domain": "telegraph.co.uk",
    "name": "The Telegraph",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "headlines"
   },
   {
    "domain": "thetimes.co.uk",
    "name": "The Times",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "blocked"
   },
   {
    "domain": "ft.com",
    "name": "Financial Times",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "headlines"
   },
   {
    "domain": "economist.com",
    "name": "The Economist",
-   "country": "United Kingdom"
+   "country": "United Kingdom",
+   "status": "headlines"
   },
   {
    "domain": "irishtimes.com",
    "name": "The Irish Times",
-   "country": "Ireland"
+   "country": "Ireland",
+   "status": "blocked"
   },
   {
    "domain": "rte.ie",
    "name": "RTE News",
-   "country": "Ireland"
+   "country": "Ireland",
+   "status": "headlines"
   },
   {
    "domain": "thejournal.ie",
    "name": "TheJournal.ie",
-   "country": "Ireland"
+   "country": "Ireland",
+   "status": "headlines"
   },
   {
    "domain": "dw.com",
    "name": "DW",
-   "country": "Germany"
+   "country": "Germany",
+   "status": "blocked"
   },
   {
    "domain": "france24.com",
    "name": "France 24",
-   "country": "France"
+   "country": "France",
+   "status": "headlines"
   },
   {
    "domain": "rfi.fr",
    "name": "RFI",
-   "country": "France"
+   "country": "France",
+   "status": "headlines"
   },
   {
    "domain": "euronews.com",
    "name": "Euronews",
-   "country": "Europe (regional)"
+   "country": "Europe (regional)",
+   "status": "read"
   },
   {
    "domain": "politico.eu",
    "name": "Politico Europe",
-   "country": "Europe (regional)"
+   "country": "Europe (regional)",
+   "status": "claude"
   },
   {
    "domain": "thelocal.se",
    "name": "The Local",
-   "country": "Sweden"
+   "country": "Sweden",
+   "status": "headlines"
   },
   {
    "domain": "swissinfo.ch",
    "name": "Swissinfo",
-   "country": "Switzerland"
+   "country": "Switzerland",
+   "status": "claude"
   },
   {
    "domain": "dutchnews.nl",
    "name": "DutchNews",
-   "country": "Netherlands"
+   "country": "Netherlands",
+   "status": "unknown"
   },
   {
    "domain": "brusselstimes.com",
    "name": "The Brussels Times",
-   "country": "Belgium"
+   "country": "Belgium",
+   "status": "unknown"
   },
   {
    "domain": "ansa.it",
    "name": "ANSA English",
-   "country": "Italy"
+   "country": "Italy",
+   "status": "blocked"
   },
   {
    "domain": "english.elpais.com",
    "name": "El Pais English",
-   "country": "Spain"
+   "country": "Spain",
+   "status": "headlines"
   },
   {
    "domain": "theportugalnews.com",
    "name": "The Portugal News",
-   "country": "Portugal"
+   "country": "Portugal",
+   "status": "headlines"
   },
   {
    "domain": "ekathimerini.com",
    "name": "Kathimerini",
-   "country": "Greece"
+   "country": "Greece",
+   "status": "headlines"
   },
   {
    "domain": "notesfrompoland.com",
    "name": "Notes from Poland",
-   "country": "Poland"
+   "country": "Poland",
+   "status": "read"
   },
   {
    "domain": "kyivindependent.com",
    "name": "The Kyiv Independent",
-   "country": "Ukraine"
+   "country": "Ukraine",
+   "status": "unknown"
   },
   {
    "domain": "themoscowtimes.com",
    "name": "The Moscow Times",
-   "country": "Russia"
+   "country": "Russia",
+   "status": "unknown-claude"
   },
   {
    "domain": "dailysabah.com",
    "name": "Daily Sabah",
-   "country": "Turkey"
+   "country": "Turkey",
+   "status": "unknown"
   },
   {
    "domain": "hurriyetdailynews.com",
    "name": "Hurriyet Daily News",
-   "country": "Turkey"
+   "country": "Turkey",
+   "status": "unknown"
   },
   {
    "domain": "yle.fi",
    "name": "Yle News",
-   "country": "Finland"
+   "country": "Finland",
+   "status": "unknown-claude"
   },
   {
    "domain": "icelandreview.com",
    "name": "Iceland Review",
-   "country": "Iceland"
+   "country": "Iceland",
+   "status": "unknown"
   },
   {
    "domain": "aljazeera.com",
    "name": "Al Jazeera",
-   "country": "Qatar"
+   "country": "Qatar",
+   "status": "blocked"
   },
   {
    "domain": "thenationalnews.com",
    "name": "The National",
-   "country": "United Arab Emirates"
+   "country": "United Arab Emirates",
+   "status": "headlines"
   },
   {
    "domain": "gulfnews.com",
    "name": "Gulf News",
-   "country": "United Arab Emirates"
+   "country": "United Arab Emirates",
+   "status": "headlines"
   },
   {
    "domain": "khaleejtimes.com",
    "name": "Khaleej Times",
-   "country": "United Arab Emirates"
+   "country": "United Arab Emirates",
+   "status": "unknown-claude"
   },
   {
    "domain": "arabnews.com",
    "name": "Arab News",
-   "country": "Saudi Arabia"
+   "country": "Saudi Arabia",
+   "status": "unknown"
   },
   {
    "domain": "timesofisrael.com",
    "name": "The Times of Israel",
-   "country": "Israel"
+   "country": "Israel",
+   "status": "headlines"
   },
   {
    "domain": "haaretz.com",
    "name": "Haaretz",
-   "country": "Israel"
+   "country": "Israel",
+   "status": "headlines"
   },
   {
    "domain": "jpost.com",
    "name": "The Jerusalem Post",
-   "country": "Israel"
+   "country": "Israel",
+   "status": "headlines"
   },
   {
    "domain": "jordantimes.com",
    "name": "The Jordan Times",
-   "country": "Jordan"
+   "country": "Jordan",
+   "status": "unreviewed"
   },
   {
    "domain": "lorientlejour.com",
    "name": "L'Orient Today",
-   "country": "Lebanon"
+   "country": "Lebanon",
+   "status": "blocked"
   },
   {
    "domain": "middleeasteye.net",
    "name": "Middle East Eye",
-   "country": "Middle East (regional)"
+   "country": "Middle East (regional)",
+   "status": "read"
   },
   {
    "domain": "tehrantimes.com",
    "name": "Tehran Times",
-   "country": "Iran"
+   "country": "Iran",
+   "status": "unknown"
   },
   {
    "domain": "thehindu.com",
    "name": "The Hindu",
-   "country": "India"
+   "country": "India",
+   "status": "claude"
   },
   {
    "domain": "indianexpress.com",
    "name": "The Indian Express",
-   "country": "India"
+   "country": "India",
+   "status": "blocked"
   },
   {
    "domain": "hindustantimes.com",
    "name": "Hindustan Times",
-   "country": "India"
+   "country": "India",
+   "status": "headlines"
   },
   {
    "domain": "timesofindia.indiatimes.com",
    "name": "The Times of India",
-   "country": "India"
+   "country": "India",
+   "status": "headlines"
   },
   {
    "domain": "ndtv.com",
    "name": "NDTV",
-   "country": "India"
+   "country": "India",
+   "status": "headlines"
   },
   {
    "domain": "scroll.in",
    "name": "Scroll",
-   "country": "India"
+   "country": "India",
+   "status": "read"
   },
   {
    "domain": "dawn.com",
    "name": "Dawn",
-   "country": "Pakistan"
+   "country": "Pakistan",
+   "status": "headlines"
   },
   {
    "domain": "tribune.com.pk",
    "name": "The Express Tribune",
-   "country": "Pakistan"
+   "country": "Pakistan",
+   "status": "headlines"
   },
   {
    "domain": "thedailystar.net",
    "name": "The Daily Star",
-   "country": "Bangladesh"
+   "country": "Bangladesh",
+   "status": "unknown"
   },
   {
    "domain": "kathmandupost.com",
    "name": "The Kathmandu Post",
-   "country": "Nepal"
+   "country": "Nepal",
+   "status": "unknown"
   },
   {
    "domain": "dailymirror.lk",
    "name": "Daily Mirror",
-   "country": "Sri Lanka"
+   "country": "Sri Lanka",
+   "status": "unknown"
   },
   {
    "domain": "straitstimes.com",
    "name": "The Straits Times",
-   "country": "Singapore"
+   "country": "Singapore",
+   "status": "headlines"
   },
   {
    "domain": "channelnewsasia.com",
    "name": "CNA",
-   "country": "Singapore"
+   "country": "Singapore",
+   "status": "headlines"
   },
   {
    "domain": "thestar.com.my",
    "name": "The Star",
-   "country": "Malaysia"
+   "country": "Malaysia",
+   "status": "blocked"
   },
   {
    "domain": "malaymail.com",
    "name": "Malay Mail",
-   "country": "Malaysia"
+   "country": "Malaysia",
+   "status": "read"
   },
   {
    "domain": "inquirer.net",
    "name": "Philippine Daily Inquirer",
-   "country": "Philippines"
+   "country": "Philippines",
+   "status": "headlines"
   },
   {
    "domain": "rappler.com",
    "name": "Rappler",
-   "country": "Philippines"
+   "country": "Philippines",
+   "status": "claude"
   },
   {
    "domain": "thejakartapost.com",
    "name": "The Jakarta Post",
-   "country": "Indonesia"
+   "country": "Indonesia",
+   "status": "headlines"
   },
   {
    "domain": "bangkokpost.com",
    "name": "Bangkok Post",
-   "country": "Thailand"
+   "country": "Thailand",
+   "status": "read"
   },
   {
    "domain": "vnexpress.net",
    "name": "VnExpress International",
-   "country": "Vietnam"
+   "country": "Vietnam",
+   "status": "read"
   },
   {
    "domain": "japantimes.co.jp",
    "name": "The Japan Times",
-   "country": "Japan"
+   "country": "Japan",
+   "status": "read"
   },
   {
    "domain": "japantoday.com",
    "name": "Japan Today",
-   "country": "Japan"
+   "country": "Japan",
+   "status": "headlines"
   },
   {
    "domain": "koreaherald.com",
    "name": "The Korea Herald",
-   "country": "South Korea"
+   "country": "South Korea",
+   "status": "headlines"
   },
   {
    "domain": "koreatimes.co.kr",
    "name": "The Korea Times",
-   "country": "South Korea"
+   "country": "South Korea",
+   "status": "headlines"
   },
   {
    "domain": "scmp.com",
    "name": "South China Morning Post",
-   "country": "Hong Kong"
+   "country": "Hong Kong",
+   "status": "headlines"
   },
   {
    "domain": "hongkongfp.com",
    "name": "Hong Kong Free Press",
-   "country": "Hong Kong"
+   "country": "Hong Kong",
+   "status": "ai-no"
   },
   {
    "domain": "chinadaily.com.cn",
    "name": "China Daily",
-   "country": "China"
+   "country": "China",
+   "status": "headlines"
   },
   {
    "domain": "globaltimes.cn",
    "name": "Global Times",
-   "country": "China"
+   "country": "China",
+   "status": "headlines"
   },
   {
    "domain": "taipeitimes.com",
    "name": "Taipei Times",
-   "country": "Taiwan"
+   "country": "Taiwan",
+   "status": "claude"
   },
   {
    "domain": "abc.net.au",
    "name": "ABC News",
-   "country": "Australia"
+   "country": "Australia",
+   "status": "claude"
   },
   {
    "domain": "smh.com.au",
    "name": "The Sydney Morning Herald",
-   "country": "Australia"
+   "country": "Australia",
+   "status": "headlines"
   },
   {
    "domain": "theage.com.au",
    "name": "The Age",
-   "country": "Australia"
+   "country": "Australia",
+   "status": "headlines"
   },
   {
    "domain": "rnz.co.nz",
    "name": "RNZ",
-   "country": "New Zealand"
+   "country": "New Zealand",
+   "status": "headlines"
   },
   {
    "domain": "nzherald.co.nz",
    "name": "NZ Herald",
-   "country": "New Zealand"
+   "country": "New Zealand",
+   "status": "headlines"
   },
   {
    "domain": "stuff.co.nz",
    "name": "Stuff",
-   "country": "New Zealand"
+   "country": "New Zealand",
+   "status": "headlines"
   },
   {
    "domain": "fijitimes.com.fj",
    "name": "The Fiji Times",
-   "country": "Fiji"
+   "country": "Fiji",
+   "status": "blocked"
   },
   {
    "domain": "postcourier.com.pg",
    "name": "Post-Courier",
-   "country": "Papua New Guinea"
+   "country": "Papua New Guinea",
+   "status": "read"
   }
  ],
  "rules": [
   {
-   "domain": "news.google.com",
-   "level": "block",
-   "why": "Google News: its robots.txt disallows the /rss/ feeds and Google's terms bar automated queries",
-   "date": "2026-12-03"
+   "domain": "newtimes.co.rw",
+   "level": "blocked",
+   "why": "The New Times' terms forbid downloading its content in a systematic or regular way to build a database",
+   "date": "2026-12-10"
   },
   {
-   "domain": "reuters.com",
-   "level": "block",
-   "why": "Reuters' terms restrict automated collection and text and data mining",
-   "date": "2026-12-03"
+   "domain": "nyasatimes.com",
+   "level": "blocked",
+   "why": "Nyasa Times' terms forbid using any automated means, such as robots, scripts or spiders, to access, monitor, scrape or copy any part of its network",
+   "date": "2026-12-10"
   },
   {
    "domain": "apnews.com",
-   "level": "block",
+   "level": "blocked",
    "why": "AP's terms restrict automated collection and text and data mining",
    "date": "2026-12-03"
   },
   {
+   "domain": "nytimes.com",
+   "level": "blocked",
+   "why": "NYT's terms bar collecting its pages and feeds by automated means. Use the NYT APIs instead",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "washingtonpost.com",
+   "level": "blocked",
+   "why": "The Washington Post's terms forbid any automated means of collecting or scraping information from its services, except for public search engines, and any AI use",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "propublica.org",
+   "level": "blocked",
+   "why": "ProPublica's terms forbid robots, scrapers and other automated means of collecting its content, except search engines and personal RSS readers, and any AI training",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "nypost.com",
+   "level": "blocked",
+   "why": "The New York Post's robots.txt says collecting its content by automated means is prohibited without NYP Holdings' express written permission",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "reuters.com",
+   "level": "blocked",
+   "why": "Reuters' terms restrict automated collection and text and data mining",
+   "date": "2026-12-03"
+  },
+  {
    "domain": "bbc.co.uk",
-   "level": "block",
+   "level": "blocked",
    "why": "The BBC's terms restrict automated collection and text and data mining",
    "date": "2026-12-03"
   },
   {
    "domain": "bbc.com",
-   "level": "block",
+   "level": "blocked",
    "why": "The BBC's terms restrict automated collection and text and data mining",
    "date": "2026-12-03"
   },
   {
-   "domain": "bbci.co.uk",
-   "level": "block",
-   "why": "BBC feeds: the BBC's terms restrict automated collection and text and data mining",
+   "domain": "theguardian.com",
+   "level": "blocked",
+   "why": "The Guardian's terms restrict text and data mining of its site and feeds",
    "date": "2026-12-03"
   },
   {
+   "domain": "thetimes.co.uk",
+   "level": "blocked",
+   "why": "The Times' robots.txt disallows every bot without its own rules",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "irishtimes.com",
+   "level": "blocked",
+   "why": "The Irish Times' terms forbid scraping, automatically summarising or aggregating its content without a licence or written permission",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "dw.com",
+   "level": "blocked",
+   "why": "DW's robots.txt says data mining or scraping its content by automated means is prohibited without Deutsche Welle's prior written permission",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "ansa.it",
+   "level": "blocked",
+   "why": "ANSA's terms prohibit any systematic or automated scraping or extraction of its content, and any use of it for machine learning or AI",
+   "date": "2026-12-10"
+  },
+  {
    "domain": "aljazeera.com",
-   "level": "block",
+   "level": "blocked",
    "why": "Al Jazeera's terms restrict automated collection and reuse of its content",
    "date": "2026-12-03"
   },
   {
-   "domain": "nytimes.com",
-   "level": "block",
-   "why": "NYT's terms bar collecting its pages and feeds by automated means. Use the NYT APIs instead",
+   "domain": "lorientlejour.com",
+   "level": "blocked",
+   "why": "L'Orient Today's robots.txt disallows every crawler it does not name",
+   "date": "2026-12-11"
+  },
+  {
+   "domain": "indianexpress.com",
+   "level": "blocked",
+   "why": "The Indian Express' terms forbid automated tools, bots, crawlers and scrapers that access or extract its content, and any use of it for AI",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "thestar.com.my",
+   "level": "blocked",
+   "why": "The Star's robots.txt says scraping or extracting its content by automated means is strictly prohibited without written permission, including text and data mining and any AI use",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "fijitimes.com.fj",
+   "level": "blocked",
+   "why": "The Fiji Times' terms forbid automated scripting tools, and storing its material in a retrieval system without written approval",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "news.google.com",
+   "level": "blocked",
+   "why": "Google News: its robots.txt disallows the /rss/ feeds and Google's terms bar automated queries",
+   "date": "2026-12-03"
+  },
+  {
+   "domain": "bbci.co.uk",
+   "level": "blocked",
+   "why": "BBC feeds: the BBC's terms restrict automated collection and text and data mining",
    "date": "2026-12-03"
   },
   {
    "domain": "api.nytimes.com",
    "level": "api",
-   "why": "NYT's official APIs, used under the NYT API terms",
-   "date": "2026-12-03"
-  },
-  {
-   "domain": "theguardian.com",
-   "level": "block",
-   "why": "The Guardian's terms restrict text and data mining of its site and feeds",
-   "date": "2026-12-03"
+   "why": "NYT's official APIs, used under the NYT API terms, which forbid using the content to develop software or train AI",
+   "date": "2026-12-10"
   },
   {
    "domain": "medium.com",
-   "level": "headlines",
-   "why": "Medium's terms restrict scraping and text mining of stories",
-   "date": "2026-12-03"
+   "level": "blocked",
+   "why": "Medium's Rules forbid using any software, script, robot, spider or crawler to access the service, including to scrape or copy its content",
+   "date": "2026-12-10"
   },
   {
-   "domain": "ghanaweb.com",
-   "level": "headlines",
-   "why": "GhanaWeb's terms restrict copying its content",
-   "date": "2026-12-03"
+   "domain": "threads.com",
+   "level": "blocked",
+   "why": "Threads' robots.txt disallows every other bot, and Meta's Automated Data Collection Terms bar automated collection without Meta's written permission",
+   "date": "2026-12-06"
   },
   {
-   "domain": "myjoyonline.com",
-   "level": "headlines",
-   "why": "MyJoyOnline's terms forbid reproducing or copying its content",
-   "date": "2026-12-03"
+   "domain": "threads.net",
+   "level": "blocked",
+   "why": "Threads' old address, which forwards to threads.com and carries the same robots.txt",
+   "date": "2026-12-06"
+  },
+  {
+   "domain": "graph.threads.com",
+   "level": "blocked",
+   "why": "Threads is not collected by any route, the official API included",
+   "date": "2026-12-11"
+  },
+  {
+   "domain": "graph.threads.net",
+   "level": "blocked",
+   "why": "Threads is not collected by any route, the official API included",
+   "date": "2026-12-11"
+  },
+  {
+   "domain": "instagram.com",
+   "level": "blocked",
+   "why": "Instagram's robots.txt disallows every other bot, and Meta's Automated Data Collection Terms bar automated collection without Meta's written permission. The instagram source uses the API on graph.facebook.com",
+   "date": "2026-12-06"
+  },
+  {
+   "domain": "x.com",
+   "level": "blocked",
+   "why": "X's robots.txt disallows every bot without its own rules, and X's terms bar crawling or scraping without its prior written consent",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "twitter.com",
+   "level": "blocked",
+   "why": "Twitter's old address, which serves the same robots.txt as x.com",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "linkedin.com",
+   "level": "blocked",
+   "why": "LinkedIn's robots.txt disallows every bot without its own rules and says automated access without LinkedIn's express permission is strictly prohibited",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "facebook.com",
+   "level": "blocked",
+   "why": "Facebook's robots.txt disallows every bot without its own rules and says automated collection needs Facebook's express written permission",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "graph.facebook.com",
+   "level": "blocked",
+   "why": "Instagram is not collected by any route, the official API included",
+   "date": "2026-12-11"
+  },
+  {
+   "domain": "tiktok.com",
+   "level": "blocked",
+   "why": "TikTok's terms bar automated scripts that collect information from the service",
+   "date": "2026-12-10"
+  },
+  {
+   "domain": "mstdn.social",
+   "level": "blocked",
+   "why": "mstdn.social's terms forbid scrapers, data mining and any other automated system that reads the server, and scraping it without written permission",
+   "date": "2026-12-10"
   }
  ]
 }

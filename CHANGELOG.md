@@ -2,6 +2,13 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-11
+
+- The site uses titus-scraper v2.5.1, pinned by tag with checksums for SKILL.md and the script.
+- The Sources tab drops Threads and Instagram, which the tool now blocks along with their APIs, and Medium. It adds Reddit's user agent key and the NYT approval, and lists the 36 sites and services the tool never contacts from its terms register. Each of the 165 world news outlets shows what the tool does with it, with a key and a count for each label. 20 reach the text Claude reads by default.
+- The Overview, How to use and Terminal tabs explain what stays out of the reading packet, the "Held back" step where Claude asks before it writes, `policy-audit`, `purge --expired`, approvals that end after a year and the 7-day recheck that `export` needs.
+- Plan a study no longer offers Threads or Instagram. Its commands add `policy-audit` and a note on held items, and its checklist covers the Mastodon server rows, the NYT approval and the new Reddit key.
+
 ## 2026-12-06
 
 - The Humanizer Overview and the Sankofa Snake page show Titus's new live demo videos, each with a transcript built from its captions file. The Scraper Overview has the new cut of its promo video and transcript. The old Humanizer and Sankofa Snake videos are gone.

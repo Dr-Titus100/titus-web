@@ -1,4 +1,4 @@
-// The titus-scraper query dictionary, ported from the Query class in titus_scraper.py (v2.4.0), so the
+// The titus-scraper query dictionary, ported from the Query class in titus_scraper.py (v2.5.1, unchanged since v2.4.0), so the
 // Try it tab matches posts the same way the tool does. Exact hashtags, phrases and counter-tags stay apart,
 // and each post records how it matched.
 

@@ -8,8 +8,6 @@ const countries = [...data.outlets.reduce((m, o) => m.set(o.country, (m.get(o.co
 const platforms = [
   { id: "bluesky", label: "Bluesky", on: true },
   { id: "mastodon", label: "Mastodon", on: true },
-  { id: "threads", label: "Threads", on: false },
-  { id: "instagram", label: "Instagram", on: false },
   { id: "youtube", label: "YouTube", on: false },
   { id: "reddit", label: "Reddit", on: false },
   { id: "gdelt", label: "GDELT news", on: true },
@@ -218,7 +216,7 @@ const formats = [["pdf", "PDF"], ["docx", "Word"], ["md", "Markdown"], ["html", 
         <p class="eyebrow">Session 3</p>
         <h3 class="h3">Where and when to look</h3>
         <p class="st-q">Where do people talk about a local street project, and which dates cover the story?</p>
-        <p>Local debate happens on open social networks and in local news. This study uses Bluesky and Mastodon, which allow research collection through their public APIs, and GDELT for news. The dates run from 1 March, before the council vote, to 30 April, three weeks after the first lane opened. That gives a before and an after for H2.</p>
+        <p>Local debate happens on open social networks and in local news. This study uses Bluesky and Mastodon, which allow research collection through their public APIs, and GDELT for news. Mastodon posts count in every figure, but Claude reads them only after <code>digest --include-mastodon</code>, since several servers say in robots.txt that their posts are not for AI. The dates run from 1 March, before the council vote, to 30 April, three weeks after the first lane opened. That gives a before and an after for H2.</p>
         <button class="btn" type="button" id="st-fill">Put this study in the planner</button>
         <p class="st-out" id="st-filled" aria-live="polite"></p>
         <p><strong>Your turn.</strong> After you press the button, scroll up to the Commands card. Find the dates, the sources and the counter-tag in the commands. Then add YouTube as a source and read what the checklist asks for.</p>

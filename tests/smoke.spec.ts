@@ -702,6 +702,27 @@ test("Plan a study quotes hashtags for the shell and lists the approvals", async
   await expect(page.locator("#plan-prompt")).toContainText("I need about 100 posts in total.");
 });
 
+test("Plan a study follows titus-scraper v2.5.1", async ({ page }) => {
+  await page.goto("tools/titus-scraper/plan/");
+  await expect(page.locator('input[name="p-platform"][value="threads"]')).toHaveCount(0);
+  await expect(page.locator('input[name="p-platform"][value="instagram"]')).toHaveCount(0);
+  await expect(page.locator("#plan-commands")).toContainText("policy-audit --data");
+  await expect(page.locator("#plan-todo")).toContainText("include-mastodon");
+  await page.locator('input[name="p-platform"][value="reddit"]').check();
+  await expect(page.locator("#plan-todo")).toContainText("REDDIT_USER_AGENT");
+});
+
+test("the Sources tab labels each outlet from the v2.5.1 terms register", async ({ page }) => {
+  await page.goto("tools/titus-scraper/sources/");
+  await expect(page.locator("table").first()).not.toContainText("Threads");
+  await expect(page.locator("#outlets .lead")).toContainText("165 English-language outlets");
+  await expect(page.locator("#outlets .lead")).toContainText("20 of them reach the text Claude reads by default");
+  await expect(page.locator("#outlets li .ostat")).toHaveCount(165);
+  const ghana = page.locator("#outlets details", { has: page.locator("summary", { hasText: /^Ghana/ }) });
+  await expect(ghana.locator("li", { hasText: "GhanaWeb" })).toContainText("Headlines only");
+  await expect(page.locator("main")).toContainText("graph.facebook.com");
+});
+
 test("the footer has a column for each tool and the game", async ({ page }) => {
   await page.goto("");
   const cols = page.locator(".footer-col summary");

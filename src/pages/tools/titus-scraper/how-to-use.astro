@@ -12,7 +12,9 @@ const fails = [
   ["Bluesky 401 or 403", "The handle or app password is wrong."],
   ["A Mastodon server is skipped with 401 or 422", "That server needs a login for hashtag timelines. Try other servers with --mastodon-server."],
   ["GDELT returns nothing for old dates", "It covers about the last three months. Use the NYT archive mode or sitemaps for older news."],
-  ["A source shows \"not approved\"", "Its row in sources.csv lacks decision=approve, reviewer or date_checked. Read its terms, then fill in the row."],
+  ["A source shows \"not approved\"", "Its row in sources.csv lacks decision=approve, reviewer or date_checked, or approval_ref for YouTube, Reddit, the Guardian and NYT. An approval also ends 365 days after date_checked. Read its terms, then fill in the row."],
+  ["digest prints \"HELD BACK\"", "Some news outlets have no record of what their terms say about AI. Go ahead without them, read their terms and fill in the register, or run digest --include-unknown-ai."],
+  ["Threads or Instagram shows as closed", "Both are blocked from version 2.5.1, their APIs included. Use Bluesky and Mastodon for social posts."],
   ["collect stops with \"No sources.csv\"", "Run init first, then approve the sources."],
   ["No posts left after cleaning", "Read audit.md, then loosen --exclude, widen the window or add aliases."],
 ];
@@ -60,15 +62,15 @@ const fails = [
         </li>
         <li>
           <h3 class="h3">Approve the sources</h3>
-          <p class="muted">Read each source's terms, then set <code>decision=approve</code>, your name and the date on its row. <code>--approve gdelt,mastodon,bluesky</code> writes ready-made approvals for those three. <code>check</code> shows which sources are ready and which keys are missing.</p>
+          <p class="muted">Read each source's terms, then set <code>decision=approve</code>, your name and the date on its row. <code>--approve gdelt,mastodon,bluesky</code> writes ready-made approvals for those three, with a row for each of the four default Mastodon servers. An approval ends 365 days after its date, or on the date in <code>expires</code>. <code>check</code> shows which sources are ready and which keys are missing.</p>
         </li>
         <li>
           <h3 class="h3">Collect</h3>
-          <p class="muted">Run <code>collect --dry-run</code> first. It lists each source, whether it is approved and the hosts it would contact. Then run it for real. Each search stops at 5,000 posts unless you set <code>--max-posts</code> or <code>--limit</code>. Article text comes later through <code>fetch-text</code>, only for sites you approve for it.</p>
+          <p class="muted">Run <code>collect --dry-run</code> first. It lists each source, whether it is approved and the hosts it would contact. <code>policy-audit</code> adds when each approval ends and how long its items may be kept. Neither sends a request. Then run it for real. Each search stops at 5,000 posts unless you set <code>--max-posts</code> or <code>--limit</code>. Article text comes later through <code>fetch-text</code>, only for sites you approve for it.</p>
         </li>
         <li>
           <h3 class="h3">Transcribe videos, if you want</h3>
-          <p class="muted"><code>videos</code> lists posts with a video. With your approval, <code>transcribe</code> turns English videos into text on your own computer with faster-whisper and deletes the audio afterwards. It never downloads YouTube videos.</p>
+          <p class="muted"><code>videos</code> lists posts with a video. With your approval, <code>transcribe</code> turns English videos into text on your own computer with faster-whisper and deletes the audio afterwards. The tool downloads each video itself, through the same checks as every other request, and skips streams that are too large or encrypted. It never downloads YouTube videos.</p>
         </li>
         <li>
           <h3 class="h3">Audit the data</h3>
@@ -85,6 +87,7 @@ const fails = [
         <li>
           <h3 class="h3">Read, then write</h3>
           <p class="muted"><code>digest</code> writes a reading packet of headlines, posts and transcripts. Claude reads it before it opens the numbers, checks each storyline against the data and writes <code>blog.md</code> like a news report, with every report linked.</p>
+          <p class="muted">The packet leaves out items from outlets whose terms forbid AI use, sites whose robots.txt says no to AI or blocks Claude, and Mastodon posts. It also holds back news from outlets whose AI use nobody has checked. When that happens, the packet opens with a "Held back" section and Claude asks you before it writes: go ahead without those items, read the outlets' terms first, or add <code>--include-unknown-ai</code>. Every held item still counts in the figures, and the report says how many were held.</p>
         </li>
         <li>
           <h3 class="h3">Recheck and build the report</h3>
@@ -92,7 +95,7 @@ const fails = [
         </li>
         <li>
           <h3 class="h3">Share and delete with care</h3>
-          <p class="muted"><code>export</code> writes the <code>public/</code> folder: the report and aggregate tables with counts under 10 hidden and no handles, names, links or post text. <code>purge --author HANDLE</code> honours a deletion request across every file built from the posts.</p>
+          <p class="muted"><code>export</code> writes the <code>public/</code> folder: the report and aggregate tables with counts under 10 hidden and no handles, names, links or post text. It needs a <code>recheck</code> from the last 7 days. <code>purge --author HANDLE</code> honours a deletion request across the tables, packets and caches built from the posts. Rebuild any report or blog draft written before it. <code>purge --expired</code> deletes everything past its storage limit and is meant for a daily scheduled job.</p>
         </li>
       </ol>
     </div>

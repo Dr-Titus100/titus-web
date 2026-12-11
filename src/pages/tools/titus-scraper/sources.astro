@@ -5,21 +5,32 @@ import { u } from "../../../lib/url";
 import data from "../../../data/scraper/outlets.json";
 import "../../../styles/scraper.css";
 const sources = [
-  ["Bluesky", "Social", "BSKY_HANDLE and BSKY_APP_PASSWORD", "Ready-made approval available"],
-  ["Mastodon", "Social", "None", "Ready-made approval available. Reads public hashtag timelines on several servers"],
-  ["Threads", "Social", "THREADS_ACCESS_TOKEN", "Keyword search back to July 2023 needs Meta's approval of threads_keyword_search for your app"],
-  ["Instagram", "Social", "IG_USER_ID and IG_ACCESS_TOKEN", "Hashtag media from the last 24 hours. Needs a Business or Creator account and Public Content Access approval"],
-  ["YouTube", "Social", "YOUTUBE_API_KEY", "Needs a named approval. Items are deleted 30 days after collection"],
-  ["Reddit", "Social", "REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET", "Needs approval through Reddit for Researchers"],
+  ["Bluesky", "Social", "BSKY_HANDLE and BSKY_APP_PASSWORD", "Ready-made approval available. Skips accounts that ask not to be shown to logged-out viewers"],
+  ["Mastodon", "Social", "None", "Ready-made approval for four default servers, each with its own row. Posts stay out of what Claude reads unless digest --include-mastodon"],
+  ["YouTube", "Social", "YOUTUBE_API_KEY", "Needs a named approval. Items are deleted 30 days after collection, and the tone and topic models skip them"],
+  ["Reddit", "Social", "REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT", "Needs approval through Reddit for Researchers. Reddit starts removing Data API access on 12 January 2027"],
   ["GDELT", "News API", "None", "Ready-made approval available. Headlines, links and dates for about the last three months"],
-  ["The New York Times", "News API", "NYT_API_KEY", "Article Search and Archive API, metadata only"],
-  ["The Guardian", "News API", "GUARDIAN_API_KEY", "Only under a written licence from the Guardian"],
+  ["The New York Times", "News API", "NYT_API_KEY", "Needs a named approval. Metadata only, and its items stay out of what Claude reads"],
+  ["The Guardian", "News API", "GUARDIAN_API_KEY", "Only under a written licence from the Guardian. Items are deleted 24 hours after collection"],
   ["World news outlets", "News sites", "None", "Public sitemaps and feeds of the outlets in the countries you name, each approved by hand"],
-  ["Blogs and feeds", "Blogs", "None", "Medium and WordPress.com tag feeds, and any RSS or Atom feed you give"],
+  ["Blogs and feeds", "Blogs", "None", "WordPress.com tag feeds, and any RSS or Atom feed you give"],
   ["Sitemaps", "News sites", "None", "Any site you name with --site or --sitemap"],
 ];
 const byCountry = [...data.outlets.reduce((m, o) => m.set(o.country, [...(m.get(o.country) ?? []), o]), new Map<string, typeof data.outlets>())].sort((a, b) => a[0].localeCompare(b[0]));
-const levels: Record<string, string> = { block: "Never read", headlines: "Headlines only", api: "Official API only" };
+const levels: Record<string, string> = { blocked: "Never read", headlines: "Headlines only", api: "Official API only" };
+// Each outlet's standing in the v2.5.1 terms register and robots.txt record, from the most open to the most closed.
+const statuses: [string, string, string][] = [
+  ["read", "Read by Claude", "Terms say nothing against AI use and robots.txt allows Claude. Text reaches the reading packet by default."],
+  ["claude", "Blocks Claude by name", "robots.txt blocks a Claude agent. Collected and counted, read only with digest --include-claude-blocked."],
+  ["unknown", "AI use unknown", "No terms page to read. Collected and counted, read only with digest --include-unknown-ai."],
+  ["unknown-claude", "AI use unknown, blocks Claude", "Needs both digest switches before Claude reads it."],
+  ["ai-no", "robots.txt says no to AI", "Collected and counted, never read by Claude or the models."],
+  ["headlines", "Headlines only", "Terms forbid AI use, data mining or automated collection. Headlines only, kept out of the reading packet."],
+  ["unreviewed", "Not reviewed", "The site answers automated readers with a bot check, so its terms couldn't be read. Approve it only after reading them yourself."],
+  ["blocked", "Never contacted", "Terms or robots.txt forbid automated collection, so the tool sends no request at all."],
+];
+const label = Object.fromEntries(statuses.map(([k, l]) => [k, l]));
+const counts = data.outlets.reduce((m, o) => m.set(o.status, (m.get(o.status) ?? 0) + 1), new Map<string, number>());
 ---
 <Base fullTitle="titus-scraper sources" title="titus-scraper sources" current="scraper" image="/og/titus-scraper.png" imageAlt="The titus-scraper word network and tone chart for a set of sample posts" description="The sources titus-scraper reads, the keys and approvals each one needs, the world news outlets by country and the sites it never reads.">
   <ToolNav slot="subnav" tool="scraper" current="sources" />
@@ -41,7 +52,7 @@ const levels: Record<string, string> = { block: "Never read", headlines: "Headli
           <tbody>{sources.map(([a, b, c, d]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody>
         </table>
       </div>
-      <p class="small muted">X, LinkedIn, Facebook and TikTok have no free official route to public posts, so the tool leaves them out and the report says so. Set <code>TITUS_SCRAPER_CONTACT</code> to an address sites can reach you at, since it goes with your requests.</p>
+      <p class="small muted">Threads and Instagram are blocked from 11 December 2026, their APIs included. X, LinkedIn, Facebook, TikTok and Medium are blocked too, since their terms or robots.txt forbid automated collection. The report says which sources were left out. Set <code>TITUS_SCRAPER_CONTACT</code> to an address sites can reach you at, since it goes with your requests.</p>
     </div>
   </section>
 
@@ -51,7 +62,8 @@ const levels: Record<string, string> = { block: "Never read", headlines: "Headli
         <h2 class="h2">How it reads news sites</h2>
       </div>
       <p class="muted">For world news, the tool reads each outlet's public sitemaps and feeds, with no key or login. Article text comes only through <code>fetch-text</code>, for sites you approve as <code>fulltext:&lt;domain&gt;</code>. It checks each page and each redirect against robots.txt, and a site whose robots.txt can't be read counts as closed. It checks for paywalls, waits at least 10 seconds between requests to one site, and stops all requests to a site that blocks it.</p>
-      <h3 class="h3">Sites it never reads, or reads only in part</h3>
+      <p class="muted">All the rules come from one file in the skill, <code>references/terms_register.csv</code>. It records what each outlet's terms say about AI, data mining and automated collection, with the clause and the date it was read. The register for v2.5.1 was read on 10 and 11 December 2026. <code>policy-audit</code> lists each source's approval, expiry and hosts without sending a request, and <code>policy-refresh</code> reads robots.txt and the terms pages again and lists the ones that changed.</p>
+      <h3 class="h3">Sites and services it never contacts</h3>
       <div class="table-scroll">
         <table class="data-table">
           <thead><tr><th scope="col">Site</th><th scope="col">Rule</th><th scope="col">Why</th></tr></thead>
@@ -65,17 +77,20 @@ const levels: Record<string, string> = { block: "Never read", headlines: "Headli
     <div class="wrap wrap-narrow">
       <div class="section-head">
         <h2 class="h2">World news outlets by country</h2>
-        <p class="lead">{data.outlets.length} English-language outlets in {byCountry.length} countries and regions. Name the countries with <code>--country</code>, or add any other site with <code>--site</code>.</p>
+        <p class="lead">{data.outlets.length} English-language outlets in {byCountry.length} countries and regions. Name the countries with <code>--country</code>, or add any other site with <code>--site</code>. Each outlet shows what v2.5.1 does with it. {counts.get("read")} of them reach the text Claude reads by default.</p>
       </div>
+      <dl class="outlet-key">
+        {statuses.map(([k, l, d]) => <div><dt><span class={`ostat ostat-${k}`}>{l}</span> <span class="muted">{counts.get(k) ?? 0}</span></dt><dd>{d}</dd></div>)}
+      </dl>
       <div class="outlets">
         {byCountry.map(([c, list]) => (
           <details>
             <summary>{c} ({list.length})</summary>
-            <ul>{list.map((o) => <li>{o.name} <span class="muted">({o.domain})</span></li>)}</ul>
+            <ul>{list.map((o) => <li>{o.name} <span class="muted">({o.domain})</span> <span class={`ostat ostat-${o.status}`}>{label[o.status]}</span></li>)}</ul>
           </details>
         ))}
       </div>
-      <p class="small muted">Sites change their addresses, block automated readers or go behind a paywall, so some outlets fail in any run. The run lists them with the reason. Try your own selection in <a href={u("/tools/titus-scraper/plan/")}>Plan a study</a>.</p>
+      <p class="small muted">Every outlet's headlines and posts still count in the figures, whatever its label, except the ones never contacted. Sites change their addresses, block automated readers or go behind a paywall, so some outlets fail in any run. The run lists them with the reason. Try your own selection in <a href={u("/tools/titus-scraper/plan/")}>Plan a study</a>.</p>
     </div>
   </section>
 </Base>

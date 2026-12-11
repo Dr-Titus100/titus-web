@@ -1,4 +1,4 @@
-// The lexical part of titus-scraper's analysis, ported from titus_scraper.py (v2.4.0) for the Try it tab:
+// The lexical part of titus-scraper's analysis, ported from titus_scraper.py (v2.5.1, unchanged since v2.4.0) for the Try it tab:
 // the tokens, the word counts, the hashtags, the directed word-flow network, Wilson intervals and the
 // time bins the volume chart uses. Everything runs in the browser.
 import STOP from "../../data/scraper/stopwords.json";

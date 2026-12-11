@@ -7,18 +7,17 @@ const KEYS: Record<string, string[]> = {
   youtube: ["YOUTUBE_API_KEY"],
   guardian: ["GUARDIAN_API_KEY"],
   nytimes: ["NYT_API_KEY"],
-  reddit: ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"],
-  threads: ["THREADS_ACCESS_TOKEN"],
-  instagram: ["IG_USER_ID", "IG_ACCESS_TOKEN"],
+  reddit: ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET", "REDDIT_USER_AGENT"],
 };
 const PRESET = ["gdelt", "mastodon", "bluesky"];
 const RESTRICTED: Record<string, string> = {
-  reddit: "Reddit: research use needs approval through Reddit for Researchers. Put its reference in approval_ref.",
-  youtube: "YouTube: put the name of whoever approved this use (an ethics board or a supervisor) in approval_ref. The tool deletes YouTube items 30 days after collection.",
-  guardian: "The Guardian API: only under a written licence from the Guardian that allows this study, named in approval_ref.",
+  reddit: "Reddit: research use needs approval through Reddit for Researchers. Put its reference in approval_ref. Reddit starts removing Data API access on 12 January 2027.",
+  youtube: "YouTube: put the name of whoever approved this use (an ethics board or a supervisor) in approval_ref. The tool deletes YouTube items 30 days after collection, and the tone, stance and topic models skip them unless YouTube itself approves the youtube-metrics row.",
+  guardian: "The Guardian API: only under a written licence from the Guardian that allows this study, named in approval_ref. Guardian items are deleted 24 hours after collection.",
+  nytimes: "The New York Times API: put the name of whoever approved this use in approval_ref. Its terms forbid using the content to train AI, so NYT items stay out of what Claude reads.",
 };
 const NAMES: Record<string, string> = {
-  bluesky: "Bluesky", mastodon: "Mastodon", threads: "Threads", instagram: "Instagram", youtube: "YouTube", reddit: "Reddit",
+  bluesky: "Bluesky", mastodon: "Mastodon", youtube: "YouTube", reddit: "Reddit",
   gdelt: "GDELT", nytimes: "The New York Times API", guardian: "The Guardian API", news: "world news outlets", blogs: "blogs",
 };
 
@@ -102,10 +101,12 @@ function build() {
   L.push(`python "$S" check`);
   const collect = `python "$S" collect "\${Q[@]}" "\${P[@]}" "\${W[@]}"${maxPosts ? ` --max-posts ${maxPosts.replace(/\D/g, "")}` : ""}${kind === "user" ? ` --public-figure ${sh(why || "WHY")}` : ""} --data ${folder}`;
   L.push(`${collect} --dry-run   # lists what would run and the hosts it would contact`);
+  L.push(`python "$S" policy-audit --data ${folder}   # each approval, when it ends and its hosts, without sending a request`);
   L.push(collect);
   L.push(`python "$S" audit "\${Q[@]}" "\${W[@]}" --data ${folder}`);
   L.push(`python "$S" analyze "\${Q[@]}" "\${W[@]}"${stance ? ` --stance-target ${sh(stance)}` : ""} --data ${folder}`);
   L.push(`python "$S" digest --data ${folder}`);
+  L.push(`# if digest prints HELD BACK, decide with Claude whether to go ahead, read those outlets' terms first or add --include-unknown-ai`);
   L.push(`# write ${folder}/outputs/blog.md from the reading packet, audit.md and summary.json (Claude does this for you)`);
   L.push(`python "$S" recheck --data ${folder}`);
   L.push(`python "$S" report --data ${folder} --blog ${folder}/outputs/blog.md${formats.length && !(formats.length === 1 && formats[0] === "pdf") ? ` --format ${formats.join(",")}` : ""}${full ? " --full" : ""}`);
@@ -118,14 +119,15 @@ function build() {
   const li = (t: string) => { const e = document.createElement("li"); e.textContent = t; todo.append(e); };
   if (ethics === "pending") li("collect stops until the ethics review is recorded as approved, exempt or not-human-subjects, with a reference. Rerun init with --ethics when the decision arrives.");
   else if (!ethicsRef) li("Add the ethics reference: the board, the number and the date, or who decided and when. Never make one up.");
-  if (presets.length) li(`init writes ready-made approvals for ${presets.map((p) => NAMES[p]).join(", ")}, with the conditions that come with them.`);
+  if (presets.length) li(`init writes ready-made approvals for ${presets.map((p) => NAMES[p]).join(", ")}, with the conditions that come with them. Each approval ends 365 days after its date_checked.`);
+  if (platforms.includes("mastodon")) li("Mastodon: each server has its own row, and --approve mastodon approves the four default servers. Posts count in the figures but stay out of what Claude reads unless you run digest --include-mastodon.");
   for (const p of manual) {
     if (p === "news") continue;
     li(RESTRICTED[p] ?? `${NAMES[p] ?? p}: read its terms and approve its row by hand.`);
   }
   if (platforms.includes("news")) {
     const n = countries.length ? ` for ${countries.join(", ")}` : "";
-    li(`World news: init lists the news source and each outlet${n} as rows. Approve the news row and the outlets whose terms you have read. robots.txt is not permission.`);
+    li(`World news: init lists the news source and each outlet${n} as rows. Approve the news row and the outlets whose terms you have read. robots.txt is not permission. Headlines-only outlets and outlets whose AI use is unknown stay out of what Claude reads, and the Sources tab marks each one.`);
   }
   for (const p of platforms) if (KEYS[p]) li(`${NAMES[p]} needs ${KEYS[p].join(" and ")}. Without it, the run skips ${NAMES[p]} and says so in access_report.md.`);
 
