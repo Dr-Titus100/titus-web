@@ -24,13 +24,13 @@ const figures = [
   ["Word cloud", "An oval cloud of the most used words."],
   ["Top terms", "The most used words, counted as the number of posts and articles that use each one."],
   ["Word network", "Arrows from each word to the words that often follow it, with line width for how often."],
-  ["Hashtag map", "Which hashtags appear together, grouped into communities."],
+  ["Hashtag map", "Which hashtags appear together, grouped into communities, with thicker lines for pairs that more posts use."],
   ["Tone by platform", "The share of negative, neutral and positive items on each platform, with 95% intervals."],
   ["Tone over time", "Mean sentiment per day, week or month, in the same bins as the volume chart."],
 ];
 const analyses = [
   ["Descriptives", "Unique accounts and outlets, original, reply and repost shares, engagement and linked domains."],
-  ["Sentiment", "A RoBERTa model trained on tweets, or VADER when that model isn't installed. Shares come with 95% Wilson intervals."],
+  ["Sentiment", "A RoBERTa model trained on tweets, or VADER when that model isn't installed. Shares come with 95% Wilson intervals. The models skip items whose source forbids AI use, and those items still count everywhere else."],
   ["Emotion", "A DistilRoBERTa emotion model with seven emotions."],
   ["Stance", "Favor, against or none toward a target you name, from a zero-shot DeBERTa model."],
   ["Topics", "BERTopic for 200 posts or more, and an NMF baseline that always runs, refitted with three seeds to measure stability."],
@@ -152,10 +152,12 @@ const analyses = [
         <p class="lead">It reads public material only, through the routes each source offers for machines.</p>
       </div>
       <div class="grid grid-2">
-        <div class="card reveal"><h3 class="h3">Your approval first</h3><p class="muted">Every source needs an approved row in <code>sources.csv</code> after someone reads its terms. Reddit, YouTube and the Guardian also need a named approval or licence. Collection waits for a recorded ethics review.</p></div>
-        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Limits it keeps</h3><p class="muted">It never logs in for anyone, gets around a paywall, a rate limit or a block, or ignores robots.txt. A fixed list keeps out sites whose terms forbid it, such as Reuters, AP and the BBC.</p></div>
+        <div class="card reveal"><h3 class="h3">Your approval first</h3><p class="muted">Every source needs an approved row in <code>sources.csv</code> after someone reads its terms, and each approval ends after a year. Reddit, YouTube, the Guardian and the New York Times API also need a named approval or licence. Collection waits for a recorded ethics review.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Limits it keeps</h3><p class="muted">It never logs in for anyone, gets around a paywall, a rate limit or a block, or ignores robots.txt. One policy file records what each outlet's terms say. It keeps out sites that forbid automated collection, such as Reuters, AP and the BBC, and Threads and Instagram, their APIs included.</p></div>
+        <div class="card reveal"><h3 class="h3">What Claude reads</h3><p class="muted">Items from outlets whose terms forbid AI use, sites whose robots.txt blocks Claude and Mastodon posts stay out of the reading packet. So do outlets whose AI use nobody has checked, and Claude asks you before it writes without them. All of them still count in the figures.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Checks you can run</h3><p class="muted"><code>policy-audit</code> lists each source's approval, expiry, retention and hosts without sending a request. <code>policy-refresh</code> reads robots.txt and the terms pages again and lists what changed. Each item records the approval behind it and when it expires.</p></div>
         <div class="card reveal"><h3 class="h3">Ordinary people stay unnamed</h3><p class="muted">Reports name and quote public figures, organisations and outlets with a link. They paraphrase ordinary users and leave out their names, because a quote can be searched back to its author.</p></div>
-        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Data that gets deleted</h3><p class="muted"><code>purge</code> honours deletion requests, <code>recheck</code> drops posts deleted since collection, and items expire after the retention period. Only the aggregate <code>public/</code> folder is meant to be shared.</p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3">Data that gets deleted</h3><p class="muted"><code>purge</code> honours deletion requests, <code>recheck</code> drops posts deleted since collection, and items expire after the retention period. <code>purge --expired</code> can run each day, so a folder nobody opens is cleared too. Only the aggregate <code>public/</code> folder is meant to be shared.</p></div>
       </div>
     </div>
   </section>

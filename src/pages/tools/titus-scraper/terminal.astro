@@ -14,7 +14,9 @@ const files = [
   ["outputs/audit.md", "The data check: cleaning steps, gaps, failed requests and how much a few accounts dominate."],
   ["outputs/figures/", "The seven key figures and the rest of the charts, as PNG files."],
   ["outputs/summary.json", "Every number the analysis produced."],
-  ["outputs/reading_packet.md", "Headlines, posts and transcripts to read before writing."],
+  ["outputs/reading_packet.md", "Headlines, posts and transcripts to read before writing, and what was held back."],
+  ["outputs/held_out.json", "How many items stayed out of the reading packet, and why."],
+  ["policy_audit.md", "Each source's approval, the date it ends, its retention and its hosts, written by policy-audit."],
   ["outputs/report.pdf", "The finished report. Other formats sit next to it."],
   ["public/", "The only folder to share: the report and aggregate tables with small counts hidden."],
 ];
@@ -106,11 +108,11 @@ export TITUS_SCRAPER_CONTACT="you@example.org"</code></pre>
 export BSKY_APP_PASSWORD="your-app-password"
 ts check</code></pre>
           </div>
-          <p class="small muted">The other keys are <code>YOUTUBE_API_KEY</code>, <code>GUARDIAN_API_KEY</code>, <code>NYT_API_KEY</code>, <code>REDDIT_CLIENT_ID</code> and <code>REDDIT_CLIENT_SECRET</code>, <code>THREADS_ACCESS_TOKEN</code>, and <code>IG_USER_ID</code> and <code>IG_ACCESS_TOKEN</code>. A source without its key is skipped and named in the access report.</p>
+          <p class="small muted">The other keys are <code>YOUTUBE_API_KEY</code>, <code>GUARDIAN_API_KEY</code>, <code>NYT_API_KEY</code>, <code>REDDIT_CLIENT_ID</code>, <code>REDDIT_CLIENT_SECRET</code> and <code>REDDIT_USER_AGENT</code>, in the form <code>&lt;platform&gt;:&lt;app id&gt;:&lt;version&gt; (by /u/&lt;username&gt;)</code>. A source without its key is skipped and named in the access report. Threads and Instagram are blocked from version 2.5.1, so they take no keys.</p>
         </li>
         <li>
           <h3 class="h3">Start the study with init</h3>
-          <p class="muted">Give it the query, the sources and the ethics decision. Several spellings of one hashtag go together, whatever their case. <code>--counter</code> keeps an opposing tag apart and <code>--exclude</code> drops false matches. <code>--approve</code> writes the ready-made approvals for GDELT, Mastodon and Bluesky.</p>
+          <p class="muted">Give it the query, the sources and the ethics decision. Several spellings of one hashtag go together, whatever their case. <code>--counter</code> keeps an opposing tag apart and <code>--exclude</code> drops false matches. <code>--approve</code> writes the ready-made approvals for GDELT, Bluesky and the four default Mastodon servers.</p>
           <div class="copy-block">
             <div class="copy-head"><span>init</span><button class="btn btn-small" type="button" data-copy-from="#s5">Copy</button></div>
             <pre><code id="s5">Q=(--type hashtag --value BlackLivesMatter --alias "#BLM" --counter "#AllLivesMatter" --exclude "bureau of land management")
@@ -124,14 +126,16 @@ ts init "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --approve gd
         </li>
         <li>
           <h3 class="h3">Approve the other sources</h3>
-          <p class="muted">Open <code>runs/blm/sources.csv</code> in a spreadsheet or a text editor. Read the terms of each source still blank, here sitemaps and <code>site:ghanaweb.com</code>. For each one you accept, set <code>decision</code> to <code>approve</code> and fill in <code>reviewer</code> and <code>date_checked</code>. Reddit, YouTube and the Guardian API also need <code>approval_ref</code>. robots.txt is not permission.</p>
+          <p class="muted">Open <code>runs/blm/sources.csv</code> in a spreadsheet or a text editor. Read the terms of each source still blank, here sitemaps and <code>site:ghanaweb.com</code>. For each one you accept, set <code>decision</code> to <code>approve</code> and fill in <code>reviewer</code> and <code>date_checked</code>, written YYYY-MM-DD. An approval ends 365 days after that date. Reddit, YouTube, the Guardian API and the New York Times API also need <code>approval_ref</code>. robots.txt is not permission.</p>
+          <p class="small muted">GhanaWeb's terms forbid AI use, so the tool reads its headlines only and keeps them out of the reading packet. The <a href={u("/tools/titus-scraper/sources/#outlets")}>Sources</a> tab shows what the tool does with each outlet.</p>
         </li>
         <li>
           <h3 class="h3">Do a dry run</h3>
-          <p class="muted">It lists each source, whether it is approved and the hosts it would contact, and sends nothing. Fix anything marked as missing before you collect.</p>
+          <p class="muted">It lists each source, whether it is approved and the hosts it would contact, and sends nothing. <code>policy-audit</code> adds when each approval ends and how long its items may be kept. Fix anything marked as missing before you collect.</p>
           <div class="copy-block">
             <div class="copy-head"><span>Dry run</span><button class="btn btn-small" type="button" data-copy-from="#s7">Copy</button></div>
-            <pre><code id="s7">ts collect "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --data runs/blm --dry-run</code></pre>
+            <pre><code id="s7">ts collect "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --data runs/blm --dry-run
+ts policy-audit --data runs/blm</code></pre>
           </div>
         </li>
         <li>
@@ -158,7 +162,7 @@ ts init "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --approve gd
             <div class="copy-head"><span>analyze</span><button class="btn btn-small" type="button" data-copy-from="#s10">Copy</button></div>
             <pre><code id="s10">ts analyze "$&#123;Q[@]&#125;" "$&#123;W[@]&#125;" --stance-target "the Black Lives Matter movement" --data runs/blm</code></pre>
           </div>
-          <p class="small muted">The charts land in <code>outputs/figures/</code>. In the word network, arrows show which words follow which, and line width shows how often.</p>
+          <p class="small muted">The charts land in <code>outputs/figures/</code>. In the word network, arrows show which words follow which, and line width shows how often. In the hashtag map, thicker lines mean more posts use both tags. The models skip items from sources that forbid AI use and YouTube items, and <code>summary.json</code> says how many and why.</p>
         </li>
         <li>
           <h3 class="h3">Check the models by hand</h3>
@@ -181,6 +185,7 @@ ts score  --data runs/blm --tasks stance,sentiment</code></pre>
         <li>
           <h3 class="h3">Read, then write the post</h3>
           <p class="muted"><code>digest</code> writes a reading packet of headlines, posts and transcripts. Read it before the numbers, then write <code>outputs/blog.md</code> from it, <code>audit.md</code> and <code>summary.json</code>. With the skill installed, Claude writes it for you.</p>
+          <p class="small muted">If digest prints HELD BACK, some news outlets have no record of what their terms say about AI. Decide whether to go ahead without them, read their terms first, or run <code>ts digest --data runs/blm --include-unknown-ai</code>. <code>--include-claude-blocked</code> and <code>--include-mastodon</code> work the same way. Use each one only when you have checked that the use is allowed.</p>
           <div class="copy-block">
             <div class="copy-head"><span>digest</span><button class="btn btn-small" type="button" data-copy-from="#s13">Copy</button></div>
             <pre><code id="s13">ts digest --data runs/blm</code></pre>
@@ -188,7 +193,7 @@ ts score  --data runs/blm --tasks stance,sentiment</code></pre>
         </li>
         <li>
           <h3 class="h3">Recheck and build the report</h3>
-          <p class="muted"><code>recheck</code> drops linked posts deleted since you collected them. <code>report</code> builds a PDF with seven key figures and the ten most relevant sources. <code>--format</code> adds Word, Markdown, a web page or LaTeX, and <code>--full</code> adds the full analysis report.</p>
+          <p class="muted"><code>recheck</code> drops linked posts deleted since you collected them. <code>export</code> later needs one from the last 7 days. <code>report</code> builds a PDF with seven key figures and the ten most relevant sources. <code>--format</code> adds Word, Markdown, a web page or LaTeX, and <code>--full</code> adds the full analysis report.</p>
           <div class="copy-block">
             <div class="copy-head"><span>report</span><button class="btn btn-small" type="button" data-copy-from="#s14">Copy</button></div>
             <pre><code id="s14">ts recheck --data runs/blm
@@ -197,11 +202,12 @@ ts report  --data runs/blm --blog runs/blm/outputs/blog.md --format pdf,docx</co
         </li>
         <li>
           <h3 class="h3">Share the public folder</h3>
-          <p class="muted"><code>export</code> writes <code>public/</code>: the report and aggregate tables, with counts under 10 hidden and no handles, names, links or post text. Share only that folder. <code>purge</code> honors a deletion request across every file built from the posts.</p>
+          <p class="muted"><code>export</code> writes <code>public/</code>: the report and aggregate tables, with counts under 10 hidden and no handles, names, links or post text. Share only that folder. <code>purge</code> honors a deletion request across the tables, packets and caches built from the posts. Rebuild the report after it. <code>purge --expired</code> deletes everything past its storage limit, so run it once a day from a scheduled job.</p>
           <div class="copy-block">
             <div class="copy-head"><span>export</span><button class="btn btn-small" type="button" data-copy-from="#s15">Copy</button></div>
             <pre><code id="s15">ts export --data runs/blm
-ts purge  --data runs/blm --author someone.bsky.social</code></pre>
+ts purge  --data runs/blm --author someone.bsky.social
+ts purge  --data runs/blm --expired</code></pre>
           </div>
         </li>
       </ol>
@@ -222,7 +228,7 @@ ts purge  --data runs/blm --author someone.bsky.social</code></pre>
           </tbody>
         </table>
       </div>
-      <p class="small muted">Items are deleted 365 days after collection unless init sets <code>--retain-days</code>, and YouTube items after 30 days. When a step fails, the <a href={u("/tools/titus-scraper/how-to-use/")}>How to use</a> tab lists the common errors and their fixes. Every option is in the <a href={skill.repoUrl}>README on GitHub</a>.</p>
+      <p class="small muted">Items are deleted 365 days after collection unless init sets <code>--retain-days</code> or the source's <code>retention_rule</code> is shorter. YouTube items go after 30 days and Guardian items after 24 hours. When a step fails, the <a href={u("/tools/titus-scraper/how-to-use/")}>How to use</a> tab lists the common errors and their fixes. Every option is in the <a href={skill.repoUrl}>README on GitHub</a>.</p>
     </div>
   </section>
 </Base>
