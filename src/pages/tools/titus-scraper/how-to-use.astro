@@ -12,7 +12,9 @@ const fails = [
   ["Bluesky 401 or 403", "The handle or app password is wrong."],
   ["A Mastodon server is skipped with 401 or 422", "That server needs a login for hashtag timelines. Try other servers with --mastodon-server."],
   ["GDELT returns nothing for old dates", "It covers about the last three months. Use the NYT archive mode or sitemaps for older news."],
-  ["A source shows \"not approved\"", "Its row in sources.csv lacks decision=approve, reviewer or date_checked, or approval_ref for YouTube, Reddit, the Guardian and NYT. An approval also ends 365 days after date_checked. Read its terms, then fill in the row."],
+  ["A source shows \"not approved\"", "Its row in sources.csv lacks decision=approve, basis, reviewer or date_checked, or approval_ref for YouTube, Reddit, the Guardian and NYT. An approval also ends 365 days after date_checked. Read its terms, then fill in the row."],
+  ["Approvals stop counting after an upgrade", "A run folder made before version 2.7.0 has no basis column. Run init on the folder again to add it, keeping every decision, then fill in basis. policy-audit lists the rows that need one."],
+  ["A subdomain is refused", "Each subdomain needs its own approved row, such as site:feeds.npr.org next to site:npr.org."],
   ["digest prints \"HELD BACK\"", "Some news outlets have no record of what their terms say about AI. Go ahead without them, read their terms and fill in the register, or run digest --include-unknown-ai."],
   ["Threads or Instagram shows as closed", "Both are blocked from version 2.5.1, their APIs included. Use Bluesky and Mastodon for social posts."],
   ["collect stops with \"No sources.csv\"", "Run init first, then approve the sources."],
@@ -62,7 +64,7 @@ const fails = [
         </li>
         <li>
           <h3 class="h3">Approve the sources</h3>
-          <p class="muted">Read each source's terms, then set <code>decision=approve</code>, your name and the date on its row. <code>--approve gdelt,mastodon,bluesky</code> writes ready-made approvals for those three, with a row for each of the four default Mastodon servers. An approval ends 365 days after its date, or on the date in <code>expires</code>. <code>check</code> shows which sources are ready and which keys are missing.</p>
+          <p class="muted">Read each source's terms, then set <code>decision=approve</code>, your name, the date and the <code>basis</code> on its row. The basis is <code>operator</code> for your own reading of the terms, or <code>ethics</code>, <code>platform</code> or <code>licence</code> with the reference in <code>approval_ref</code>. YouTube, Reddit, the Guardian and NYT can't rest on your own reading. <code>purpose</code> can limit an approval to some steps, such as <code>count, stats, publish</code>. <code>--approve gdelt,mastodon,bluesky</code> writes ready-made approvals for those three, with a row for each of the four default Mastodon servers. An approval ends 365 days after its date, or on the date in <code>expires</code>. <code>check</code> shows which sources are ready and which keys are missing.</p>
         </li>
         <li>
           <h3 class="h3">Collect</h3>
@@ -70,7 +72,7 @@ const fails = [
         </li>
         <li>
           <h3 class="h3">Transcribe videos, if you want</h3>
-          <p class="muted"><code>videos</code> lists posts with a video. With your approval, <code>transcribe</code> turns English videos into text on your own computer with faster-whisper and deletes the audio afterwards. The tool downloads each video itself, through the same checks as every other request, and skips streams that are too large or encrypted. It never downloads YouTube videos.</p>
+          <p class="muted"><code>videos</code> lists posts with a video. With your approval, <code>transcribe</code> turns English videos into text on your own computer with faster-whisper and deletes the audio afterwards. It leaves out videos from outlets whose terms or robots.txt forbid AI use, or whose AI use is unknown. The tool downloads each video itself, through the same checks as every other request, and skips streams that are too large or encrypted. It never downloads YouTube videos.</p>
         </li>
         <li>
           <h3 class="h3">Audit the data</h3>
@@ -78,7 +80,7 @@ const fails = [
         </li>
         <li>
           <h3 class="h3">Analyse</h3>
-          <p class="muted"><code>analyze</code> cleans the text, merges duplicates, keeps English and flags suspect accounts without dropping them. Then it runs the descriptives, sentiment, emotion, stance, topics, keyness, networks, headlines, entities and robustness checks. <code>--lexical-only</code> skips the models.</p>
+          <p class="muted"><code>analyze</code> cleans the text, merges duplicates, keeps English and flags suspect accounts without dropping them. It labels each item with the reasons that limit what later steps may do with it, from the permission table on the <a href={u("/tools/titus-scraper/sources/#permissions")}>Sources</a> tab. Then it runs the descriptives, sentiment, emotion, stance, topics, keyness, networks, headlines, entities and robustness checks. <code>--lexical-only</code> skips the models.</p>
         </li>
         <li>
           <h3 class="h3">Check the models by hand</h3>

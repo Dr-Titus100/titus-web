@@ -11,10 +11,10 @@ const KEYS: Record<string, string[]> = {
 };
 const PRESET = ["gdelt", "mastodon", "bluesky"];
 const RESTRICTED: Record<string, string> = {
-  reddit: "Reddit: research use needs approval through Reddit for Researchers. Put its reference in approval_ref. Reddit starts removing Data API access on 12 January 2027.",
-  youtube: "YouTube: put the name of whoever approved this use (an ethics board or a supervisor) in approval_ref. The tool deletes YouTube items 30 days after collection, and the tone, stance and topic models skip them unless YouTube itself approves the youtube-metrics row.",
-  guardian: "The Guardian API: only under a written licence from the Guardian that allows this study, named in approval_ref. Guardian items are deleted 24 hours after collection.",
-  nytimes: "The New York Times API: put the name of whoever approved this use in approval_ref. Its terms forbid using the content to train AI, so NYT items stay out of what Claude reads.",
+  reddit: "Reddit: research use needs approval through Reddit for Researchers. Set basis to platform and put its reference in approval_ref. Its items stay out of the models and what Claude reads. Reddit starts removing Data API access on 12 January 2027.",
+  youtube: "YouTube: set basis to ethics or platform and put the name of whoever approved this use in approval_ref. The tool deletes YouTube items 30 days after collection, and the tone, stance and topic models skip them unless YouTube itself approves the youtube-metrics row.",
+  guardian: "The Guardian API: only under a written licence from the Guardian that allows this study. Set basis to licence and name the licence in approval_ref. Its items stay out of the models and what Claude reads. Guardian items are deleted 24 hours after collection.",
+  nytimes: "The New York Times API: set basis to ethics or licence and put the name of whoever approved this use in approval_ref. Its terms forbid using the content to train AI, so NYT items stay out of what Claude reads.",
 };
 const NAMES: Record<string, string> = {
   bluesky: "Bluesky", mastodon: "Mastodon", youtube: "YouTube", reddit: "Reddit",
@@ -96,7 +96,7 @@ function build() {
   L.push(init.join(" "));
   const manual = platforms.filter((p) => !PRESET.includes(p));
   if (manual.length || (platforms.includes("news") && (countries.length || sites.length))) {
-    L.push(`# read the terms of each source below, then set decision=approve, reviewer and date_checked on its row in ${folder}/sources.csv`);
+    L.push(`# read the terms of each source below, then set decision=approve, basis, reviewer and date_checked on its row in ${folder}/sources.csv`);
   }
   L.push(`python "$S" check`);
   const collect = `python "$S" collect "\${Q[@]}" "\${P[@]}" "\${W[@]}"${maxPosts ? ` --max-posts ${maxPosts.replace(/\D/g, "")}` : ""}${kind === "user" ? ` --public-figure ${sh(why || "WHY")}` : ""} --data ${folder}`;
@@ -119,11 +119,11 @@ function build() {
   const li = (t: string) => { const e = document.createElement("li"); e.textContent = t; todo.append(e); };
   if (ethics === "pending") li("collect stops until the ethics review is recorded as approved, exempt or not-human-subjects, with a reference. Rerun init with --ethics when the decision arrives.");
   else if (!ethicsRef) li("Add the ethics reference: the board, the number and the date, or who decided and when. Never make one up.");
-  if (presets.length) li(`init writes ready-made approvals for ${presets.map((p) => NAMES[p]).join(", ")}, with the conditions that come with them. Each approval ends 365 days after its date_checked.`);
+  if (presets.length) li(`init writes ready-made approvals for ${presets.map((p) => NAMES[p]).join(", ")}, with basis=operator and the conditions that come with them. Each approval ends 365 days after its date_checked.`);
   if (platforms.includes("mastodon")) li("Mastodon: each server has its own row, and --approve mastodon approves the four default servers. Posts count in the figures but stay out of what Claude reads unless you run digest --include-mastodon.");
   for (const p of manual) {
     if (p === "news") continue;
-    li(RESTRICTED[p] ?? `${NAMES[p] ?? p}: read its terms and approve its row by hand.`);
+    li(RESTRICTED[p] ?? `${NAMES[p] ?? p}: read its terms and approve its row by hand, with basis=operator for your own reading.`);
   }
   if (platforms.includes("news")) {
     const n = countries.length ? ` for ${countries.join(", ")}` : "";

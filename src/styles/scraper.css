@@ -103,3 +103,9 @@ input[type="date"], input[type="number"], input[type="file"] { width: 100%; font
   .outlets ul { columns: 1; }
   .outlet-key { grid-template-columns: minmax(0, 1fr); }
 }
+
+.perm-table td.perm { text-align: center; font-size: 13px; white-space: nowrap; }
+.perm-table .perm-why { display: block; font-weight: 400; margin-top: 4px; min-width: 200px; }
+.perm-allow { color: var(--good); }
+.perm-deny { color: var(--bad); font-weight: 600; }
+.perm-review { color: var(--warn); }

@@ -1207,6 +1207,126 @@
    "level": "blocked",
    "why": "mstdn.social's terms forbid scrapers, data mining and any other automated system that reads the server, and scraping it without written permission",
    "date": "2026-12-10"
+  },
+  {
+   "domain": "bsky.social",
+   "level": "api",
+   "why": "Bluesky's official API, used under its terms and developer guidelines",
+   "date": "2026-12-12"
+  },
+  {
+   "domain": "bsky.app",
+   "level": "api",
+   "why": "Bluesky's official public API (public.api.bsky.app), used under its developer guidelines",
+   "date": "2026-12-12"
+  },
+  {
+   "domain": "reddit.com",
+   "level": "api",
+   "why": "Reddit's official Data API, used only with an approved reddit row, under terms that forbid AI training",
+   "date": "2026-12-12"
+  },
+  {
+   "domain": "googleapis.com",
+   "level": "api",
+   "why": "YouTube's official Data API, used only with an approved youtube row",
+   "date": "2026-12-12"
+  },
+  {
+   "domain": "content.guardianapis.com",
+   "level": "api",
+   "why": "The Guardian's official Content API, used only with an approved guardian row and a written licence",
+   "date": "2026-12-12"
+  }
+ ],
+ "permissions": [
+  {
+   "reason": "blocked",
+   "count": "allow",
+   "stats": "allow",
+   "model": "deny",
+   "embed": "deny",
+   "llm": "deny",
+   "transcribe": "deny",
+   "publish": "allow",
+   "meaning": "The item comes from a platform the skill no longer collects (Threads, Instagram), as in an older run folder."
+  },
+  {
+   "reason": "terms",
+   "count": "allow",
+   "stats": "allow",
+   "model": "deny",
+   "embed": "deny",
+   "llm": "deny",
+   "transcribe": "deny",
+   "publish": "allow",
+   "meaning": "The outlet register says the site's terms forbid AI use (ai_use=forbidden)."
+  },
+  {
+   "reason": "robots",
+   "count": "allow",
+   "stats": "allow",
+   "model": "deny",
+   "embed": "deny",
+   "llm": "deny",
+   "transcribe": "deny",
+   "publish": "allow",
+   "meaning": "The site's robots.txt says no to AI use: Content-Signal, Content-Usage, __usage_ai-training or an RSL licence."
+  },
+  {
+   "reason": "claude",
+   "count": "allow",
+   "stats": "allow",
+   "model": "allow",
+   "embed": "allow",
+   "llm": "review",
+   "transcribe": "allow",
+   "publish": "allow",
+   "meaning": "The site's robots.txt blocks a Claude user agent from the whole site. digest --include-claude-blocked lets Claude read it."
+  },
+  {
+   "reason": "unknown",
+   "count": "allow",
+   "stats": "allow",
+   "model": "review",
+   "embed": "review",
+   "llm": "review",
+   "transcribe": "deny",
+   "publish": "allow",
+   "meaning": "A news or blog item whose outlet's AI use nobody has recorded. analyze --include-unknown-ai and digest --include-unknown-ai let it in."
+  },
+  {
+   "reason": "mastodon",
+   "count": "allow",
+   "stats": "allow",
+   "model": "allow",
+   "embed": "allow",
+   "llm": "review",
+   "transcribe": "allow",
+   "publish": "allow",
+   "meaning": "A Mastodon post. Several servers say in robots.txt that posts are not for AI. digest --include-mastodon lets Claude read it."
+  },
+  {
+   "reason": "publication",
+   "count": "allow",
+   "stats": "allow",
+   "model": "allow",
+   "embed": "allow",
+   "llm": "deny",
+   "transcribe": "allow",
+   "publish": "deny",
+   "meaning": "The publication_rule of the item's sources.csv row says counts only or no publication."
+  },
+  {
+   "reason": "youtube",
+   "count": "allow",
+   "stats": "allow",
+   "model": "deny",
+   "embed": "deny",
+   "llm": "allow",
+   "transcribe": "deny",
+   "publish": "allow",
+   "meaning": "A YouTube item while sources.csv doesn't approve youtube-metrics: YouTube forbids new metrics from its data without its approval."
   }
  ]
 }
