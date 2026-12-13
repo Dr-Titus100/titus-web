@@ -2,6 +2,12 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-13
+
+- The site uses titus-scraper v2.7.0, pinned by tag with checksums for SKILL.md and the script.
+- The Sources tab has a new table from the tool's permission file: for each reason an item can carry, what counting, statistics, the models, the embeddings, Claude, transcription and the source list may do with it. The outlet labels and the blocked list now come from `references/policy/outlets.csv`, and the list adds the official APIs of Bluesky, Reddit, YouTube and the Guardian. Reddit and Guardian items stay out of the models and what Claude reads.
+- How to use, Terminal and Plan a study explain the new `basis` and `purpose` columns of `sources.csv`, the rerun of `init` that older run folders need, one approved row for each subdomain, `policy_proposals.csv` and the videos `transcribe` now leaves out.
+
 ## 2026-12-11
 
 - The site uses titus-scraper v2.5.1, pinned by tag with checksums for SKILL.md and the script.

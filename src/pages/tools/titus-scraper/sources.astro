@@ -8,11 +8,11 @@ const sources = [
   ["Bluesky", "Social", "BSKY_HANDLE and BSKY_APP_PASSWORD", "Ready-made approval available. Skips accounts that ask not to be shown to logged-out viewers"],
   ["Mastodon", "Social", "None", "Ready-made approval for four default servers, each with its own row. Posts stay out of what Claude reads unless digest --include-mastodon"],
   ["YouTube", "Social", "YOUTUBE_API_KEY", "Needs a named approval. Items are deleted 30 days after collection, and the tone and topic models skip them"],
-  ["Reddit", "Social", "REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT", "Needs approval through Reddit for Researchers. Reddit starts removing Data API access on 12 January 2027"],
+  ["Reddit", "Social", "REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT", "Needs approval through Reddit for Researchers. Its terms forbid AI training, so its items count but stay out of the models and what Claude reads. Reddit starts removing Data API access on 12 January 2027"],
   ["GDELT", "News API", "None", "Ready-made approval available. Headlines, links and dates for about the last three months"],
   ["The New York Times", "News API", "NYT_API_KEY", "Needs a named approval. Metadata only, and its items stay out of what Claude reads"],
-  ["The Guardian", "News API", "GUARDIAN_API_KEY", "Only under a written licence from the Guardian. Items are deleted 24 hours after collection"],
-  ["World news outlets", "News sites", "None", "Public sitemaps and feeds of the outlets in the countries you name, each approved by hand"],
+  ["The Guardian", "News API", "GUARDIAN_API_KEY", "Only under a written licence from the Guardian. Items count but stay out of the models and what Claude reads, and are deleted 24 hours after collection"],
+  ["World news outlets", "News sites", "None", "Public sitemaps and feeds of the outlets in the countries you name, each approved by hand. Each subdomain needs its own row"],
   ["Blogs and feeds", "Blogs", "None", "WordPress.com tag feeds, and any RSS or Atom feed you give"],
   ["Sitemaps", "News sites", "None", "Any site you name with --site or --sitemap"],
 ];
@@ -20,15 +20,16 @@ const byCountry = [...data.outlets.reduce((m, o) => m.set(o.country, [...(m.get(
 const levels: Record<string, string> = { blocked: "Never read", headlines: "Headlines only", api: "Official API only" };
 // Each outlet's standing in the v2.5.1 terms register and robots.txt record, from the most open to the most closed.
 const statuses: [string, string, string][] = [
-  ["read", "Read by Claude", "Terms say nothing against AI use and robots.txt allows Claude. Text reaches the reading packet by default."],
+  ["read", "Read by Claude", "Terms say nothing against AI use and robots.txt allows Claude. Text reaches the models and the reading packet by default."],
   ["claude", "Blocks Claude by name", "robots.txt blocks a Claude agent. Collected and counted, read only with digest --include-claude-blocked."],
-  ["unknown", "AI use unknown", "No terms page to read. Collected and counted, read only with digest --include-unknown-ai."],
+  ["unknown", "AI use unknown", "No terms page to read. Collected and counted. The models skip it unless analyze --include-unknown-ai, and Claude reads it only with digest --include-unknown-ai."],
   ["unknown-claude", "AI use unknown, blocks Claude", "Needs both digest switches before Claude reads it."],
   ["ai-no", "robots.txt says no to AI", "Collected and counted, never read by Claude or the models."],
   ["headlines", "Headlines only", "Terms forbid AI use, data mining or automated collection. Headlines only, kept out of the reading packet."],
   ["unreviewed", "Not reviewed", "The site answers automated readers with a bot check, so its terms couldn't be read. Approve it only after reading them yourself."],
   ["blocked", "Never contacted", "Terms or robots.txt forbid automated collection, so the tool sends no request at all."],
 ];
+const steps: [string, string][] = [["count", "Count"], ["stats", "Statistics"], ["model", "Models"], ["embed", "Embeddings"], ["llm", "Claude"], ["transcribe", "Transcribe"], ["publish", "Source list"]];
 const label = Object.fromEntries(statuses.map(([k, l]) => [k, l]));
 const counts = data.outlets.reduce((m, o) => m.set(o.status, (m.get(o.status) ?? 0) + 1), new Map<string, number>());
 ---
@@ -62,8 +63,8 @@ const counts = data.outlets.reduce((m, o) => m.set(o.status, (m.get(o.status) ??
         <h2 class="h2">How it reads news sites</h2>
       </div>
       <p class="muted">For world news, the tool reads each outlet's public sitemaps and feeds, with no key or login. Article text comes only through <code>fetch-text</code>, for sites you approve as <code>fulltext:&lt;domain&gt;</code>. It checks each page and each redirect against robots.txt, and a site whose robots.txt can't be read counts as closed. It checks for paywalls, waits at least 10 seconds between requests to one site, and stops all requests to a site that blocks it.</p>
-      <p class="muted">All the rules come from one file in the skill, <code>references/terms_register.csv</code>. It records what each outlet's terms say about AI, data mining and automated collection, with the clause and the date it was read. The register for v2.5.1 was read on 10 and 11 December 2026. <code>policy-audit</code> lists each source's approval, expiry and hosts without sending a request, and <code>policy-refresh</code> reads robots.txt and the terms pages again and lists the ones that changed.</p>
-      <h3 class="h3">Sites and services it never contacts</h3>
+      <p class="muted">The rules sit in three files in the skill's <code>references/policy/</code> folder, and the tool checks them each time it starts. If one can't be read, it refuses every request. <code>outlets.csv</code> is the outlet register. It records what each outlet's terms say about AI, data mining and automated collection, with the clause and the date it was read, and what each site's robots.txt said about AI. <code>platforms.json</code> holds the rules for each source and platform, and <code>permissions.csv</code> says what each step may do with an item. <code>policy-audit</code> sums up these files and lists each source's approval, basis, expiry and hosts without sending a request. <code>policy-refresh</code> reads robots.txt and the terms pages again and writes what changed to <code>policy_proposals.csv</code> for you to check. It never edits the policy files itself.</p>
+      <h3 class="h3">Sites it never contacts, and APIs it uses only under their own terms</h3>
       <div class="table-scroll">
         <table class="data-table">
           <thead><tr><th scope="col">Site</th><th scope="col">Rule</th><th scope="col">Why</th></tr></thead>
@@ -73,7 +74,24 @@ const counts = data.outlets.reduce((m, o) => m.set(o.status, (m.get(o.status) ??
     </div>
   </section>
 
-  <section class="section section-soft" id="outlets">
+  <section class="section section-soft" id="permissions">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">What each step may do with an item</h2>
+        <p class="lead"><code>analyze</code> labels every item with the reasons that apply to it, and each step checks the label before it runs. An item can have several reasons, and the strictest answer wins. "Review" means the step leaves the item out unless you pass the switch named in the row.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table perm-table">
+          <caption class="sr-only">The permission table from references/policy/permissions.csv</caption>
+          <thead><tr><th scope="col">Reason</th>{steps.map(([, l]) => <th scope="col">{l}</th>)}</tr></thead>
+          <tbody>{data.permissions.map((r) => <tr><th scope="row"><code>{r.reason}</code><span class="small muted perm-why">{r.meaning}</span></th>{steps.map(([k]) => <td class={`perm perm-${r[k]}`}>{r[k][0].toUpperCase() + r[k].slice(1)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small muted">The steps are counting, statistics, the local models, the embeddings behind the topic model, what Claude reads, video transcription and the report's source list. An item with none of these reasons goes through every step. Each approval in <code>sources.csv</code> can also limit its items to some steps with its <code>purpose</code> column.</p>
+    </div>
+  </section>
+
+  <section class="section" id="outlets">
     <div class="wrap wrap-narrow">
       <div class="section-head">
         <h2 class="h2">World news outlets by country</h2>

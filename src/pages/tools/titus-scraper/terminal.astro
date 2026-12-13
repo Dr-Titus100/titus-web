@@ -16,6 +16,7 @@ const files = [
   ["outputs/summary.json", "Every number the analysis produced."],
   ["outputs/reading_packet.md", "Headlines, posts and transcripts to read before writing, and what was held back."],
   ["outputs/held_out.json", "How many items stayed out of the reading packet, and why."],
+  ["policy_proposals.csv", "Changes to the outlet register that policy-refresh suggests, for you to check."],
   ["policy_audit.md", "Each source's approval, the date it ends, its retention and its hosts, written by policy-audit."],
   ["outputs/report.pdf", "The finished report. Other formats sit next to it."],
   ["public/", "The only folder to share: the report and aggregate tables with small counts hidden."],
@@ -112,7 +113,7 @@ ts check</code></pre>
         </li>
         <li>
           <h3 class="h3">Start the study with init</h3>
-          <p class="muted">Give it the query, the sources and the ethics decision. Several spellings of one hashtag go together, whatever their case. <code>--counter</code> keeps an opposing tag apart and <code>--exclude</code> drops false matches. <code>--approve</code> writes the ready-made approvals for GDELT, Bluesky and the four default Mastodon servers.</p>
+          <p class="muted">Give it the query, the sources and the ethics decision. Several spellings of one hashtag go together, whatever their case. <code>--counter</code> keeps an opposing tag apart and <code>--exclude</code> drops false matches. <code>--approve</code> writes the ready-made approvals for GDELT, Bluesky and the four default Mastodon servers, with <code>basis</code> set to <code>operator</code>.</p>
           <div class="copy-block">
             <div class="copy-head"><span>init</span><button class="btn btn-small" type="button" data-copy-from="#s5">Copy</button></div>
             <pre><code id="s5">Q=(--type hashtag --value BlackLivesMatter --alias "#BLM" --counter "#AllLivesMatter" --exclude "bureau of land management")
@@ -126,7 +127,8 @@ ts init "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --approve gd
         </li>
         <li>
           <h3 class="h3">Approve the other sources</h3>
-          <p class="muted">Open <code>runs/blm/sources.csv</code> in a spreadsheet or a text editor. Read the terms of each source still blank, here sitemaps and <code>site:ghanaweb.com</code>. For each one you accept, set <code>decision</code> to <code>approve</code> and fill in <code>reviewer</code> and <code>date_checked</code>, written YYYY-MM-DD. An approval ends 365 days after that date. Reddit, YouTube, the Guardian API and the New York Times API also need <code>approval_ref</code>. robots.txt is not permission.</p>
+          <p class="muted">Open <code>runs/blm/sources.csv</code> in a spreadsheet or a text editor. Read the terms of each source still blank, here sitemaps and <code>site:ghanaweb.com</code>. For each one you accept, set <code>decision</code> to <code>approve</code> and fill in <code>reviewer</code>, <code>date_checked</code>, written YYYY-MM-DD, and <code>basis</code>. Write <code>operator</code> when the approval rests on your own reading of the terms, or <code>ethics</code>, <code>platform</code> or <code>licence</code> with its reference in <code>approval_ref</code>. An approval ends 365 days after that date. Reddit, YouTube, the Guardian API and the New York Times API need <code>approval_ref</code> and a basis other than <code>operator</code>. Each subdomain you read needs its own row. robots.txt is not permission.</p>
+          <p class="small muted">A run folder from before version 2.7.0 has no <code>basis</code> column, so its approvals stop counting. Run <code>ts init</code> on it again to add the column, then fill it in.</p>
           <p class="small muted">GhanaWeb's terms forbid AI use, so the tool reads its headlines only and keeps them out of the reading packet. The <a href={u("/tools/titus-scraper/sources/#outlets")}>Sources</a> tab shows what the tool does with each outlet.</p>
         </li>
         <li>
