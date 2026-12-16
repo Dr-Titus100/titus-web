@@ -36,7 +36,8 @@ const pages = [
 const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/",
   "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/",
   "tools/titus-scraper/", "tools/titus-scraper/how-to-use/", "tools/titus-scraper/terminal/", "tools/titus-scraper/plan/",
-  "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/"];
+  "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/",
+  "games/sankofa-snake/", "games/sankofa-snake/play/", "games/sankofa-snake/how-to-play/", "games/sankofa-snake/teaching/"];
 pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
 
 function collectErrors(page: Page) {
@@ -212,6 +213,53 @@ test("the Scraper videos have Spanish and French subtitles on those pages only",
   }
   await page.goto("es/tools/titus-scraper/terminal/");
   await expect(page.locator("#transcript .transcript-body")).toContainText("Hola, soy Titus. Esto es titus-scraper,");
+});
+
+test("Spanish Teaching runs the lessons and the labs in Spanish", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("es/games/sankofa-snake/teaching/");
+  await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Enseñanza");
+  await expect(page.locator("[data-lang-tabs] [role=tab]")).toHaveText(["Python", "R", "TypeScript"]);
+  await expect(page.locator("#python-1 h3")).toHaveText("La cuadrícula y cómo se mueve la serpiente");
+  await expect(page.locator("#python-1 pre").first()).toHaveAttribute("lang", "en");
+  await page.locator('#lab-grid [data-dir="up"]').click();
+  await expect(page.locator("#lab-grid [data-move]")).toHaveText("Giro arriba en la cola. Pulsa Paso para moverte.");
+  for (let i = 0; i < 11; i++) await page.locator("#lab-grid [data-step]").click();
+  await expect(page.locator("#lab-grid [data-state]")).toContainText("snake:  (5, 19)");
+  await page.locator("#lab-daily [data-date]").fill("2026-12-06");
+  await expect(page.locator("#lab-daily [data-daily]")).toHaveText("La Granja, con paredes sólidas, un ritmo vivo y potenciadores.");
+  await page.locator("#lab-random [data-draw]").click();
+  await expect(page.locator("#lab-random [data-chi]")).toContainText("Cada décimo debería tener unos 1000 números.");
+  expect(errors).toEqual([]);
+});
+
+test("the French game pages mark the game as English and the labs speak French", async ({ page }) => {
+  await page.goto("fr/games/sankofa-snake/play/");
+  await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Jouer");
+  await expect(page.locator("[data-sankofa-snake]")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".english-note")).toHaveText("Le jeu et le formulaire d'avis sont en anglais pour l'instant.");
+  await page.goto("fr/games/sankofa-snake/how-to-play/");
+  await expect(page.locator("[data-sankofa-snake]")).toHaveAttribute("lang", "en");
+  await page.goto("fr/games/sankofa-snake/teaching/");
+  await page.locator("#lab-daily [data-date]").fill("2026-12-06");
+  await expect(page.locator("#lab-daily [data-daily]")).toHaveText("La Ferme, avec des murs pleins, un rythme soutenu et des bonus.");
+  await page.locator('#lab-map [data-preset="closed"]').click();
+  await page.locator("#lab-map [data-fill]").click();
+  await expect(page.locator("#lab-map [data-mapresult]")).toContainText("Les cases en rouge sont inaccessibles");
+  await page.goto("games/sankofa-snake/play/");
+  await expect(page.locator("[data-sankofa-snake]")).not.toHaveAttribute("lang", /./);
+});
+
+test("the Sankofa Snake video has Spanish and French subtitles on those pages only", async ({ page }) => {
+  await page.goto("games/sankofa-snake/");
+  await expect(page.locator("video track")).toHaveCount(0);
+  for (const lang of ["es", "fr"]) {
+    await page.goto(`${lang}/games/sankofa-snake/`);
+    await expect(page.locator("video track")).toHaveAttribute("srclang", lang);
+    const vtt = await page.request.get(await page.locator("video track").getAttribute("src") as string);
+    expect(vtt.status()).toBe(200);
+  }
+  await expect(page.locator("#transcript .transcript-body")).toContainText("Bonjour, je suis Titus.");
 });
 
 // The comments section is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers

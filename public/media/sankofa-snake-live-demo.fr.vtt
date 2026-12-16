@@ -1,0 +1,143 @@
+WEBVTT
+
+NOTE Introduction
+
+00:00:00.600 --> 00:00:01.640 line:8%
+Bonjour, je suis Titus.
+
+00:00:01.680 --> 00:00:07.070 line:8%
+Voici Sankofa Snake, un jeu du serpent gratuit aux couleurs du kente que j'ai créé.
+
+00:00:07.110 --> 00:00:10.250 line:8%
+On y joue directement dans le navigateur.
+
+00:00:10.290 --> 00:00:13.090 line:8%
+Sankofa est un mot akan du Ghana.
+
+00:00:13.130 --> 00:00:15.450 line:8%
+Il veut dire : retourne le chercher.
+
+00:00:15.490 --> 00:00:21.770 line:8%
+Le logo est l'oiseau Sankofa, qui tourne la tête en arrière pour prendre un œuf.
+
+NOTE Jouer
+
+00:00:22.520 --> 00:00:25.110 line:8%
+J'ouvre le jeu et je choisis un niveau.
+
+00:00:25.150 --> 00:00:27.170 line:8%
+Je commence par la Ferme.
+
+00:00:27.210 --> 00:00:32.920 line:8%
+Je dirige un serpent de blocs de kente tissé avec les touches fléchées et je ramasse des cauris.
+
+00:00:32.960 --> 00:00:36.970 line:8%
+Chaque cauri joue la note suivante d'une gamme de cinq notes.
+
+00:00:37.010 --> 00:00:43.110 line:8%
+Dans la Ferme, c'est le gyil, un xylophone en bois du Haut-Ouest du Ghana.
+
+00:00:43.150 --> 00:00:46.760 line:8%
+Mangez 20 cauris pour réussir un niveau et ouvrir le suivant.
+
+00:00:46.800 --> 00:00:48.790 line:8%
+Réussir un niveau rapporte une étoile,
+
+00:00:48.830 --> 00:00:53.290 line:8%
+et un score élevé avec une fin rapide en rapporte jusqu'à deux de plus.
+
+NOTE Neuf mondes
+
+00:00:54.040 --> 00:00:55.500 line:8%
+Il y a neuf niveaux.
+
+00:00:55.540 --> 00:00:58.990 line:8%
+Chacun ajoute un nouveau monde et une nouvelle règle.
+
+00:00:59.030 --> 00:01:03.620 line:8%
+Dans le Parc, le serpent accélère tous les cinq cauris.
+
+00:01:03.660 --> 00:01:09.810 line:8%
+Dans le Marché, des étals de tailles différentes me barrent la route, à de nouveaux endroits à chaque partie.
+
+00:01:09.850 --> 00:01:13.440 line:8%
+Dans la Ville, les bords deviennent des murs pleins.
+
+00:01:13.480 --> 00:01:17.000 line:8%
+Sur la Route, des trotros et des taxis traversent le plateau.
+
+00:01:17.040 --> 00:01:21.050 line:8%
+Ils s'arrêtent pour le serpent, donc seule ma tête peut en heurter un.
+
+00:01:21.090 --> 00:01:26.920 line:8%
+Le Laboratoire ajoute des bonus : le ralenti, le rétrécissement et un passage à travers ma propre queue.
+
+00:01:26.960 --> 00:01:29.670 line:8%
+Le Labyrinthe change à chaque partie.
+
+00:01:29.710 --> 00:01:32.690 line:8%
+Dans l'Océan, les courants poussent le serpent sur le côté.
+
+00:01:32.730 --> 00:01:35.070 line:8%
+Nager dans le sens d'un courant m'accélère,
+
+00:01:35.110 --> 00:01:38.640 line:8%
+et nager contre me ralentit de moitié.
+
+00:01:38.680 --> 00:01:42.540 line:8%
+Et le Village des tisserands réunit tous les défis, à la vitesse maximale.
+
+NOTE Façons de jouer
+
+00:01:43.290 --> 00:01:48.260 line:8%
+Le défi du jour est le même pour tout le monde à la même date, donc je peux former une série.
+
+00:01:48.300 --> 00:01:51.930 line:8%
+Le jeu libre est le jeu classique dans n'importe quel monde que j'ai ouvert.
+
+00:01:51.970 --> 00:01:57.290 line:8%
+Et l'entraînement ouvre chaque niveau à une vitesse plus lente, ce qui convient à une démonstration en classe.
+
+NOTE Son
+
+00:01:58.040 --> 00:02:01.880 line:8%
+Chaque monde joue ses notes sur son propre instrument :
+
+00:02:01.920 --> 00:02:06.070 line:8%
+une flûte en bambou dans le Parc, une cloche en fer dans le Marché
+
+00:02:06.110 --> 00:02:08.870 line:8%
+et des gouttes d'eau dans l'Océan.
+
+00:02:08.910 --> 00:02:14.050 line:8%
+Le navigateur crée chaque son avec du code, donc le jeu ne charge aucun fichier son.
+
+NOTE Téléphones et confidentialité
+
+00:02:14.800 --> 00:02:19.930 line:8%
+Sur un téléphone ou une tablette, je fais glisser le doigt sur le plateau ou j'appuie sur les boutons fléchés.
+
+00:02:19.970 --> 00:02:22.450 line:8%
+Ma progression reste sur mon appareil.
+
+00:02:22.490 --> 00:02:27.470 line:8%
+Le jeu n'envoie rien, et il n'a ni publicité ni traceur.
+
+NOTE Enseignement et versions
+
+00:02:28.220 --> 00:02:33.040 line:8%
+Pour les enseignants, six leçons gratuites utilisent le code du jeu pour enseigner la programmation
+
+00:02:33.080 --> 00:02:35.510 line:8%
+en TypeScript, Python et R.
+
+00:02:35.550 --> 00:02:40.870 line:8%
+Le jeu tourne aussi en Python avec Pygame, et en R avec Shiny.
+
+NOTE À vous de jouer
+
+00:02:41.620 --> 00:02:44.890 line:8%
+Sankofa Snake est gratuit sur mon site web.
+
+00:02:44.930 --> 00:02:48.080 line:8%
+Le lien est à l'écran. Retournez le chercher.

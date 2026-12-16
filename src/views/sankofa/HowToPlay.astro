@@ -1,0 +1,49 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import { version } from "../../data/sankofa-snake";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/sankofa/text";
+import all from "../../i18n/sankofa/how-to-play.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+// The rules come from the game, which is in English for now.
+const gameLang = lang === "en" ? undefined : "en";
+---
+<Base lang={lang} title={R("title")} current="sankofa-snake" image="/og/sankofa-snake.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="sankofa-snake" current="how-to-play" />
+  <link rel="stylesheet" href={u(`/games/sankofa-snake/sankofa-snake.css?v=${version}`)} />
+
+  <section class="hero game-hero">
+    <div class="wrap wrap-text">
+      <h1 class="h1" set:html={R("k1")}></h1>
+      <p class="lead" set:html={R("k2")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="game-section">
+    <div class="wrap">
+      <div data-sankofa-snake="help" lang={gameLang}></div>
+      <noscript><p class="center muted" set:html={R("k3")}></p></noscript>
+      <div class="btn-row center game-next">
+        <a class="btn" href={L("/games/sankofa-snake/play/")} set:html={R("k4")}></a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline type="module" src={u(`/games/sankofa-snake/sankofa-snake.js?v=${version}`)}></script>
+</Base>
+<style>
+  .english-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+  .game-hero { padding-bottom: 32px; }
+  .game-section { padding: 0 0 80px; }
+  .game-next { justify-content: center; margin-top: 32px; }
+  @media (max-width: 734px) {
+    .game-section .wrap { padding-left: 8px; padding-right: 8px; }
+  }
+</style>

@@ -1,0 +1,29 @@
+{
+ "en": {
+  "k1": "Sankofa Snake %version%",
+  "k2": "Play Sankofa Snake",
+  "k3": "The game needs JavaScript to run.",
+  "title": "Play Sankofa Snake",
+  "imageAlt": "The Sankofa bird logo next to the Ocean level of Sankofa Snake, where a snake of kente blocks swims toward a cowrie shell between ocean currents",
+  "description": "Play Sankofa Snake, a free snake game in kente colors, in your browser. Then rate it from 1 to 10 and read what other players think.",
+  "englishNote": ""
+ },
+ "es": {
+  "title": "Juega a Sankofa Snake",
+  "imageAlt": "El logotipo del pájaro Sankofa junto al nivel del Océano de Sankofa Snake, donde una serpiente de bloques de kente nada hacia un cauri entre corrientes marinas",
+  "description": "Juega a Sankofa Snake, un juego gratuito de la serpiente con los colores del kente, en tu navegador. Luego ponle una nota del 1 al 10 y lee lo que opinan otros jugadores.",
+  "englishNote": "El juego y el formulario de opiniones están en inglés por ahora.",
+  "k1": "Sankofa Snake %version%",
+  "k2": "Juega a Sankofa Snake",
+  "k3": "El juego necesita JavaScript para funcionar."
+ },
+ "fr": {
+  "title": "Jouer à Sankofa Snake",
+  "imageAlt": "Le logo de l'oiseau Sankofa à côté du niveau de l'Océan de Sankofa Snake, où un serpent de blocs de kente nage vers un cauri entre des courants marins",
+  "description": "Jouez à Sankofa Snake, un jeu du serpent gratuit aux couleurs du kente, dans votre navigateur. Donnez-lui ensuite une note de 1 à 10 et lisez l'avis des autres joueurs.",
+  "englishNote": "Le jeu et le formulaire d'avis sont en anglais pour l'instant.",
+  "k1": "Sankofa Snake %version%",
+  "k2": "Jouer à Sankofa Snake",
+  "k3": "Le jeu a besoin de JavaScript pour fonctionner."
+ }
+}

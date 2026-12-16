@@ -1,0 +1,62 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import Comments from "../../components/Comments.astro";
+import { u } from "../../lib/url";
+import { favorites, version } from "../../data/sankofa-snake";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/sankofa/text";
+import all from "../../i18n/sankofa/play.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+// The game and the review form come in English for now, so they are marked as English on the other pages.
+const gameLang = lang === "en" ? undefined : "en";
+// Reviews need the Worker and database that only the Cloudflare host has (SITE_HOST=cloudflare).
+const reviews = process.env.SITE_HOST === "cloudflare";
+// The version in the game's address makes every browser fetch a new release instead of an old copy it kept.
+---
+<Base lang={lang} title={R("title")} current="sankofa-snake" image="/og/sankofa-snake.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="sankofa-snake" current="play" />
+  <link rel="stylesheet" href={u(`/games/sankofa-snake/sankofa-snake.css?v=${version}`)} />
+
+  <section class="hero game-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="game-section">
+    <div class="wrap">
+      <div data-sankofa-snake="play" lang={gameLang}></div>
+      <noscript><p class="center muted" set:html={R("k3")}></p></noscript>
+    </div>
+  </section>
+
+  {reviews && (
+    <section class="section section-soft game-reviews" lang={gameLang}>
+      <div class="wrap wrap-narrow">
+        <Comments post="games/sankofa-snake" review={{ favorites }} />
+      </div>
+    </section>
+  )}
+
+  <script is:inline type="module" src={u(`/games/sankofa-snake/sankofa-snake.js?v=${version}`)}></script>
+</Base>
+<style>
+  .english-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+  .game-hero { padding-bottom: 32px; }
+  .game-section { padding: 0 0 80px; }
+  /* The game scrolls back to its own top when its screen changes. This keeps it clear of the sticky nav and subnav. */
+  .game-section :global([data-sankofa-snake]) { --ss-scroll-margin: 116px; }
+  .game-reviews :global(.comments) { margin-top: 0; padding-top: 0; border-top: 0; }
+  @media (max-width: 734px) {
+    .game-hero { padding-bottom: 20px; }
+    .game-section { padding-bottom: 56px; }
+    .game-section .wrap { padding-left: 8px; padding-right: 8px; }
+  }
+</style>

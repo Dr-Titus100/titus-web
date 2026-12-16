@@ -2,6 +2,8 @@
 // copied from packages/core in the sankofa-snake repository, so a class can try an idea from a
 // lesson without installing anything.
 
+import { L } from "../i18n/sankofa/labs";
+
 type Dir = "up" | "down" | "left" | "right";
 interface Cell { x: number; y: number }
 
@@ -81,44 +83,44 @@ function gridLab(box: HTMLElement) {
     if (s.status === "over") return;
     const last = s.queue.length ? s.queue[s.queue.length - 1] : s.dir;
     if (d === OPPOSITE[last]) {
-      moveOut.textContent = `Turning ${d} would put the head on the neck, so turn returns the same state and nothing changes.`;
+      moveOut.textContent = L.neck(L.dir[d]);
       return;
     }
     s.status = "running";
     if (d !== last && s.queue.length < 2) s.queue = [...s.queue, d];
-    moveOut.textContent = `Queued a turn ${d}. Press Step to move.`;
+    moveOut.textContent = L.queued(L.dir[d]);
     draw();
   }
 
   function tick() {
     if (s.status !== "running") {
-      if (s.status === "ready") moveOut.textContent = "Press a direction first. The snake waits until the player picks one.";
+      if (s.status === "ready") moveOut.textContent = L.waiting;
       return;
     }
     const step = s.queue.length ? s.queue[0] : s.dir;
     s.queue = s.queue.slice(1);
     const head = s.snake[0];
     const raw = { x: head.x + STEP[step].x, y: head.y + STEP[step].y };
-    let text = `Head ${cellText(head)} plus ${step} (${STEP[step].x}, ${STEP[step].y}) gives ${cellText(raw)}.`;
+    let text = L.step(cellText(head), step, `(${STEP[step].x}, ${STEP[step].y})`, cellText(raw));
     const outside = raw.x < 0 || raw.y < 0 || raw.x >= W || raw.y >= H;
-    if (outside && edges === "walls") return crash("wall", raw, `${text} That cell is off the board and the edges are walls, so the run ends.`);
+    if (outside && edges === "walls") return crash("wall", raw, text + L.wall);
     const next = { x: ((raw.x % W) + W) % W, y: ((raw.y % H) + H) % H };
-    if (outside) text += ` The remainder wraps it to ${cellText(next)}.`;
+    if (outside) text += L.wraps(cellText(next));
     const eating = s.food !== null && key(next) === key(s.food);
     const tailMoves = !eating && s.grow === 0;
     const body = tailMoves ? s.snake.slice(0, -1) : s.snake;
-    if (body.some((c) => key(c) === key(next))) return crash("self", next, `${text} The snake's body is there, so the run ends.`);
+    if (body.some((c) => key(c) === key(next))) return crash("self", next, text + L.self);
     s.snake = [next, ...body];
     s.dir = step;
     s.moves += 1;
     if (!eating && s.grow > 0) s.grow -= 1;
     if (eating) {
-      text += " The head lands on the cowrie, so the tail stays and the snake grows by one.";
+      text += L.eats;
       placeFood();
     } else if (tailMoves) {
-      text += " The tail moves on.";
+      text += L.tail;
     } else {
-      text += " grow was more than 0, so the tail stayed put and the snake grew.";
+      text += L.grew;
     }
     moveOut.textContent = text;
     draw();
@@ -136,7 +138,7 @@ function gridLab(box: HTMLElement) {
   function stop() {
     window.clearInterval(timer);
     timer = 0;
-    runBtn.textContent = "Run";
+    runBtn.textContent = L.run;
   }
 
   function draw() {
@@ -164,7 +166,7 @@ function gridLab(box: HTMLElement) {
     rng = 1;
     s = start();
     placeFood();
-    moveOut.textContent = "Press a direction to start.";
+    moveOut.textContent = L.start;
     draw();
   }
 
@@ -172,14 +174,14 @@ function gridLab(box: HTMLElement) {
   el(box, "[data-step]")!.addEventListener("click", tick);
   el(box, "[data-grow]")!.addEventListener("click", () => {
     s.grow += 1;
-    moveOut.textContent = "grow is now one more, so the tail will stay put on the next move.";
+    moveOut.textContent = L.grow;
     draw();
   });
   el(box, "[data-reset]")!.addEventListener("click", reset);
   runBtn.addEventListener("click", () => {
     if (timer) return stop();
     timer = window.setInterval(tick, 1000 / 6);
-    runBtn.textContent = "Pause";
+    runBtn.textContent = L.pause;
   });
   box.querySelectorAll<HTMLButtonElement>("[data-edges]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -214,7 +216,7 @@ function remainderLab(box: HTMLElement) {
     const floorMod = ((x % n) + n) % n;
     const rows: [string, string, string, boolean][] = [
       ["JavaScript", `${x} % ${n}`, num(x % n), x % n !== floorMod],
-      ["TypeScript game", `((${x} % ${n}) + ${n}) % ${n}`, num(floorMod), false],
+      [L.tsGame, `((${x} % ${n}) + ${n}) % ${n}`, num(floorMod), false],
       ["Python", `${x} % ${n}`, num(floorMod), false],
       ["Python", `math.fmod(${x}, ${n})`, float(x % n), x % n !== floorMod],
       ["R", `${x} %% ${n}`, num(floorMod), false],
@@ -267,7 +269,7 @@ function mapLab(box: HTMLElement) {
       b.dataset.y = String(y);
       b.addEventListener("click", () => {
         if (fixed.has(`${x},${y}`)) {
-          result.textContent = `(${x}, ${y}) is part of the starting snake, so it has to stay open.`;
+          result.textContent = L.keepOpen(x, y);
           return;
         }
         const row = rows[y].split("");
@@ -288,11 +290,11 @@ function mapLab(box: HTMLElement) {
       const wall = rows[y][x] === "#";
       c.className = `c${wall ? " wall" : ""}${fixed.has(`${x},${y}`) ? " start" : ""}`;
       c.textContent = x === start.x && y === start.y ? "S" : "";
-      c.setAttribute("aria-label", `Cell ${x}, ${y}: ${fixed.has(`${x},${y}`) ? "the snake" : wall ? "stall" : "open"}`);
+      c.setAttribute("aria-label", L.cell(x, y, fixed.has(`${x},${y}`) ? "snake" : wall ? "stall" : "open"));
     });
     text.textContent = `"map": [\n${rows.map((r) => `  "${r}"`).join(",\n")}\n]`;
     const walls = rows.join("").split("").filter((c) => c === "#").length;
-    result.textContent = `${walls} stall cells and ${N * N - walls} open cells. Run the flood fill to check that every open cell can be reached.`;
+    result.textContent = L.counts(walls, N * N - walls);
   }
 
   function fill() {
@@ -325,8 +327,8 @@ function mapLab(box: HTMLElement) {
       });
       const ok = seen.size === open;
       result.textContent = ok
-        ? `The fill reached all ${open} open cells, so all_open_connected returns True in Python, TRUE in R and allOpenConnected returns true in TypeScript.`
-        : `The fill reached ${seen.size} of ${open} open cells. The cells in red can't be reached, so all_open_connected returns False in Python, FALSE in R and allOpenConnected returns false in TypeScript.`;
+        ? L.fillAll(open)
+        : L.fillSome(seen.size, open);
     };
     if (reduce) return finish();
     const stepFill = () => {
@@ -334,7 +336,7 @@ function mapLab(box: HTMLElement) {
         const [x, y] = order[i].split(",").map(Number);
         if (!fixed.has(order[i])) cells[y * N + x].classList.add("reached");
       }
-      result.textContent = `The fill has reached ${Math.min(i, order.length)} cells so far.`;
+      result.textContent = L.filling(Math.min(i, order.length));
       if (i < order.length) filling = window.setTimeout(stepFill, 30);
       else finish();
     };
@@ -369,7 +371,7 @@ function randomLab(box: HTMLElement) {
   function show() {
     const raw = seedIn.value.trim();
     const s = seed();
-    info.textContent = /^\d+$/.test(raw) ? `The seed is ${s}.` : `seedFrom("${raw}") turns the text into the seed ${s}.`;
+    info.textContent = /^\d+$/.test(raw) ? L.seed(s) : L.seedText(raw, s);
     play.href = `${playBase}?seed=${s}`;
     let state = s;
     const rows = [];
@@ -399,15 +401,13 @@ function randomLab(box: HTMLElement) {
         const bar = document.createElement("div");
         bar.className = "bar";
         bar.style.height = `${(c / most) * 100}%`;
-        bar.title = `${(i / 10).toFixed(1)} to ${((i + 1) / 10).toFixed(1)}: ${c}`;
+        bar.title = L.bar((i / 10).toFixed(1), ((i + 1) / 10).toFixed(1), c);
         bar.innerHTML = `<span>${c}</span><i>${(i / 10).toFixed(1)}</i>`;
         return bar;
       }),
     );
     const x2 = counts.reduce((sum, c) => sum + (c - 1000) ** 2 / 1000, 0);
-    chi.textContent = `Each tenth should hold about 1,000 numbers. The chi-square value is ${x2.toFixed(2)} with 9 degrees of freedom. ${
-      x2 > 16.92 ? "That is above 16.92, which happens about one time in twenty even for a fair generator. Try another seed." : "That is below 16.92, so these numbers look fair at the 5% level."
-    }`;
+    chi.textContent = L.chi(x2.toFixed(2), x2 > 16.92);
   }
 
   seedIn.addEventListener("input", show);
@@ -416,18 +416,18 @@ function randomLab(box: HTMLElement) {
 }
 
 // Lab 5: the daily challenge, as dailyLevel in packages/core/src/modes.ts picks it.
-const WORLDS = [
-  { name: "Farm" },
-  { name: "Park" },
-  { name: "Market" },
-  { name: "City" },
-  { name: "Road", vehicles: true },
-  { name: "Lab", powerUps: true },
-  { name: "Maze", powerUps: true },
-  { name: "Ocean" },
-  { name: "Weaving village", powerUps: true, vehicles: true },
-];
-const PACES = ["steady", "brisk", "fast"];
+const WORLDS: { name: string; powerUps?: boolean; vehicles?: boolean }[] = [
+  {},
+  {},
+  {},
+  {},
+  { vehicles: true },
+  { powerUps: true },
+  { powerUps: true },
+  {},
+  { powerUps: true, vehicles: true },
+].map((w, i) => ({ ...w, name: L.worlds[i] }));
+const PACES = L.paces;
 
 export function dailyChallenge(date: string) {
   const seed = seedFrom(`sankofa-daily:${date}`);
@@ -441,13 +441,11 @@ export function dailyChallenge(date: string) {
   };
   const base = WORLDS[Math.floor(pick() * WORLDS.length)];
   const edges = pick() < 0.5 ? "walls" : "wrap";
-  const pace = PACES[Math.floor(pick() * PACES.length)];
+  const paceIndex = Math.floor(pick() * PACES.length);
+  const pace = PACES[paceIndex];
   const powerUps = base.powerUps ?? pick() < 0.5;
-  const parts = [edges === "walls" ? "solid walls" : "wrap-around edges", `a ${pace} pace`];
-  if (powerUps) parts.push("power-ups");
-  if (base.vehicles) parts.push("road traffic");
-  const last = parts.pop();
-  return { seed, draws, base, edges, pace, powerUps, challenge: `The ${base.name}, with ${parts.join(", ")} and ${last}.` };
+  const challenge = L.challenge({ world: base.name, walls: edges === "walls", pace: paceIndex, powerUps, traffic: !!base.vehicles }, PACES);
+  return { seed, draws, base, edges, pace, powerUps, challenge };
 }
 
 function dailyLab(box: HTMLElement) {
@@ -464,11 +462,11 @@ function dailyLab(box: HTMLElement) {
     const [w, e, p, u] = c.draws;
     const lines = [
       `seedFrom("sankofa-daily:${input.value}") = ${c.seed}`,
-      `1st number ${w.toFixed(4)}  world  floor(${w.toFixed(4)} * 9) = ${Math.floor(w * 9)}, the ${c.base.name}`,
-      `2nd number ${e.toFixed(4)}  edges  ${e < 0.5 ? "below 0.5, so walls" : "0.5 or more, so wrap"}`,
-      `3rd number ${p.toFixed(4)}  pace   floor(${p.toFixed(4)} * 3) = ${Math.floor(p * 3)}, ${c.pace}`,
+      `${L.draws[0]} ${w.toFixed(4)}  ${L.labels.world} floor(${w.toFixed(4)} * 9) = ${Math.floor(w * 9)}, ${L.worldIs(c.base.name)}`,
+      `${L.draws[1]} ${e.toFixed(4)}  ${L.labels.edges} ${L.edgesIs(e < 0.5)}`,
+      `${L.draws[2]} ${p.toFixed(4)}  ${L.labels.pace} floor(${p.toFixed(4)} * 3) = ${Math.floor(p * 3)}, ${c.pace}`,
     ];
-    lines.push(u === undefined ? `The ${c.base.name} always has power-ups, so no 4th number is needed.` : `4th number ${u.toFixed(4)}  power-ups ${u < 0.5 ? "below 0.5, so yes" : "0.5 or more, so no"}`);
+    lines.push(u === undefined ? L.alwaysPower(c.base.name) : `${L.draws[3]} ${u.toFixed(4)}  ${L.labels.power} ${L.powerIs(u < 0.5)}`);
     steps.textContent = lines.join("\n");
   }
   input.addEventListener("input", show);
@@ -509,11 +507,11 @@ function loopLab(box: HTMLElement) {
     const run = dropIn.checked ? loopMoves(fps, speed, true) : kept;
     const frameMs = (1000 / fps).toFixed(1);
     const moveMs = (1000 / speed).toFixed(1);
-    let text = `A frame takes ${frameMs} ms and a move takes ${moveMs} ms. In one second the snake made ${run.moves} moves over ${fps} frames.`;
+    let text = L.loop(frameMs, moveMs, run.moves, fps);
     if (dropIn.checked) {
       text += run.moves === kept.moves
-        ? " Here every move fits a whole number of frames, so no time was lost. Try 50 frames a second."
-        : ` Keeping the leftover gives ${kept.moves}, so throwing it away makes the snake slower on this screen than on others.`;
+        ? L.noLoss
+        : L.lost(kept.moves);
     }
     out.textContent = text;
     frames.replaceChildren(
