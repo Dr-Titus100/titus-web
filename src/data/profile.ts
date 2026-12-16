@@ -5,6 +5,9 @@ export const links = {
   github: "https://github.com/Dr-Titus100?tab=repositories",
   scholar: "https://scholar.google.com/citations?user=cLPCRhsAAAAJ",
   orcid: "https://orcid.org/0000-0002-0089-0774",
+  facebook: "https://www.facebook.com/nden.titus",
+  tiktok: "https://www.tiktok.com/@dr_titus100",
+  instagram: "https://www.instagram.com/dr_titus100/",
 };
 
 export interface Role {

@@ -7,6 +7,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 - The Scraper Overview has Titus's new promo video (5 minutes 46 seconds) and its transcript, and the Terminal tab has the new live demo (6 minutes 30 seconds) and its transcript. Both come in 1080p and 720p with new posters.
 - The titus-scraper card on the Tools page and the home page shows the new promo GIF.
 - The footer on every page has a faded, blurred photo of Titus behind its text, with a wash of the footer colour over it so the links stay readable in light and dark mode.
+- The footer has a new Socials column with links to Titus's Facebook, TikTok and Instagram profiles.
 
 ## 2026-12-13
 
