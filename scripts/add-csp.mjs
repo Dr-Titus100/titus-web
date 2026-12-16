@@ -29,8 +29,8 @@ const TURNSTILE = "https://challenges.cloudflare.com";
 // "(opens in a new tab)", so a screen reader says so, as the NewTabLink component does.
 const ownHosts = new Set(["dr-titus100.github.io", "titusnyarkonde.com", "www.titusnyarkonde.com"]);
 try { ownHosts.add(new URL(process.env.SITE_URL || "https://dr-titus100.github.io").host); } catch {}
-const NOTE = '<span class="sr-only"> (opens in a new tab)</span>';
-const external = (html) => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([^>]*)>([\s\S]*?)<\/a>/g, (whole, before, href, after, inner) => {
+const NOTES = { en: " (opens in a new tab)", es: " (se abre en una pestaña nueva)", fr: " (s'ouvre dans un nouvel onglet)" };
+const external = (html, NOTE = `<span class="sr-only">${NOTES[(html.match(/<html lang="(\w+)"/) || [])[1]] || NOTES.en}</span>`) => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([^>]*)>([\s\S]*?)<\/a>/g, (whole, before, href, after, inner) => {
   const attrs = before + after;
   if (/\btarget=/.test(attrs) || /\bdownload\b/.test(attrs) || /\.zip(?:$|[?#])/.test(href)) return whole;
   let host;

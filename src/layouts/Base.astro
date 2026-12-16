@@ -3,6 +3,8 @@ import interLatin from "../fonts/inter-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import { u } from "../lib/url";
 import { links as profileLinks } from "../data/profile";
+import { ui } from "../i18n/ui";
+import { langs, langNames, ogLocales, translated, enPath, langOf, inLang, type Lang } from "../i18n/routes";
 
 interface Props {
   title: string;
@@ -18,6 +20,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   // Keeps the page out of search results, as on the comment moderation page.
   noindex?: boolean;
+  // The page's language. Left out, it comes from the address (/es/ or /fr/, otherwise English).
+  lang?: Lang;
 }
 const {
   title,
@@ -34,55 +38,63 @@ const imageUrl = new URL(u(image), Astro.site).href;
 // "</" can't appear inside a script element, so it's escaped in the JSON.
 const ld = jsonLd ? JSON.stringify({ "@context": "https://schema.org", ...jsonLd }).replace(/</g, "\\u003c") : "";
 const fullTitle = Astro.props.fullTitle ?? (title === "Titus Nyarko Nde" ? title : `Titus Nyarko Nde: ${title}`);
+const lang: Lang = Astro.props.lang ?? langOf(Astro.url.pathname);
+const t = ui[lang];
+// The page's English path, as in /about/. It sets the addresses of its other-language versions.
+const here = enPath(Astro.url.pathname);
+const hasVersions = translated.has(here);
+const versionUrl = (l: Lang) => new URL(u(inLang(l, here)), Astro.site).href;
+const L = (path: string) => u(inLang(lang, path));
 const links = [
-  { href: "/tools/", label: "Tools", key: "tools" },
-  { href: "/tools/titus-humanizer/", label: "Humanizer", key: "humanizer" },
-  { href: "/tools/titus-scraper/", label: "Scraper", key: "scraper" },
-  { href: "/games/sankofa-snake/", label: "Sankofa Snake", key: "sankofa-snake" },
-  { href: "/blog/", label: "Blog", key: "blog" },
-  { href: "/experience/", label: "Experience", key: "experience" },
-  { href: "/about/", label: "About", key: "about" },
-];
+  { href: "/tools/", key: "tools" },
+  { href: "/tools/titus-humanizer/", key: "humanizer" },
+  { href: "/tools/titus-scraper/", key: "scraper" },
+  { href: "/games/sankofa-snake/", key: "sankofa-snake" },
+  { href: "/blog/", key: "blog" },
+  { href: "/experience/", key: "experience" },
+  { href: "/about/", key: "about" },
+] as const;
 const year = new Date().getFullYear();
+const k = t.links;
 const footerCols = [
-  { title: "Humanizer", links: [
-    { href: u("/tools/titus-humanizer/"), label: "Overview" },
-    { href: u("/tools/titus-humanizer/checker/"), label: "Checker" },
-    { href: u("/tools/titus-humanizer/rewrite/"), label: "Rewrite" },
-    { href: u("/tools/titus-humanizer/any-chatbot/"), label: "Any chatbot" },
-    { href: u("/tools/titus-humanizer/install/"), label: "Install" },
+  { title: t.cols.humanizer, links: [
+    { href: L("/tools/titus-humanizer/"), label: k.overview },
+    { href: L("/tools/titus-humanizer/checker/"), label: k.checker },
+    { href: L("/tools/titus-humanizer/rewrite/"), label: k.rewrite },
+    { href: L("/tools/titus-humanizer/any-chatbot/"), label: k.anyChatbot },
+    { href: L("/tools/titus-humanizer/install/"), label: k.install },
   ] },
-  { title: "Scraper", links: [
-    { href: u("/tools/titus-scraper/"), label: "Overview" },
-    { href: u("/tools/titus-scraper/how-to-use/"), label: "How to use" },
-    { href: u("/tools/titus-scraper/terminal/"), label: "Terminal" },
-    { href: u("/tools/titus-scraper/plan/"), label: "Plan a study" },
-    { href: u("/tools/titus-scraper/try/"), label: "Try it" },
-    { href: u("/tools/titus-scraper/sources/"), label: "Sources" },
-    { href: u("/tools/titus-scraper/install/"), label: "Install" },
+  { title: t.cols.scraper, links: [
+    { href: L("/tools/titus-scraper/"), label: k.overview },
+    { href: L("/tools/titus-scraper/how-to-use/"), label: k.howToUse },
+    { href: L("/tools/titus-scraper/terminal/"), label: k.terminal },
+    { href: L("/tools/titus-scraper/plan/"), label: k.plan },
+    { href: L("/tools/titus-scraper/try/"), label: k.tryIt },
+    { href: L("/tools/titus-scraper/sources/"), label: k.sources },
+    { href: L("/tools/titus-scraper/install/"), label: k.install },
   ] },
-  { title: "Sankofa Snake", links: [
-    { href: u("/games/sankofa-snake/"), label: "About the game" },
-    { href: u("/games/sankofa-snake/play/"), label: "Play game" },
-    { href: u("/games/sankofa-snake/how-to-play/"), label: "How to play" },
-    { href: u("/games/sankofa-snake/teaching/"), label: "Teaching" },
+  { title: t.cols.snake, links: [
+    { href: L("/games/sankofa-snake/"), label: k.aboutGame },
+    { href: L("/games/sankofa-snake/play/"), label: k.playGame },
+    { href: L("/games/sankofa-snake/how-to-play/"), label: k.howToPlay },
+    { href: L("/games/sankofa-snake/teaching/"), label: k.teaching },
   ] },
-  { title: "Work and writing", links: [
-    { href: u("/tools/"), label: "Tools" },
-    { href: u("/blog/"), label: "Blog" },
-    { href: u("/experience/"), label: "Experience" },
+  { title: t.cols.work, links: [
+    { href: L("/tools/"), label: k.tools },
+    { href: L("/blog/"), label: k.blog },
+    { href: L("/experience/"), label: k.experience },
   ] },
-  { title: "About Titus", links: [
-    { href: u("/about/"), label: "About" },
-    { href: u("/about/#contact"), label: "Contact" },
+  { title: t.cols.about, links: [
+    { href: L("/about/"), label: k.about },
+    { href: L("/about/#contact"), label: k.contact },
   ] },
-  { title: "Professional profiles", links: [
+  { title: t.cols.profiles, links: [
     { href: profileLinks.github, label: "GitHub" },
     { href: profileLinks.linkedin, label: "LinkedIn" },
     { href: profileLinks.scholar, label: "Google Scholar" },
     { href: profileLinks.orcid, label: "ORCID" },
   ] },
-  { title: "Social media", links: [
+  { title: t.cols.social, links: [
     { href: profileLinks.facebook, label: "Facebook" },
     { href: profileLinks.tiktok, label: "TikTok" },
     { href: profileLinks.instagram, label: "Instagram" },
@@ -91,29 +103,29 @@ const footerCols = [
 // The note above the site map changes with the part of the site, so each page talks about what it does.
 // Comments and reviews exist only on the Cloudflare host (SITE_HOST=cloudflare).
 const onCloudflare = process.env.SITE_HOST === "cloudflare";
-const path = Astro.url.pathname;
+const n = t.notes;
 type FooterNote = { text: string; privacy?: string; contact?: boolean };
 const footerNote: FooterNote =
   current === "humanizer"
-    ? { text: "The Checker runs in your browser. Rewrites go only to the AI provider you choose, and contact messages go through Web3Forms.", privacy: "" }
+    ? { text: n.humanizer, privacy: "" }
     : current === "scraper"
-      ? { text: "Try it and Plan a study run in your browser. Your posts and files stay on your computer and are never uploaded.", privacy: "#titus-scraper" }
+      ? { text: n.scraper, privacy: "#titus-scraper" }
     : current === "sankofa-snake"
-      ? { text: `Sankofa Snake runs in your browser and keeps your progress only on this device.${onCloudflare ? " This site keeps reviews with the name you give." : ""}`, privacy: "#sankofa-snake" }
+      ? { text: `${n.snake}${onCloudflare ? n.snakeReviews : ""}`, privacy: "#sankofa-snake" }
       : current === "blog"
         ? onCloudflare
-          ? { text: "Comments are saved on this site with the name you give. The form never asks for your email.", privacy: "#comments" }
-          : { text: "This site adds no analytics or tracking of its own.", privacy: "" }
+          ? { text: n.blogComments, privacy: "#comments" }
+          : { text: n.noTracking, privacy: "" }
         : current === "about"
-          ? { text: "Messages from the contact form go through Web3Forms, which emails them to me.", privacy: "" }
-          : path.endsWith("/privacy/")
-            ? { text: "If anything here is unclear, ask me through the", contact: true }
-            : path.endsWith("/terms/")
-              ? { text: "These terms cover the tools, the game and the comments on this site.", privacy: "" }
-              : { text: "This site adds no analytics or tracking of its own.", privacy: "" };
+          ? { text: n.about, privacy: "" }
+          : here === "/privacy/"
+            ? { text: n.privacyAsk, contact: true }
+            : here === "/terms/"
+              ? { text: n.terms, privacy: "" }
+              : { text: n.noTracking, privacy: "" };
 ---
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang={lang} class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -125,6 +137,8 @@ const footerNote: FooterNote =
     <meta property="og:type" content={type} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:site_name" content="Titus Nyarko Nde" />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {hasVersions && langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocales[l]} />)}
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -143,19 +157,28 @@ const footerNote: FooterNote =
     <link rel="manifest" href={u("/site.webmanifest")} />
     <link rel="alternate" type="application/rss+xml" title="Titus Nyarko Nde: Blog" href={u("/rss.xml")} />
     <link rel="canonical" href={pageUrl} />
+    {hasVersions && langs.map((l) => <link rel="alternate" hreflang={l} href={versionUrl(l)} />)}
+    {hasVersions && <link rel="alternate" hreflang="x-default" href={versionUrl("en")} />}
     {ld && <script type="application/ld+json" set:html={ld} />}
     <script is:inline>document.documentElement.classList.remove("no-js");</script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{t.skip}</a>
     <header class="nav" id="nav">
-      <nav class="wrap nav-inner" aria-label="Site">
-        <a class="brand" href={u("/")} aria-label="Titus Nyarko Nde, home" aria-current={current === "home" ? "page" : undefined}>TN</a>
-        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+      <nav class="wrap nav-inner" aria-label={t.siteNav}>
+        <a class="brand" href={L("/")} aria-label={t.home} aria-current={current === "home" ? "page" : undefined}>TN</a>
+        <button class="nav-toggle" type="button" aria-label={t.openMenu} data-open-label={t.openMenu} data-close-label={t.closeMenu} aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
         <ul class="nav-links" id="nav-links">
           {links.map((l) => (
-            <li><a href={u(l.href)} aria-current={current === l.key ? "page" : undefined}>{l.label}</a></li>
+            <li><a href={L(l.href)} aria-current={current === l.key ? "page" : undefined}>{t.nav[l.key]}</a></li>
           ))}
+          {hasVersions && (
+            <li class="nav-lang" role="group" aria-label={t.language}>
+              {langs.map((l) => (
+                <a href={u(inLang(l, here))} hreflang={l} lang={l} aria-label={langNames[l]} title={langNames[l]} aria-current={l === lang ? "true" : undefined}>{l.toUpperCase()}</a>
+              ))}
+            </li>
+          )}
         </ul>
       </nav>
     </header>
@@ -167,10 +190,10 @@ const footerNote: FooterNote =
       <div class="wrap">
         <p class="footer-note">
           {footerNote.text}
-          {footerNote.contact && <> <a href={u("/about/#contact")}>contact form</a>.</>}
-          {footerNote.privacy !== undefined && <> The <a href={u(`/privacy/${footerNote.privacy}`)}>Privacy page</a> has the details.</>}
+          {footerNote.contact && <> <a href={L("/about/#contact")}>{n.contactLink}</a>.</>}
+          {footerNote.privacy !== undefined && <>{n.privacyBefore} <a href={L(`/privacy/${footerNote.privacy}`)}>{n.privacyLink}</a> {n.privacyAfter}</>}
         </p>
-        <nav class="footer-cols" id="site-map" aria-label="Site map">
+        <nav class="footer-cols" id="site-map" aria-label={t.siteMap}>
           {footerCols.map((col) => (
             <details class="footer-col" open>
               <summary>{col.title}</summary>
@@ -181,8 +204,8 @@ const footerNote: FooterNote =
           ))}
         </nav>
         <div class="footer-bottom">
-          <span>Copyright © {year} Titus Nyarko Nde. titus-humanizer and titus-scraper are MIT licensed.</span>
-          <span class="footer-legal"><a href={u("/privacy/")}>Privacy</a><a href={u("/terms/")}>Terms</a><a href={u("/site-map/")}>Site map</a></span>
+          <span>{t.copyright(year)}</span>
+          <span class="footer-legal"><a href={L("/privacy/")}>{t.privacy}</a><a href={L("/terms/")}>{t.terms}</a><a href={L("/site-map/")}>{t.siteMap}</a></span>
         </div>
       </div>
     </footer>

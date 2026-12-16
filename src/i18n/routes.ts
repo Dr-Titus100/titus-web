@@ -1,0 +1,37 @@
+// The site's languages. English is the default and keeps the plain addresses. Spanish pages live
+// under /es/ and French pages under /fr/, with the same path after the prefix.
+export const langs = ["en", "es", "fr"] as const;
+export type Lang = (typeof langs)[number];
+export const langNames: Record<Lang, string> = { en: "English", es: "Español", fr: "Français" };
+export const locales: Record<Lang, string> = { en: "en-US", es: "es-ES", fr: "fr-FR" };
+export const ogLocales: Record<Lang, string> = { en: "en_US", es: "es_ES", fr: "fr_FR" };
+
+// The English paths that have a Spanish and a French version. A link to any other page from a
+// Spanish or French page goes to the English page, and the language switcher shows only on these.
+export const translated = new Set([
+  "/", "/about/", "/experience/", "/tools/", "/privacy/", "/terms/", "/site-map/",
+]);
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// The path of a page without the site's base and without a language prefix, as in /about/.
+export function enPath(pathname: string): string {
+  let p = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  if (!p.startsWith("/")) p = "/" + p;
+  const m = p.match(/^\/(es|fr)(\/.*)?$/);
+  return m ? (m[2] || "/") : p;
+}
+
+export function langOf(pathname: string): Lang {
+  const p = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  const m = p.match(/^\/(es|fr)(\/|$)/);
+  return (m ? m[1] : "en") as Lang;
+}
+
+// The path of an English page in the given language, falling back to English when the page has
+// no translation yet. A hash such as #contact stays on the end.
+export function inLang(lang: Lang, path: string): string {
+  const [p, hash = ""] = path.split("#");
+  const target = lang === "en" || !translated.has(p) ? p : `/${lang}${p}`;
+  return target + (hash ? `#${hash}` : "");
+}

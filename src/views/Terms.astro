@@ -1,0 +1,146 @@
+---
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url";
+import { inLang, type Lang } from "../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const copy = {
+  en: { title: "Terms", updated: "Last updated November 19, 2026", description: "The terms for using this website, the titus-humanizer tools and Sankofa Snake, and the rules for comments and reviews." },
+  es: { title: "Condiciones", updated: "Última actualización: 19 de noviembre de 2026", description: "Las condiciones de uso de este sitio, de las herramientas de titus-humanizer y de Sankofa Snake, y las reglas para comentarios y reseñas." },
+  fr: { title: "Conditions", updated: "Dernière mise à jour : 19 novembre 2026", description: "Les conditions d'utilisation de ce site, des outils titus-humanizer et de Sankofa Snake, et les règles des commentaires et des avis." },
+}[lang];
+---
+<Base title={copy.title} current="" lang={lang} description={copy.description}>
+  <article class="section legal">
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow">{copy.updated}</p>
+      <h1 class="h1">{copy.title}</h1>
+      {lang === "en" && (<>
+      <p class="lead">These terms cover this website, the titus-humanizer tools and the Sankofa Snake game on it, and the comments and reviews readers post. By using the site, you agree to them.</p>
+
+      <h2>The tools come with no warranty</h2>
+      <p>The Checker, the Rewrite page, the rulebook and the titus-humanizer skill are free, and they're provided as they are, with no warranty of any kind. I'm not liable for any loss that comes from using them. Check every rewrite before you use it, since an AI model can change a fact or a meaning.</p>
+
+      <h2>The score isn't an AI detector</h2>
+      <p>The score counts the writing patterns titus-humanizer targets, so a lower score means plainer writing. It doesn't tell you who or what wrote a text. A high score doesn't prove a text came from AI, and a low score doesn't prove a person wrote it. Don't use it to accuse anyone of using AI or to decide a grade, a hiring choice or a disciplinary matter.</p>
+
+      <h2>Your API key and your provider</h2>
+      <p>On the Rewrite page you use your own API key. Your provider's terms apply to those requests, and any charges go to your provider account. Keep your key private, and turn it off with the provider if you think someone else has it.</p>
+
+      <h2>Licenses</h2>
+      <p>titus-humanizer is open source under the <a href="https://github.com/Dr-Titus100/titus-humanizer/blob/main/LICENSE">MIT License</a>, so you can use, change and share it under that license. titus-scraper is under the <a href="https://github.com/Dr-Titus100/titus-scraper/blob/main/LICENSE">MIT License</a> too. Sankofa Snake's code is under the <a href="https://github.com/Dr-Titus100/sankofa-snake/blob/main/LICENSE">Sankofa Snake License</a>. It follows the MIT License, but without my permission you may not publish the game in an app store or make a 3D version of it. The writing on this site, including the blog posts, the About and Experience pages and the photos, belongs to Titus Nyarko Nde. Please ask before you republish it.</p>
+
+      <h2 id="titus-scraper">Studies with titus-scraper</h2>
+      <p>titus-scraper is a research tool. If you run it, you are responsible for your study: reading each source's terms before you approve it, getting the ethics review your institution requires, protecting the people in your data and honouring deletion requests. The Scraper pages explain how the tool helps with each of these, and they aren't legal advice.</p>
+
+      <h2 id="posting-rules">Comments and reviews</h2>
+      <p>You can comment on blog posts and review Sankofa Snake if you're 13 or older. By posting, you agree to these rules. Please don't post:</p>
+      <ul>
+        <li>spam, advertising or links to sell something</li>
+        <li>insults, hate, threats, bullying or harassment</li>
+        <li>anyone's personal information, such as a home address, phone number or email address, and that includes your own</li>
+        <li>sexual or violent content</li>
+        <li>anything illegal, or someone else's work copied without permission</li>
+        <li>a name that pretends you're someone else</li>
+      </ul>
+      <p>A review should be about the game. Reviews and ratings are the opinions of the players who post them, and they come only from this website. They aren't App Store or Google Play ratings.</p>
+      <p>Every comment, review and reply has a Report link. Use it to tell me about a post that breaks these rules. I read every report. I may remove a post that breaks the rules, or any other post, without notice. Deleting a comment also deletes the replies under it.</p>
+      <p>You keep the rights to what you write. By posting, you let me show it on this site with your name for as long as it stays up. If you want your post taken down, ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete it.</p>
+
+      <h2>Fair use of the site</h2>
+      <p>Please don't overload the site, the contact form or the comment and report forms, send spam through them or try to break the tools.</p>
+
+      <h2>Privacy</h2>
+      <p>The <a href={u("/privacy/")}>Privacy page</a> explains what each part of the site sends and stores.</p>
+
+      <h2>Changes and contact</h2>
+      <p>I may update these terms. The date at the top shows the latest change. Questions are welcome through the <a href={u("/about/#contact")}>contact form</a>.</p>
+      </>)}
+      {lang === "es" && (<>
+      <p class="lead">Estas condiciones cubren este sitio web, las herramientas de titus-humanizer y el juego Sankofa Snake que hay en él, y los comentarios y reseñas que publican los lectores. Al usar el sitio, las aceptas.</p>
+      <p class="small muted">Esta página es una traducción. Si difiere de la <a href={u("/terms/")} hreflang="en">versión en inglés</a>, se aplica la versión en inglés.</p>
+
+      <h2>Las herramientas no tienen garantía</h2>
+      <p>El Checker, la página Rewrite, el reglamento y la skill titus-humanizer son gratuitos y se ofrecen tal como están, sin garantía de ningún tipo. No soy responsable de ninguna pérdida que resulte de usarlos. Revisa cada reescritura antes de usarla, porque un modelo de IA puede cambiar un dato o un significado.</p>
+
+      <h2>La puntuación no detecta la IA</h2>
+      <p>La puntuación cuenta los patrones de escritura que titus-humanizer busca, así que una puntuación más baja indica una escritura más sencilla. No dice quién o qué escribió un texto. Una puntuación alta no prueba que un texto venga de la IA, y una puntuación baja no prueba que lo escribiera una persona. No la uses para acusar a nadie de usar IA ni para decidir una nota, una contratación o una sanción. La puntuación funciona con texto en inglés.</p>
+
+      <h2>Tu clave de API y tu proveedor</h2>
+      <p>En la página Rewrite usas tu propia clave de API. Las condiciones de tu proveedor se aplican a esas peticiones, y los cargos van a tu cuenta con el proveedor. Mantén tu clave en privado y desactívala con el proveedor si crees que otra persona la tiene.</p>
+
+      <h2>Licencias</h2>
+      <p>titus-humanizer es de código abierto con la <a href="https://github.com/Dr-Titus100/titus-humanizer/blob/main/LICENSE">licencia MIT</a>, así que puedes usarlo, cambiarlo y compartirlo según esa licencia. titus-scraper también tiene la <a href="https://github.com/Dr-Titus100/titus-scraper/blob/main/LICENSE">licencia MIT</a>. El código de Sankofa Snake tiene la <a href="https://github.com/Dr-Titus100/sankofa-snake/blob/main/LICENSE">Sankofa Snake License</a>. Sigue la licencia MIT, pero sin mi permiso no puedes publicar el juego en una tienda de aplicaciones ni hacer una versión en 3D. Los textos de este sitio, incluidas las entradas del blog, las páginas Sobre mí y Experiencia y las fotos, pertenecen a Titus Nyarko Nde. Pide permiso antes de volver a publicarlos.</p>
+
+      <h2 id="titus-scraper">Estudios con titus-scraper</h2>
+      <p>titus-scraper es una herramienta de investigación. Si la usas, eres responsable de tu estudio. Eso incluye leer las condiciones de cada fuente antes de aprobarla, obtener la revisión ética que exige tu institución, proteger a las personas que aparecen en tus datos y atender las solicitudes de borrado. Las páginas de Scraper explican cómo ayuda la herramienta en cada uno de estos puntos, y no son asesoría legal.</p>
+
+      <h2 id="posting-rules">Comentarios y reseñas</h2>
+      <p>Puedes comentar las entradas del blog y reseñar Sankofa Snake si tienes 13 años o más. Al publicar, aceptas estas reglas. Por favor, no publiques:</p>
+      <ul>
+        <li>spam, publicidad ni enlaces para vender algo</li>
+        <li>insultos, odio, amenazas, acoso ni intimidación</li>
+        <li>información personal de nadie, como una dirección, un número de teléfono o un correo, incluida la tuya</li>
+        <li>contenido sexual o violento</li>
+        <li>nada ilegal, ni el trabajo de otra persona copiado sin permiso</li>
+        <li>un nombre que te haga pasar por otra persona</li>
+      </ul>
+      <p>Una reseña debe tratar sobre el juego. Las reseñas y las notas son opiniones de los jugadores que las publican, y solo vienen de este sitio. No son notas de la App Store ni de Google Play.</p>
+      <p>Cada comentario, reseña y respuesta tiene un enlace Report. Úsalo para avisarme de una publicación que rompe estas reglas. Leo todas las denuncias. Puedo quitar sin aviso una publicación que rompa las reglas, o cualquier otra. Al borrar un comentario también se borran sus respuestas.</p>
+      <p>Conservas los derechos de lo que escribes. Al publicar, me permites mostrarlo en este sitio con tu nombre mientras siga publicado. Si quieres que retire tu publicación, pídemelo con el <a href={L("/about/#contact")}>formulario de contacto</a> y la borraré.</p>
+
+      <h2>Uso justo del sitio</h2>
+      <p>Por favor, no sobrecargues el sitio, el formulario de contacto ni los formularios de comentarios y denuncias, no envíes spam con ellos y no intentes romper las herramientas.</p>
+
+      <h2>Privacidad</h2>
+      <p>La página de <a href={L("/privacy/")}>Privacidad</a> explica qué envía y qué guarda cada parte del sitio.</p>
+
+      <h2>Cambios y contacto</h2>
+      <p>Puedo actualizar estas condiciones. La fecha de arriba muestra el último cambio. Puedes escribirme con tus preguntas mediante el <a href={L("/about/#contact")}>formulario de contacto</a>.</p>
+      </>)}
+      {lang === "fr" && (<>
+      <p class="lead">Ces conditions couvrent ce site, les outils titus-humanizer et le jeu Sankofa Snake qu'il propose, ainsi que les commentaires et les avis publiés par les lecteurs. En utilisant le site, vous les acceptez.</p>
+      <p class="small muted">Cette page est une traduction. Si elle diffère de la <a href={u("/terms/")} hreflang="en">version anglaise</a>, c'est la version anglaise qui s'applique.</p>
+
+      <h2>Les outils n'ont aucune garantie</h2>
+      <p>Le Checker, la page Rewrite, le règlement et la skill titus-humanizer sont gratuits et fournis tels quels, sans garantie d'aucune sorte. Je ne suis pas responsable des pertes liées à leur utilisation. Vérifiez chaque réécriture avant de l'utiliser, car un modèle d'IA peut changer un fait ou un sens.</p>
+
+      <h2>Le score ne détecte pas l'IA</h2>
+      <p>Le score compte les tournures que titus-humanizer cible, donc un score plus bas indique une écriture plus simple. Il ne dit pas qui ou quoi a écrit un texte. Un score élevé ne prouve pas qu'un texte vient d'une IA, et un score bas ne prouve pas qu'une personne l'a écrit. Ne l'utilisez pas pour accuser quelqu'un d'utiliser l'IA ni pour décider d'une note, d'une embauche ou d'une sanction. Le score fonctionne sur du texte en anglais.</p>
+
+      <h2>Votre clé d'API et votre fournisseur</h2>
+      <p>Sur la page Rewrite, vous utilisez votre propre clé d'API. Les conditions de votre fournisseur s'appliquent à ces requêtes, et les frais sont facturés sur votre compte chez ce fournisseur. Gardez votre clé privée, et désactivez-la chez le fournisseur si vous pensez que quelqu'un d'autre l'a.</p>
+
+      <h2>Licences</h2>
+      <p>titus-humanizer est un logiciel libre sous <a href="https://github.com/Dr-Titus100/titus-humanizer/blob/main/LICENSE">licence MIT</a>, donc vous pouvez l'utiliser, le modifier et le partager selon cette licence. titus-scraper est aussi sous <a href="https://github.com/Dr-Titus100/titus-scraper/blob/main/LICENSE">licence MIT</a>. Le code de Sankofa Snake est sous la <a href="https://github.com/Dr-Titus100/sankofa-snake/blob/main/LICENSE">Sankofa Snake License</a>. Elle suit la licence MIT, mais sans mon accord vous ne pouvez pas publier le jeu dans une boutique d'applications ni en faire une version en 3D. Les textes de ce site, y compris les articles du blog, les pages À propos et Expérience et les photos, appartiennent à Titus Nyarko Nde. Demandez-moi avant de les republier.</p>
+
+      <h2 id="titus-scraper">Études avec titus-scraper</h2>
+      <p>titus-scraper est un outil de recherche. Si vous l'utilisez, vous êtes responsable de votre étude. Cela comprend la lecture des conditions de chaque source avant de l'approuver, l'examen éthique que demande votre établissement, la protection des personnes présentes dans vos données et le respect des demandes de suppression. Les pages Scraper expliquent comment l'outil aide sur chacun de ces points, et elles ne constituent pas un avis juridique.</p>
+
+      <h2 id="posting-rules">Commentaires et avis</h2>
+      <p>Vous pouvez commenter les articles du blog et donner votre avis sur Sankofa Snake si vous avez 13 ans ou plus. En publiant, vous acceptez ces règles. Merci de ne pas publier :</p>
+      <ul>
+        <li>du spam, de la publicité ou des liens pour vendre quelque chose</li>
+        <li>des insultes, de la haine, des menaces, de l'intimidation ou du harcèlement</li>
+        <li>les informations personnelles de qui que ce soit, comme une adresse, un numéro de téléphone ou une adresse e-mail, y compris les vôtres</li>
+        <li>du contenu sexuel ou violent</li>
+        <li>quoi que ce soit d'illégal, ni le travail de quelqu'un d'autre copié sans autorisation</li>
+        <li>un nom qui vous fait passer pour quelqu'un d'autre</li>
+      </ul>
+      <p>Un avis doit porter sur le jeu. Les avis et les notes sont l'opinion des joueurs qui les publient, et ils viennent seulement de ce site. Ce ne sont pas des notes de l'App Store ou de Google Play.</p>
+      <p>Chaque commentaire, avis et réponse a un lien Report. Utilisez-le pour me signaler une publication qui enfreint ces règles. Je lis chaque signalement. Je peux retirer sans préavis une publication qui enfreint les règles, ou toute autre publication. Supprimer un commentaire supprime aussi les réponses en dessous.</p>
+      <p>Vous gardez les droits sur ce que vous écrivez. En publiant, vous m'autorisez à l'afficher sur ce site avec votre nom tant qu'il reste en ligne. Si vous voulez que je retire votre publication, demandez-le-moi avec le <a href={L("/about/#contact")}>formulaire de contact</a> et je la supprimerai.</p>
+
+      <h2>Usage raisonnable du site</h2>
+      <p>Merci de ne pas surcharger le site, le formulaire de contact ou les formulaires de commentaires et de signalement, de ne pas envoyer de spam par ces formulaires et de ne pas chercher à casser les outils.</p>
+
+      <h2>Confidentialité</h2>
+      <p>La page <a href={L("/privacy/")}>Confidentialité</a> explique ce que chaque partie du site envoie et enregistre.</p>
+
+      <h2>Modifications et contact</h2>
+      <p>Je peux mettre à jour ces conditions. La date en haut indique la dernière modification. Vos questions sont les bienvenues par le <a href={L("/about/#contact")}>formulaire de contact</a>.</p>
+      </>)}
+    </div>
+  </article>
+</Base>

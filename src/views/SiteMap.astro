@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { u } from "../lib/url";
+import { inLang, translated, type Lang } from "../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const w = {
+  en: {
+    title: "Site map", description: "Every page on Titus Nyarko Nde's website.", lead: "",
+    groups: ["Main pages", "titus-humanizer", "titus-scraper", "Games", "Blog posts", "Legal"],
+    main: ["Home", "About", "Contact", "Experience", "Tools", "Blog"],
+    humanizer: ["Overview", "Checker", "Rewrite with your key", "Use any chatbot", "Install"],
+    scraper: ["Overview", "How to use", "Run it from the terminal", "Plan a study", "Try it in your browser", "Sources", "Install"],
+    games: ["Sankofa Snake", "Play Sankofa Snake", "How to play Sankofa Snake", "Teach programming with Sankofa Snake"],
+    legal: ["Privacy", "Terms"],
+  },
+  es: {
+    title: "Mapa del sitio", description: "Todas las páginas del sitio web de Titus Nyarko Nde.",
+    lead: "Las páginas de las herramientas, del juego y del blog están en inglés por ahora.",
+    groups: ["Páginas principales", "titus-humanizer", "titus-scraper", "Juegos", "Entradas del blog", "Legal"],
+    main: ["Inicio", "Sobre mí", "Contacto", "Experiencia", "Herramientas", "Blog"],
+    humanizer: ["Resumen", "Checker", "Reescribir con tu clave", "Usar cualquier chatbot", "Instalar"],
+    scraper: ["Resumen", "Cómo usarlo", "Usarlo desde la terminal", "Planear un estudio", "Probarlo en tu navegador", "Fuentes", "Instalar"],
+    games: ["Sankofa Snake", "Jugar a Sankofa Snake", "Cómo jugar a Sankofa Snake", "Enseñar programación con Sankofa Snake"],
+    legal: ["Privacidad", "Términos"],
+  },
+  fr: {
+    title: "Plan du site", description: "Toutes les pages du site de Titus Nyarko Nde.",
+    lead: "Les pages des outils, du jeu et du blog sont en anglais pour le moment.",
+    groups: ["Pages principales", "titus-humanizer", "titus-scraper", "Jeux", "Articles du blog", "Mentions légales"],
+    main: ["Accueil", "À propos", "Contact", "Parcours", "Outils", "Blog"],
+    humanizer: ["Présentation", "Checker", "Réécrire avec votre clé", "Utiliser n'importe quel chatbot", "Installer"],
+    scraper: ["Présentation", "Mode d'emploi", "L'utiliser dans le terminal", "Préparer une étude", "L'essayer dans votre navigateur", "Sources", "Installer"],
+    games: ["Sankofa Snake", "Jouer à Sankofa Snake", "Comment jouer à Sankofa Snake", "Enseigner la programmation avec Sankofa Snake"],
+    legal: ["Confidentialité", "Conditions"],
+  },
+}[lang];
+const pair = (hrefs: string[], labels: string[]) => hrefs.map((href, i) => ({ href, label: labels[i] }));
+const groups = [
+  { title: w.groups[0], links: pair(["/", "/about/", "/about/#contact", "/experience/", "/tools/", "/blog/"], w.main) },
+  { title: w.groups[1], links: pair(["/tools/titus-humanizer/", "/tools/titus-humanizer/checker/", "/tools/titus-humanizer/rewrite/", "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/"], w.humanizer) },
+  { title: w.groups[2], links: pair(["/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/", "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/"], w.scraper) },
+  { title: w.groups[3], links: pair(["/games/sankofa-snake/", "/games/sankofa-snake/play/", "/games/sankofa-snake/how-to-play/", "/games/sankofa-snake/teaching/"], w.games) },
+  { title: w.groups[4], links: posts.map((p) => ({ href: `/blog/${p.id}/`, label: p.data.title, en: true })) },
+  { title: w.groups[5], links: pair(["/privacy/", "/terms/"], w.legal) },
+];
+// A link to a page that exists only in English says so to the browser and to screen readers.
+const english = (href: string) => lang !== "en" && !translated.has(href.split("#")[0]);
+---
+<Base title={w.title} description={w.description} lang={lang}>
+  <section class="section legal">
+    <div class="wrap wrap-narrow">
+      <h1 class="h1">{w.title}</h1>
+      {w.lead && <p class="lead">{w.lead}</p>}
+      {groups.filter((g) => g.links.length).map((g) => (
+        <>
+          <h2>{g.title}</h2>
+          <ul>
+            {g.links.map((l) => <li><a href={u(inLang(lang, l.href))} hreflang={english(l.href) ? "en" : undefined} lang={"en" in l ? "en" : undefined}>{l.label}</a></li>)}
+          </ul>
+        </>
+      ))}
+    </div>
+  </section>
+</Base>
