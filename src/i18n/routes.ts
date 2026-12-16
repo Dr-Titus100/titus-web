@@ -34,9 +34,10 @@ export function langOf(pathname: string): Lang {
 }
 
 // The path of an English page in the given language, falling back to English when the page has
-// no translation yet. A hash such as #contact stays on the end.
+// no translation yet. A query such as ?seed=1 and a hash such as #contact stay on the end.
 export function inLang(lang: Lang, path: string): string {
-  const [p, hash = ""] = path.split("#");
+  const [rest, hash = ""] = path.split("#");
+  const [p, query = ""] = rest.split("?");
   const target = lang === "en" || !translated.has(p) ? p : `/${lang}${p}`;
-  return target + (hash ? `#${hash}` : "");
+  return target + (query ? `?${query}` : "") + (hash ? `#${hash}` : "");
 }
