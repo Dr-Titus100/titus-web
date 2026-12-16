@@ -16,4 +16,14 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// Spanish and French versions of the posts, in src/content/blog-i18n/es and /fr. Each file has the
+// same name as its English post and only its own title and description. See src/lib/blog.ts.
+const blogI18n = defineCollection({
+  loader: glob({ pattern: "{es,fr}/[^_]*.md", base: "./src/content/blog-i18n" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+  }),
+});
+
+export const collections = { blog, blogI18n };

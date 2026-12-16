@@ -1,0 +1,13 @@
+---
+import View from "../../../views/blog/Post.astro";
+import { englishPosts, versions } from "../../../lib/blog";
+import { translated } from "../../../i18n/routes";
+// Only the posts with both a Spanish and a French version get a page here.
+export async function getStaticPaths() {
+  const tr = await versions("fr");
+  return (await englishPosts())
+    .filter((post) => tr.has(post.id) && translated.has(`/blog/${post.id}/`))
+    .map((post) => ({ params: { slug: post.id }, props: { post, version: tr.get(post.id) } }));
+}
+---
+<View lang="fr" post={Astro.props.post} version={Astro.props.version} />

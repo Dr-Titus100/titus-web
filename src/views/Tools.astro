@@ -8,8 +8,8 @@ const { lang } = Astro.props;
 const tools = toolsIn(lang);
 const copy = {
   en: { title: "Tools", description: "Skills, plugins and games by Titus Nyarko Nde, each free to try on this site.", lead: "Skills and plugins for Claude, ChatGPT and other assistants, and a game. Each one is free to try on this site.", version: "Version" },
-  es: { title: "Herramientas", description: "Skills, plugins y juegos de Titus Nyarko Nde, que puedes probar gratis en este sitio.", lead: "Skills y plugins para Claude, ChatGPT y otros asistentes, y un juego. Puedes probar cada uno gratis en este sitio. Las páginas de cada herramienta están en inglés por ahora, y las herramientas trabajan con textos en inglés.", version: "Versión" },
-  fr: { title: "Outils", description: "Les skills, plugins et jeux de Titus Nyarko Nde, à essayer gratuitement sur ce site.", lead: "Des skills et des plugins pour Claude, ChatGPT et d'autres assistants, et un jeu. Chacun s'essaie gratuitement sur ce site. Les pages de chaque outil sont en anglais pour le moment, et les outils travaillent sur des textes en anglais.", version: "Version" },
+  es: { title: "Herramientas", description: "Skills, plugins y juegos de Titus Nyarko Nde, que puedes probar gratis en este sitio.", lead: "Skills y plugins para Claude, ChatGPT y otros asistentes, y un juego. Puedes probar cada uno gratis en este sitio. Las herramientas trabajan con textos en inglés.", version: "Versión" },
+  fr: { title: "Outils", description: "Les skills, plugins et jeux de Titus Nyarko Nde, à essayer gratuitement sur ce site.", lead: "Des skills et des plugins pour Claude, ChatGPT et d'autres assistants, et un jeu. Chacun s'essaie gratuitement sur ce site. Les outils travaillent sur des textes en anglais.", version: "Version" },
 }[lang];
 ---
 <Base title={copy.title} current="tools" description={copy.description} lang={lang}>

@@ -30,3 +30,11 @@ export function allTags(posts: Post[]): string[] {
   posts.forEach((p) => postTags(p).forEach((t) => count.set(t, (count.get(t) ?? 0) + 1)));
   return [...count.keys()].sort((a, b) => count.get(b)! - count.get(a)! || a.localeCompare(b));
 }
+
+// Tag names on the Spanish and French pages. The address name (?tag=research) stays the English one,
+// so a filtered list keeps working when the reader switches language.
+const labels: Record<"es" | "fr", Record<string, string>> = {
+  es: { AI: "IA", Release: "Lanzamiento", Research: "Investigación", Tech: "Tecnología", Fiction: "Ficción", "Data science": "Ciencia de datos" },
+  fr: { AI: "IA", Release: "Lancement", Research: "Recherche", Tech: "Tech", Fiction: "Fiction", "Data science": "Science des données" },
+};
+export const tagLabel = (tag: string, lang: "en" | "es" | "fr" = "en") => (lang === "en" ? tag : labels[lang][tag] ?? tag);

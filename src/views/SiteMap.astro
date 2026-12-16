@@ -1,11 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
-import { getCollection } from "astro:content";
+import { listed } from "../lib/blog";
 import { u } from "../lib/url";
 import { inLang, translated, type Lang } from "../i18n/routes";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await listed(lang)).reverse();
 const w = {
   en: {
     title: "Site map", description: "Every page on Titus Nyarko Nde's website.", lead: "",
@@ -18,7 +18,7 @@ const w = {
   },
   es: {
     title: "Mapa del sitio", description: "Todas las páginas del sitio web de Titus Nyarko Nde.",
-    lead: "Las páginas de las herramientas, del juego y del blog están en inglés por ahora.",
+    lead: "Algunas entradas del blog están solo en inglés por ahora.",
     groups: ["Páginas principales", "titus-humanizer", "titus-scraper", "Juegos", "Entradas del blog", "Legal"],
     main: ["Inicio", "Sobre mí", "Contacto", "Experiencia", "Herramientas", "Blog"],
     humanizer: ["Resumen", "Checker", "Reescribir con tu clave", "Usar cualquier chatbot", "Instalar"],
@@ -28,7 +28,7 @@ const w = {
   },
   fr: {
     title: "Plan du site", description: "Toutes les pages du site de Titus Nyarko Nde.",
-    lead: "Les pages des outils, du jeu et du blog sont en anglais pour le moment.",
+    lead: "Certains articles du blog sont seulement en anglais pour le moment.",
     groups: ["Pages principales", "titus-humanizer", "titus-scraper", "Jeux", "Articles du blog", "Mentions légales"],
     main: ["Accueil", "À propos", "Contact", "Parcours", "Outils", "Blog"],
     humanizer: ["Présentation", "Checker", "Réécrire avec votre clé", "Utiliser n'importe quel chatbot", "Installer"],
@@ -43,7 +43,7 @@ const groups = [
   { title: w.groups[1], links: pair(["/tools/titus-humanizer/", "/tools/titus-humanizer/checker/", "/tools/titus-humanizer/rewrite/", "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/"], w.humanizer) },
   { title: w.groups[2], links: pair(["/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/", "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/"], w.scraper) },
   { title: w.groups[3], links: pair(["/games/sankofa-snake/", "/games/sankofa-snake/play/", "/games/sankofa-snake/how-to-play/", "/games/sankofa-snake/teaching/"], w.games) },
-  { title: w.groups[4], links: posts.map((p) => ({ href: `/blog/${p.id}/`, label: p.data.title, en: true })) },
+  { title: w.groups[4], links: posts.map((p) => ({ href: `/blog/${p.post.id}/`, label: p.title, ...(p.english ? { en: true } : {}) })) },
   { title: w.groups[5], links: pair(["/privacy/", "/terms/"], w.legal) },
 ];
 // A link to a page that exists only in English says so to the browser and to screen readers.

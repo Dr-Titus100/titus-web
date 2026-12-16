@@ -1,0 +1,104 @@
+---
+// The blog list in English, Spanish or French. A post without a translation yet shows in English,
+// with a label that says so, and links to the English post.
+import Base from "../../layouts/Base.astro";
+import ComingSoon from "../../components/ComingSoon.astro";
+import PostTags from "../../components/PostTags.astro";
+import { u } from "../../lib/url";
+import { allTags, postTags, tagLabel, tagSlug } from "../../lib/tags";
+import { listed, postDate } from "../../lib/blog";
+import type { Lang } from "../../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const w = {
+  en: {
+    description: "Writing by Titus Nyarko Nde.", soon: "The first posts are coming soon.",
+    lead: "Writing on AI, data science and the tools on this site, and the occasional story.",
+    filter: "Filter posts by tag", all: "All", story: "Read the story", post: "Read the post", english: "",
+  },
+  es: {
+    description: "Textos de Titus Nyarko Nde.", soon: "Las primeras entradas llegarán pronto.",
+    lead: "Textos sobre IA, ciencia de datos y las herramientas de este sitio, y de vez en cuando un cuento.",
+    filter: "Filtrar las entradas por etiqueta", all: "Todas", story: "Leer el cuento", post: "Leer la entrada", english: "En inglés",
+  },
+  fr: {
+    description: "Les textes de Titus Nyarko Nde.", soon: "Les premiers articles arrivent bientôt.",
+    lead: "Des textes sur l'IA, la science des données et les outils de ce site, et parfois une nouvelle.",
+    filter: "Filtrer les articles par étiquette", all: "Tous", story: "Lire la nouvelle", post: "Lire l'article", english: "En anglais",
+  },
+}[lang];
+const rows = (await listed(lang)).reverse();
+const posts = rows.map((r) => r.post);
+const filters = [{ id: "all", name: w.all }, ...allTags(posts).map((t) => ({ id: tagSlug(t), name: tagLabel(t, lang) }))];
+---
+<Base title="Blog" current="blog" description={w.description} lang={lang}>
+  {rows.length === 0 ? (
+    <ComingSoon title="Blog" text={w.soon} />
+  ) : (
+    <>
+      <section class="hero tool-hero">
+        <div class="wrap wrap-text">
+          <h1 class="h1">Blog</h1>
+          <p class="lead">{w.lead}</p>
+        </div>
+      </section>
+      <section class="tool-body">
+        <div class="wrap wrap-text">
+          {filters.length > 2 && (
+            <div class="center post-filter">
+              <div class="segmented" role="tablist" aria-label={w.filter} data-post-filter>
+                {filters.map((f, i) => <button role="tab" type="button" id={`filter-${f.id}`} aria-controls="posts" aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-filter={f.id}>{f.name}</button>)}
+              </div>
+            </div>
+          )}
+          <div id="posts" role={filters.length > 2 ? "tabpanel" : undefined} aria-labelledby={filters.length > 2 ? "filter-all" : undefined}>
+            {rows.map((r) => (
+              <a class="card tile post-row" href={u(r.href)} hreflang={r.english ? "en" : undefined} data-tags={postTags(r.post).map(tagSlug).join(" ")}>
+                <p class="small muted post-meta"><time datetime={r.post.data.date.toISOString().slice(0, 10)}>{postDate(r.post.data.date, lang)}</time><PostTags post={r.post} lang={lang} />{r.english && <span class="post-english">{w.english}</span>}</p>
+                <h2 class="h-tile" lang={r.english ? "en" : undefined}>{r.title}</h2>
+                <p lang={r.english ? "en" : undefined}>{r.description}</p>
+                <span class="link-arrow">{r.post.data.fiction ? w.story : w.post}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  )}
+</Base>
+<style>
+  .post-row { margin-bottom: 20px; }
+  .post-filter { margin-bottom: 32px; }
+  .post-english { margin-left: 10px; }
+  /* Without JavaScript the filter can't run, so it stays hidden and every post shows. */
+  :global(.no-js) .post-filter { display: none; }
+</style>
+
+<script>
+  import { initTabs } from "../../scripts/tabs";
+  // Filters the list by tag. The chosen tag goes in the address (/blog/?tag=research), so a filtered
+  // list can be shared, and a tag on a post page opens the list already filtered.
+  const list = document.querySelector<HTMLElement>("[data-post-filter]");
+  if (list) {
+    const rows = [...document.querySelectorAll<HTMLElement>(".post-row")];
+    const panel = document.getElementById("posts")!;
+    const tabs = initTabs(list, (b) => {
+      const tag = b.dataset.filter || "all";
+      rows.forEach((r) => { r.hidden = tag !== "all" && !(r.dataset.tags || "").split(" ").includes(tag); });
+      panel.setAttribute("aria-labelledby", b.id);
+      const url = new URL(location.href);
+      if (tag === "all") url.searchParams.delete("tag");
+      else url.searchParams.set("tag", tag);
+      history.replaceState(null, "", url);
+      // The language switcher keeps the chosen tag too.
+      document.querySelectorAll<HTMLAnchorElement>(".nav-lang a").forEach((a) => {
+        const to = new URL(a.href);
+        to.search = url.search;
+        a.href = to.href;
+      });
+    });
+    const wanted = new URLSearchParams(location.search).get("tag");
+    const start = tabs.tabs.find((t) => t.dataset.filter === wanted);
+    if (start) tabs.select(start);
+  }
+</script>

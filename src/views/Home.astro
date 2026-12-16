@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { getCollection } from "astro:content";
+import { listed } from "../lib/blog";
 import { u } from "../lib/url";
 import PostTags from "../components/PostTags.astro";
 import { links } from "../data/profile";
@@ -10,9 +10,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
 const tools = toolsIn(lang);
-const posts = (await getCollection("blog", (p) => !p.data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const posts = (await listed(lang)).reverse().slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString(locales[lang], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const copy = {
   en: {
@@ -30,7 +28,7 @@ const copy = {
     version: "version", allTools: "All tools",
     blogTitle: "From the blog", blogNote: "",
     noPosts: "The first posts are coming soon. They will cover AI evaluation, machine learning and how the tools on this site work.",
-    readPost: "Read the post", allPosts: "All posts",
+    readPost: "Read the post", readEnglish: "Read the post", allPosts: "All posts",
     moreTitle: "More about me",
     tiles: [
       ["Experience", "My work in AI evaluation, banking and research, with the education, papers and talks behind it.", "See my experience"],
@@ -51,9 +49,9 @@ const copy = {
     workEyebrow: "Herramientas y un juego", workTitle: "Lo que he creado",
     workLead: "Herramientas gratuitas y de código abierto para escribir e investigar con IA, y un juego de la serpiente con los colores del kente. Puedes probar cada una gratis en este sitio. Las herramientas trabajan con textos en inglés.",
     version: "versión", allTools: "Todas las herramientas",
-    blogTitle: "Del blog", blogNote: "Las entradas del blog están en inglés por ahora.",
+    blogTitle: "Del blog", blogNote: "Algunas entradas del blog están solo en inglés por ahora.",
     noPosts: "Las primeras entradas llegarán pronto.",
-    readPost: "Leer la entrada (en inglés)", allPosts: "Todas las entradas",
+    readPost: "Leer la entrada", readEnglish: "Leer la entrada (en inglés)", allPosts: "Todas las entradas",
     moreTitle: "Más sobre mí",
     tiles: [
       ["Experiencia", "Mi trabajo en evaluación de IA, banca e investigación, con la formación, los artículos y las charlas que lo respaldan.", "Ver mi experiencia"],
@@ -74,9 +72,9 @@ const copy = {
     workEyebrow: "Des outils et un jeu", workTitle: "Mes réalisations",
     workLead: "Des outils gratuits et open source pour écrire et faire de la recherche avec l'IA, et un jeu du serpent aux couleurs du kente. Chacun s'essaie gratuitement sur ce site. Les outils travaillent sur des textes en anglais.",
     version: "version", allTools: "Tous les outils",
-    blogTitle: "Sur le blog", blogNote: "Les articles du blog sont en anglais pour le moment.",
+    blogTitle: "Sur le blog", blogNote: "Certains articles du blog sont seulement en anglais pour le moment.",
     noPosts: "Les premiers articles arrivent bientôt.",
-    readPost: "Lire l'article (en anglais)", allPosts: "Tous les articles",
+    readPost: "Lire l'article", readEnglish: "Lire l'article (en anglais)", allPosts: "Tous les articles",
     moreTitle: "En savoir plus sur moi",
     tiles: [
       ["Parcours", "Mon travail en évaluation de l'IA, en banque et en recherche, avec la formation, les articles et les conférences qui l'accompagnent.", "Voir mon parcours"],
@@ -143,18 +141,18 @@ const copy = {
         </div>
       ) : (
         <div class="grid grid-3">
-          {posts.map((p, i) => (
-            <a class="card tile home-tile reveal" style={`--d: ${i * 0.06}s`} href={u(`/blog/${p.id}/`)} hreflang={lang === "en" ? undefined : "en"}>
-              <p class="small muted post-meta" style="margin: 0"><time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt(p.data.date)}</time><PostTags post={p} /></p>
-              <h3 class="h3" lang="en">{p.data.title}</h3>
-              <p lang="en">{p.data.description}</p>
-              <span class="link-arrow">{copy.readPost}</span>
+          {posts.map((r, i) => (
+            <a class="card tile home-tile reveal" style={`--d: ${i * 0.06}s`} href={u(r.href)} hreflang={r.english ? "en" : undefined}>
+              <p class="small muted post-meta" style="margin: 0"><time datetime={r.post.data.date.toISOString().slice(0, 10)}>{fmt(r.post.data.date)}</time><PostTags post={r.post} lang={lang} /></p>
+              <h3 class="h3" lang={r.english ? "en" : undefined}>{r.title}</h3>
+              <p lang={r.english ? "en" : undefined}>{r.description}</p>
+              <span class="link-arrow">{r.english ? copy.readEnglish : copy.readPost}</span>
             </a>
           ))}
         </div>
       )}
       <div class="btn-row center reveal" style="margin-top: 28px">
-        <a class="btn" href={u("/blog/")}>{copy.allPosts}</a>
+        <a class="btn" href={L("/blog/")}>{copy.allPosts}</a>
       </div>
     </div>
   </section>
