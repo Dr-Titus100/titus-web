@@ -44,182 +44,214 @@ Add --full to include the full analysis report.
 
 NOTE Sources
 
-00:00:54.030 --> 00:00:57.560
-It reads Bluesky, Mastodon, Threads and Instagram,
+00:00:54.030 --> 00:00:56.670
+It reads Bluesky and Mastodon,
 
-00:00:57.600 --> 00:01:01.950
+00:00:56.710 --> 00:00:59.430
 with YouTube and Reddit when you have their approval.
 
-00:01:01.990 --> 00:01:05.820
+00:00:59.470 --> 00:01:03.710
+Threads and Instagram are blocked, their APIs included.
+
+00:01:03.750 --> 00:01:07.580
 For news, it uses GDELT and The New York Times API,
 
-00:01:05.860 --> 00:01:10.820
+00:01:07.620 --> 00:01:12.580
 plus about 170 English-language outlets in the countries you name,
 
-00:01:10.860 --> 00:01:14.450
+00:01:12.620 --> 00:01:16.210
 through their public sitemaps and feeds.
 
-00:01:14.490 --> 00:01:20.070
-It also reads Medium and WordPress tag feeds, and any blog's RSS feed.
+00:01:16.250 --> 00:01:21.130
+It also reads WordPress tag feeds, and any blog's RSS feed.
 
 NOTE Approved sources only
 
-00:01:21.020 --> 00:01:23.270
+00:01:21.840 --> 00:01:24.090
 It reads only the sources you approve
 
-00:01:23.310 --> 00:01:27.470
+00:01:24.130 --> 00:01:28.290
 in the study's source registry, after reading their terms.
 
-00:01:27.510 --> 00:01:29.620
+00:01:28.330 --> 00:01:32.640
+Each approval also records its basis, what it rests on,
+
+00:01:32.680 --> 00:01:35.770
+and its purpose, which steps it covers.
+
+00:01:35.810 --> 00:01:37.920
 It never logs in for anyone,
 
-00:01:29.660 --> 00:01:34.590
+00:01:37.960 --> 00:01:42.890
 and never gets around a paywall, a rate limit or a block.
 
-00:01:34.630 --> 00:01:37.890
+00:01:42.930 --> 00:01:46.190
 Article text comes only from sites you approve.
 
-00:01:37.930 --> 00:01:44.030
+00:01:46.230 --> 00:01:52.330
 It follows robots.txt and waits at least 10 seconds between requests to a site.
 
-00:01:44.070 --> 00:01:50.030
+00:01:52.370 --> 00:01:58.330
 A dry run shows what would run and which sites it would contact, without sending anything.
+
+NOTE Permissions
+
+00:01:59.280 --> 00:02:02.090
+A permission table decides what each step may do with each item:
+
+00:02:02.130 --> 00:02:10.490
+counting, statistics, the local models, the embeddings, what Claude or ChatGPT reads,
+
+00:02:10.530 --> 00:02:13.480
+transcription and the report's source list.
+
+00:02:13.520 --> 00:02:17.660
+Policy-audit lists every approval and what the table holds back,
+
+00:02:17.700 --> 00:02:19.810
+without sending a request.
 
 NOTE Steps
 
-00:01:50.980 --> 00:01:53.640
+00:02:20.760 --> 00:02:23.420
 A study runs in clear steps.
 
-00:01:53.680 --> 00:01:58.240
+00:02:23.460 --> 00:02:28.020
 Set up the protocol, collect, audit the data, analyze it,
 
-00:01:58.280 --> 00:02:03.400
+00:02:28.060 --> 00:02:33.140
 have two people check the labels, then write the report.
+
+00:02:33.180 --> 00:02:39.180
+Init also records the study's ethics review, and collecting waits until it's there.
 
 NOTE Analysis
 
-00:02:04.350 --> 00:02:11.790
+00:02:39.890 --> 00:02:47.330
 Before any model runs, an audit checks the data for gaps, failed requests and duplicates.
 
-00:02:11.830 --> 00:02:17.180
+00:02:47.370 --> 00:02:52.720
 Then it measures sentiment, emotion and stance with 95% intervals,
 
-00:02:17.220 --> 00:02:22.590
+00:02:52.760 --> 00:02:58.130
 and finds topics, distinctive words and the main headlines.
 
-00:02:22.630 --> 00:02:27.170
+00:02:58.170 --> 00:03:02.710
 Seven key figures show posts over time, an oval word cloud,
 
-00:02:27.210 --> 00:02:31.750
+00:03:02.750 --> 00:03:07.290
 the most used words, the word network, the hashtag network,
 
-00:02:31.790 --> 00:02:35.890
+00:03:07.330 --> 00:03:11.430
 the tone by platform and sentiment over time.
 
 NOTE Word network
 
-00:02:36.840 --> 00:02:40.630
+00:03:12.380 --> 00:03:16.170
 In the word network, arrows show which words follow which,
 
-00:02:40.670 --> 00:02:43.320
+00:03:16.210 --> 00:03:18.860
 and line width shows how often.
 
 NOTE Compare topics
 
-00:02:44.270 --> 00:02:48.600
+00:03:19.810 --> 00:03:24.140
 To compare topics, it sets volume, tone and stance side by side,
 
-00:02:48.640 --> 00:02:54.430
+00:03:24.180 --> 00:03:29.970
 with an interval for each difference, and shows how much the topics overlap.
 
 NOTE Validation
 
-00:02:55.380 --> 00:02:57.690
+00:03:30.920 --> 00:03:33.230
 Two people label a sample by hand.
 
-00:02:57.730 --> 00:03:00.240
+00:03:33.270 --> 00:03:35.780
 The tool reports how well they agree,
 
-00:03:00.280 --> 00:03:06.220
+00:03:35.820 --> 00:03:41.760
 scores each model against them and corrects the shares for the model's errors.
 
-00:03:06.260 --> 00:03:11.820
+00:03:41.800 --> 00:03:47.360
 Robustness checks recompute the headline numbers on other reasonable versions of the data.
 
 NOTE Report formats
 
-00:03:12.770 --> 00:03:20.710
+00:03:48.310 --> 00:03:56.250
 The report comes as a PDF by default, or as Word, Markdown, a web page or LaTeX.
 
 NOTE Responsible research
 
-00:03:21.660 --> 00:03:24.280
+00:03:57.200 --> 00:03:59.820
 It's built for responsible research.
 
-00:03:24.320 --> 00:03:28.240
+00:03:59.860 --> 00:04:03.780
 It leads with aggregates and doesn't quote ordinary users.
 
-00:03:28.280 --> 00:03:33.230
+00:04:03.820 --> 00:04:08.770
 Purge honors deletion requests, recheck drops deleted posts before you publish,
 
-00:03:33.270 --> 00:03:37.220
+00:04:08.810 --> 00:04:12.760
 and export writes the only folder meant to be shared.
 
 NOTE Easiest install
 
-00:03:38.170 --> 00:03:42.920
+00:04:13.710 --> 00:04:18.460
 The simplest way to install is to copy the repository's link into Claude,
 
-00:03:42.960 --> 00:03:48.170
+00:04:18.500 --> 00:04:23.710
 Claude Code, ChatGPT or Codex and ask it to help you install the skill.
 
-00:03:48.210 --> 00:03:53.790
+00:04:23.750 --> 00:04:29.330
 It will handle the installation for you, or walk you through any step it can't do itself.
 
 NOTE Install in the app
 
-00:03:54.740 --> 00:04:00.300
+00:04:30.280 --> 00:04:35.840
 To install it yourself, download titus-scraper.zip from the Releases page.
 
-00:04:00.340 --> 00:04:06.760
+00:04:35.880 --> 00:04:42.300
 In Claude, open Settings, then Capabilities, and turn on Create and edit files.
 
-00:04:06.800 --> 00:04:14.160
-Open Plugins, then Skills, choose Upload a skill, select the zip and turn the skill on.
+00:04:42.340 --> 00:04:46.790
+Open Plugins, then Skills, choose Add, then Upload
 
-00:04:14.200 --> 00:04:19.630
+00:04:46.830 --> 00:04:50.660
+plugin, select the zip and turn the skill on.
+
+00:04:50.700 --> 00:04:56.130
 In ChatGPT, select Plugins in the left-side panel, click on Skills, then Add,
 
-00:04:19.670 --> 00:04:25.700
+00:04:56.170 --> 00:05:02.200
 then Upload from your computer, and choose the same zip without unzipping it.
 
-00:04:25.740 --> 00:04:31.120
+00:05:02.240 --> 00:05:07.620
 In these apps, the code sandbox can limit which websites the tool reaches.
 
-00:04:31.160 --> 00:04:36.220
+00:05:07.660 --> 00:05:12.720
 For a full study, use Claude Code, Codex or the command line.
 
 NOTE Install from the command line
 
-00:04:37.170 --> 00:04:42.570
+00:05:13.670 --> 00:05:19.070
 In Claude Code, add the repository as a plugin marketplace and install the plugin.
 
-00:04:42.610 --> 00:04:47.720
+00:05:19.110 --> 00:05:24.220
 In Codex, add the repository as a plugin marketplace and install the plugin,
 
-00:04:47.760 --> 00:04:52.120
+00:05:24.260 --> 00:05:28.620
 or copy the skill folder into your agents skills folder.
 
-00:04:52.160 --> 00:04:56.110
+00:05:28.660 --> 00:05:32.610
 On the command line, install the packages with pip or conda,
 
-00:04:56.150 --> 00:05:00.280
+00:05:32.650 --> 00:05:36.780
 then run the self-test, which writes a sample report.
 
 NOTE Get it
 
-00:05:01.230 --> 00:05:04.220
+00:05:37.730 --> 00:05:40.720
 titus-scraper is free under the MIT license.
 
-00:05:04.260 --> 00:05:05.430
+00:05:40.760 --> 00:05:41.930
 Get it on GitHub.

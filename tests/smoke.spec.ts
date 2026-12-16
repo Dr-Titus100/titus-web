@@ -836,6 +836,16 @@ test("a page that ends in a soft section keeps it apart from the footer", async 
   }
 });
 
+test("the footer shows the background photo on every kind of page", async ({ page, request }) => {
+  for (const path of ["", "tools/titus-scraper/", "games/sankofa-snake/"]) {
+    await page.goto(path);
+    const img = await page.locator("footer").evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(img).toContain("footer-bg");
+  }
+  expect((await request.get("images/footer-bg.webp")).ok()).toBe(true);
+  expect((await request.get("images/footer-bg.jpg")).ok()).toBe(true);
+});
+
 test("the worked study on Plan a study runs every step on the sample posts", async ({ page }) => {
   await page.goto("tools/titus-scraper/plan/");
   await expect(page.locator("#study article.st-session")).toHaveCount(9);

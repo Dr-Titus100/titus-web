@@ -158,7 +158,7 @@ const footerNote: FooterNote =
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="footer">
+    <footer class="footer" style={`--footer-img: image-set(url("${u("/images/footer-bg.webp")}") type("image/webp"), url("${u("/images/footer-bg.jpg")}") type("image/jpeg"))`}>
       <div class="wrap">
         <p class="footer-note">
           {footerNote.text}
