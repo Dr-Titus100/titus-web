@@ -1,0 +1,376 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import data from "../../data/scraper/outlets.json";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/plan.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const countries = [...data.outlets.reduce((m, o) => m.set(o.country, (m.get(o.country) ?? 0) + 1), new Map<string, number>())].sort((a, b) => a[0].localeCompare(b[0]));
+const platforms = A<any>("platforms");
+const formats = A<any>("formats");
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title={R("title")} current="scraper" image="/og/titus-scraper.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="plan" />
+
+  <section class="hero tool-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="tool-body">
+    <div class="wrap">
+      <div class="sc-grid" id="plan">
+        <div class="card">
+          <h2 class="h3" set:html={R("k4")}></h2>
+          <div class="sc-row">
+            <div class="field">
+              <label for="p-kind" set:html={R("k5")}></label>
+              <select id="p-kind"><option value="hashtag" set:html={R("k6")}></option><option value="topic" set:html={R("k7")}></option><option value="user" set:html={R("k8")}></option></select>
+            </div>
+            <div class="field">
+              <label for="p-value" set:html={R("k9")}></label>
+              <input type="text" id="p-value" spellcheck="false" value="#BlackLivesMatter" />
+            </div>
+          </div>
+          <p class="sc-hint" style="margin-top: -8px; margin-bottom: 16px" set:html={R("k10")}></p>
+          <div class="field" id="p-why-field" hidden>
+            <label for="p-why" set:html={R("k11")}></label>
+            <input type="text" id="p-why" />
+          </div>
+          <div class="field"><label for="p-alias" set:html={R("k12")}></label><input type="text" id="p-alias" spellcheck="false" value="#BLM" /></div>
+          <div class="sc-row">
+            <div class="field"><label for="p-counter" set:html={R("k13")}></label><input type="text" id="p-counter" spellcheck="false" value="#AllLivesMatter" /></div>
+            <div class="field"><label for="p-exclude" set:html={R("k14")}></label><input type="text" id="p-exclude" spellcheck="false" value="bureau of land management" /></div>
+          </div>
+          <div class="field"><label for="p-target" set:html={R("k15")}></label><input type="text" id="p-target" value="the Black Lives Matter movement" />
+            <p class="sc-hint" set:html={R("k16")}></p></div>
+          <div class="sc-row">
+            <div class="field"><label for="p-since" set:html={R("k17")}></label><input type="date" id="p-since" /></div>
+            <div class="field"><label for="p-until" set:html={R("k18")}></label><input type="date" id="p-until" /></div>
+          </div>
+
+          <fieldset class="sc-checks field">
+            <legend set:html={R("k19")}></legend>
+            {platforms.map((p) => <label class="check"><input type="checkbox" name="p-platform" value={p.id} checked={p.on} /> {p.label}</label>)}
+          </fieldset>
+          <div id="p-news-field">
+            <div class="field">
+              <label for="p-country" set:html={R("k20")}></label>
+              <select id="p-country" multiple size="8">
+                {countries.map(([c, n]) => <option value={c} selected={c === "Ghana"}>{c} ({n})</option>)}
+              </select>
+              <p class="sc-hint" set:html={R("k21")}></p>
+            </div>
+            <div class="field"><label for="p-sites" set:html={R("k22")}></label><input type="text" id="p-sites" spellcheck="false" placeholder="example-news.com" /></div>
+          </div>
+          <div class="field">
+            <label for="p-max" set:html={R("k23")}></label>
+            <input type="number" id="p-max" min="1" step="1" placeholder={R("a1")} />
+          </div>
+
+          <h2 class="h3" set:html={R("k24")}></h2>
+          <div class="sc-row">
+            <div class="field">
+              <label for="p-ethics" set:html={R("k25")}></label>
+              <select id="p-ethics"><option value="exempt" set:html={R("k26")}></option><option value="approved" set:html={R("k27")}></option><option value="not-human-subjects" set:html={R("k28")}></option><option value="pending" set:html={R("k29")}></option></select>
+            </div>
+            <div class="field"><label for="p-reviewer" set:html={R("k30")}></label><input type="text" id="p-reviewer" placeholder={R("a2")} /></div>
+          </div>
+          <div class="field">
+            <label for="p-ethics-ref" set:html={R("k31")}></label>
+            <input type="text" id="p-ethics-ref" placeholder={R("a3")} />
+          </div>
+
+          <h2 class="h3" set:html={R("k32")}></h2>
+          <fieldset class="sc-checks field">
+            <legend set:html={R("k33")}></legend>
+            {formats.map(([v, l]) => <label class="check"><input type="checkbox" name="p-format" value={v} checked={v === "pdf"} /> {l}</label>)}
+          </fieldset>
+          <label class="check"><input type="checkbox" id="p-full" /><span set:html={R("a4")}></span></label>
+        </div>
+
+        <div class="sc-out">
+          <div class="card">
+            <h2 class="h3" set:html={R("k34")}></h2>
+            <p class="notice sc-warn" id="plan-warn" role="status" hidden></p>
+            <div class="copy-block">
+              <div class="copy-head"><span set:html={R("k35")}></span><button class="btn btn-small" type="button" data-copy-from="#plan-commands" set:html={R("k36")}></button></div>
+              <pre><code id="plan-commands"></code></pre>
+            </div>
+            <h3 class="h4" set:html={R("k37")}></h3>
+            <ul class="sc-todo" id="plan-todo"></ul>
+          </div>
+          <div class="card" style="margin-top: 20px">
+            <h2 class="h3" set:html={R("k38")}></h2>
+            <p class="sc-hint" set:html={R("k39")}></p>
+            <div class="copy-block">
+              <div class="copy-head"><span set:html={R("k40")}></span><button class="btn btn-small" type="button" data-copy-from="#plan-prompt" set:html={R("k41")}></button></div>
+              <pre><code id="plan-prompt"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section section-soft study" id="study">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <p class="eyebrow" set:html={R("k42")}></p>
+        <h2 class="h2" set:html={R("k43")}></h2>
+        <p class="lead muted" set:html={R("k44")}></p>
+      </div>
+
+      <div class="card st-teach">
+        <h3 class="h4" set:html={R("k45")}></h3>
+        <ul class="st-plan">
+          <li set:html={R("k46")}></li>
+          <li set:html={R("k47")}></li>
+          <li set:html={R("k48")}></li>
+        </ul>
+        <ol class="st-toc small">
+          <li set:html={R("k49")}></li>
+          <li set:html={R("k50")}></li>
+          <li set:html={R("k51")}></li>
+          <li set:html={R("k52")}></li>
+          <li set:html={R("k53")}></li>
+          <li set:html={R("k54")}></li>
+          <li set:html={R("k55")}></li>
+          <li set:html={R("k56")}></li>
+          <li set:html={R("k57")}></li>
+        </ol>
+      </div>
+
+      <article class="card st-session" id="st-1">
+        <p class="eyebrow" set:html={R("k58")}></p>
+        <h3 class="h3" set:html={R("k59")}></h3>
+        <p class="st-q" set:html={R("k60")}></p>
+        <p set:html={R("k61")}></p>
+        <ol class="st-ladder">
+          <li set:html={R("k62")}></li>
+          <li set:html={R("k63")}></li>
+          <li set:html={R("k64")}></li>
+          <li set:html={R("k65")}></li>
+        </ol>
+        <h4 class="h4 st-try" set:html={R("k66")}></h4>
+        <div class="sc-row st-fields">
+          <div class="field"><label for="st-who" set:html={R("k67")}></label>
+            <select id="st-who"><option set:html={R("k68")}></option><option set:html={R("k69")}></option><option set:html={R("k70")}></option></select></div>
+          <div class="field"><label for="st-measure" set:html={R("k71")}></label>
+            <select id="st-measure"><option set:html={R("k72")}></option><option set:html={R("k73")}></option></select></div>
+        </div>
+        <div class="field"><label for="st-compare" set:html={R("k74")}></label>
+          <select id="st-compare"><option set:html={R("k75")}></option><option set:html={R("k76")}></option><option set:html={R("k77")}></option></select></div>
+        <p class="st-out" id="st-hyp" aria-live="polite"></p>
+        <p class="small muted" id="st-null"></p>
+        <p set:html={R("k78")}></p>
+        <details class="st-check"><summary set:html={R("k79")}></summary>
+          <p set:html={R("k80")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-2">
+        <p class="eyebrow" set:html={R("k81")}></p>
+        <h3 class="h3" set:html={R("k82")}></h3>
+        <p class="st-q" set:html={R("k83")}></p>
+        <p set:html={R("k84")}></p>
+        <div class="sc-row st-fields">
+          <div class="field"><label for="st-value" set:html={R("k85")}></label><input type="text" id="st-value" spellcheck="false" /></div>
+          <div class="field"><label for="st-alias" set:html={R("k86")}></label><input type="text" id="st-alias" spellcheck="false" /></div>
+          <div class="field"><label for="st-counter" set:html={R("k87")}></label><input type="text" id="st-counter" spellcheck="false" /></div>
+          <div class="field"><label for="st-exclude" set:html={R("k88")}></label><input type="text" id="st-exclude" spellcheck="false" /></div>
+        </div>
+        <p class="small"><button class="btn btn-small" type="button" id="st-reset" set:html={R("k89")}></button></p>
+        <div class="table-scroll">
+          <table class="data-table"><thead><tr><th scope="col" set:html={R("k90")}></th><th scope="col" set:html={R("k91")}></th><th scope="col" set:html={R("k92")}></th></tr></thead><tbody id="st-dict"></tbody></table>
+        </div>
+        <h4 class="h4 st-try" set:html={R("k93")}></h4>
+        <div class="field"><label for="st-test" set:html={R("k94")}></label><input type="text" id="st-test" value="Fire service says Harbour Road design leaves room for emergency vehicles" /></div>
+        <p class="st-out" id="st-test-out" aria-live="polite"></p>
+        <div class="btn-row st-examples">
+          <button class="btn btn-small" type="button" data-st-example="Fire service says Harbour Road design leaves room for emergency vehicles" set:html={R("k95")}></button>
+          <button class="btn btn-small" type="button" data-st-example="Council approves protected bike lanes on Harbour Road" set:html={R("k96")}></button>
+          <button class="btn btn-small" type="button" data-st-example="Great news! The city bike lanes plan passed 7 to 4." set:html={R("k97")}></button>
+          <button class="btn btn-small" type="button" data-st-example="Rode the new lane with my daughter this morning. #BikeLanes" set:html={R("k98")}></button>
+          <button class="btn btn-small" type="button" data-st-example="Two weeks of roadworks and my commute doubled. #NoBikeLanes" set:html={R("k99")}></button>
+          <button class="btn btn-small" type="button" data-st-example="Anyone else playing the new bike lanes game on their phone?" set:html={R("k100")}></button>
+        </div>
+        <p set:html={R("k101")}></p>
+        <details class="st-check"><summary set:html={R("k102")}></summary>
+          <p set:html={R("k103")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-3">
+        <p class="eyebrow" set:html={R("k104")}></p>
+        <h3 class="h3" set:html={R("k105")}></h3>
+        <p class="st-q" set:html={R("k106")}></p>
+        <p set:html={R("k107")}></p>
+        <button class="btn" type="button" id="st-fill" set:html={R("k108")}></button>
+        <p class="st-out" id="st-filled" aria-live="polite"></p>
+        <p set:html={R("k109")}></p>
+        <details class="st-check"><summary set:html={R("k110")}></summary>
+          <p set:html={R("k111")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-4">
+        <p class="eyebrow" set:html={R("k112")}></p>
+        <h3 class="h3" set:html={R("k113")}></h3>
+        <p class="st-q" set:html={R("k114")}></p>
+        <p set:html={R("k115")}></p>
+        <fieldset class="st-ethics" id="st-ethics">
+          <legend class="sc-label" set:html={R("k116")}></legend>
+          <label class="check"><input type="checkbox" /><span set:html={R("a5")}></span></label>
+          <label class="check"><input type="checkbox" /><span set:html={R("a6")}></span></label>
+          <label class="check"><input type="checkbox" /><span set:html={R("a7")}></span></label>
+          <label class="check"><input type="checkbox" /><span set:html={R("a8")}></span></label>
+          <label class="check"><input type="checkbox" /><span set:html={R("a9")}></span></label>
+        </fieldset>
+        <p class="st-out" id="st-ethics-out" aria-live="polite"></p>
+        <details class="st-check"><summary set:html={R("k117")}></summary>
+          <p set:html={R("k118")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-5">
+        <p class="eyebrow" set:html={R("k119")}></p>
+        <h3 class="h3" set:html={R("k120")}></h3>
+        <p class="st-q" set:html={R("k121")}></p>
+        <p set:html={R("k122")}></p>
+        <ol class="st-funnel" id="st-funnel"></ol>
+        <p id="st-types"></p>
+        <details class="st-posts"><summary set:html={R("k123")}></summary>
+          <div class="table-scroll">
+            <table class="data-table"><thead><tr><th scope="col" class="num">#</th><th scope="col" set:html={R("k124")}></th><th scope="col" set:html={R("k125")}></th><th scope="col" set:html={R("k126")}></th><th scope="col" set:html={R("k127")}></th></tr></thead><tbody id="st-posts"></tbody></table>
+          </div>
+        </details>
+        <details class="st-check"><summary set:html={R("k128")}></summary>
+          <p set:html={R("k129")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-6">
+        <p class="eyebrow" set:html={R("k130")}></p>
+        <h3 class="h3" set:html={R("k131")}></h3>
+        <p class="st-q" set:html={R("k132")}></p>
+        <p set:html={R("k133")}></p>
+        <h4 class="h4 st-try" set:html={R("k134")}></h4>
+        <p set:html={R("k135")}></p>
+        <div class="table-scroll">
+          <table class="data-table st-tone-table"><thead><tr><th scope="col" class="num">#</th><th scope="col" set:html={R("k136")}></th><th scope="col" class="num" set:html={R("k137")}></th><th scope="col" set:html={R("k138")}></th><th scope="col" set:html={R("k139")}></th></tr></thead><tbody id="st-tone"></tbody></table>
+        </div>
+        <p class="st-out" id="st-agree" aria-live="polite"></p>
+        <details class="st-check"><summary set:html={R("k140")}></summary>
+          <p set:html={R("k141")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-7">
+        <p class="eyebrow" set:html={R("k142")}></p>
+        <h3 class="h3" set:html={R("k143")}></h3>
+        <p class="st-q" set:html={R("k144")}></p>
+        <p set:html={R("k145")}></p>
+        <h4 class="h4 st-try" set:html={R("k146")}></h4>
+        <div class="st-bars" id="st-h1"></div>
+        <p class="st-out" id="st-h1-out"></p>
+        <h4 class="h4 st-try" set:html={R("k147")}></h4>
+        <div class="st-bars" id="st-h2"></div>
+        <p class="st-out" id="st-h2-out"></p>
+        <h4 class="h4 st-try" set:html={R("k148")}></h4>
+        <div class="st-bars" id="st-h3"></div>
+        <p class="st-out" id="st-h3-out"></p>
+        <p set:html={R("k149")}></p>
+        <details class="st-check"><summary set:html={R("k150")}></summary>
+          <p set:html={R("k151")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-8">
+        <p class="eyebrow" set:html={R("k152")}></p>
+        <h3 class="h3" set:html={R("k153")}></h3>
+        <p class="st-q" set:html={R("k154")}></p>
+        <p set:html={R("k155")}></p>
+        <div class="st-words">
+          <div><h4 class="h4" set:html={R("k156")}></h4><ol id="st-words-before"></ol></div>
+          <div><h4 class="h4" set:html={R("k157")}></h4><ol id="st-words-after"></ol></div>
+        </div>
+        <p set:html={R("k158")}></p>
+        <details class="st-check"><summary set:html={R("k159")}></summary>
+          <p set:html={R("k160")}></p>
+        </details>
+      </article>
+
+      <article class="card st-session" id="st-9">
+        <p class="eyebrow" set:html={R("k161")}></p>
+        <h3 class="h3" set:html={R("k162")}></h3>
+        <p class="st-q" set:html={R("k163")}></p>
+        <p set:html={R("k164")}></p>
+        <div class="st-findings" id="st-findings" aria-live="polite"></div>
+        <p set:html={R("k165")}></p>
+      </article>
+    </div>
+  </section>
+</Base>
+<script>
+  import { initPlan } from "../../scripts/scraper/plan";
+  import { initStudy } from "../../scripts/scraper/study";
+  initPlan();
+  initStudy();
+</script>
+
+<style>
+  .study .section-head { margin-bottom: 32px; }
+  .st-teach, .st-session { margin-top: 24px; }
+  .st-plan { padding-left: 20px; margin: 12px 0; }
+  .st-plan li { margin-bottom: 8px; }
+  .st-toc { columns: 2; padding-left: 20px; margin: 16px 0 0; }
+  .st-q { font-size: 19px; font-weight: 600; margin: 12px 0; }
+  .st-ladder { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+  .st-ladder li { background: var(--bg-soft); border-radius: 12px; padding: 12px 14px; }
+  .st-ladder :global(span) { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin-bottom: 4px; }
+  .st-try { margin: 24px 0 12px; }
+  .st-fields { margin-top: 12px; }
+  .st-fields select, .st-session select { width: 100%; }
+  .st-out { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .st-out:empty { display: none; }
+  .st-examples { gap: 8px; margin: 8px 0 16px; }
+  .st-check, .st-posts { margin-top: 16px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+  .st-check summary, .st-posts summary { cursor: pointer; font-weight: 600; color: var(--link); }
+  .st-ethics { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+  .st-ethics .check { font-size: 15px; }
+  .st-funnel { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 6px; }
+  .st-funnel li { display: flex; justify-content: space-between; gap: 12px; background: var(--bg-soft); border-radius: 10px; padding: 10px 14px; }
+  .st-funnel li:last-child { background: var(--accent-soft); font-weight: 600; }
+  .st-session :global(tr.st-dropped) td { color: var(--ink-soft); text-decoration: line-through; }
+  .st-session :global(tr.st-dropped) td:last-child { text-decoration: none; }
+  .st-session :global(.st-positive) { color: var(--good); font-weight: 600; }
+  .st-session :global(.st-negative) { color: var(--bad); font-weight: 600; }
+  .st-tone-table :global(select) { font: inherit; font-size: 14px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink); width: auto; }
+  .st-bars { display: grid; gap: 10px; }
+  .st-bars :global(.st-bar) { display: grid; grid-template-columns: 120px minmax(0, 1fr) 110px; gap: 12px; align-items: center; font-size: 14px; }
+  .st-bars :global(.st-track) { position: relative; height: 18px; background: var(--line-soft); border-radius: 9px; overflow: hidden; }
+  .st-bars :global(.st-fill) { position: absolute; left: 0; top: 0; bottom: 0; opacity: 0.55; }
+  .st-bars :global(.st-ci) { position: absolute; top: 6px; height: 6px; background: var(--ink); border-radius: 3px; }
+  .st-bars :global(.st-bar-val) { text-align: right; font-variant-numeric: tabular-nums; }
+  .st-words { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 12px 0; }
+  .st-words ol { padding-left: 20px; margin: 8px 0 0; }
+  .st-words :global(li) { display: flex; justify-content: space-between; gap: 12px; max-width: 220px; }
+  .st-findings :global(p) { margin: 0 0 12px; }
+  .st-findings { background: var(--bg-soft); border-radius: 14px; padding: 16px 18px; margin: 12px 0 16px; }
+  @media (max-width: 734px) {
+    .st-toc { columns: 1; }
+    .st-bars :global(.st-bar) { grid-template-columns: 90px minmax(0, 1fr) 80px; }
+    .st-words { grid-template-columns: 1fr; }
+  }
+</style>

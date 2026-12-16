@@ -1,0 +1,106 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import data from "../../data/scraper/outlets.json";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/sources.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const perm = A<Record<string, string>>("perm");
+// Text from the policy files stays in English, so it is marked as English on the other pages.
+const en = lang === "en" ? undefined : "en";
+const sources = A<any>("sources");
+const byCountry = [...data.outlets.reduce((m, o) => m.set(o.country, [...(m.get(o.country) ?? []), o]), new Map<string, typeof data.outlets>())].sort((a, b) => a[0].localeCompare(b[0]));
+const levels: Record<string, string> = A<any>("levels");
+// Each outlet's standing in the v2.5.1 terms register and robots.txt record, from the most open to the most closed.
+const statuses: [string, string, string][] = A<any>("statuses");
+const steps: [string, string][] = A<any>("steps");
+const label = Object.fromEntries(statuses.map(([k, l]) => [k, l]));
+const counts = data.outlets.reduce((m, o) => m.set(o.status, (m.get(o.status) ?? 0) + 1), new Map<string, number>());
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title={R("title")} current="scraper" image="/og/titus-scraper.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="sources" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="table-scroll">
+        <table class="data-table">
+          <caption class="sr-only" set:html={R("a1")}></caption>
+          <thead><tr><th scope="col" set:html={R("k4")}></th><th scope="col" set:html={R("k5")}></th><th scope="col" set:html={R("k6")}></th><th scope="col" set:html={R("k7")}></th></tr></thead>
+          <tbody>{sources.map(([a, b, c, d]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small muted" set:html={R("k8")}></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k9")}></h2>
+      </div>
+      <p class="muted" set:html={R("k10")}></p>
+      <p class="muted" set:html={R("k11")}></p>
+      <h3 class="h3" set:html={R("k12")}></h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col" set:html={R("k13")}></th><th scope="col" set:html={R("k14")}></th><th scope="col" set:html={R("k15")}></th></tr></thead>
+          <tbody>{data.rules.map((r) => <tr><td>{r.domain}</td><td>{levels[r.level] ?? r.level}</td><td lang={en}>{r.why}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="permissions">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k16")}></h2>
+        <p class="lead" set:html={R("k17")}></p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table perm-table">
+          <caption class="sr-only" set:html={R("a2")}></caption>
+          <thead><tr><th scope="col" set:html={R("k18")}></th>{steps.map(([, l]) => <th scope="col">{l}</th>)}</tr></thead>
+          <tbody>{data.permissions.map((r) => <tr><th scope="row"><code>{r.reason}</code><span class="small muted perm-why" lang={en}>{r.meaning}</span></th>{steps.map(([k]) => <td class={`perm perm-${r[k]}`}>{perm[r[k]] ?? r[k]}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small muted" set:html={R("k19")}></p>
+    </div>
+  </section>
+
+  <section class="section" id="outlets">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k20")}></h2>
+        <p class="lead" set:html={R("outletsLead").replace("{n}", String(data.outlets.length)).replace("{c}", String(byCountry.length)).replace("{r}", String(counts.get("read")))}></p>
+      </div>
+      <dl class="outlet-key">
+        {statuses.map(([k, l, d]) => <div><dt><span class={`ostat ostat-${k}`}>{l}</span> <span class="muted">{counts.get(k) ?? 0}</span></dt><dd>{d}</dd></div>)}
+      </dl>
+      <div class="outlets">
+        {byCountry.map(([c, list]) => (
+          <details>
+            <summary>{c} ({list.length})</summary>
+            <ul>{list.map((o) => <li>{o.name} <span class="muted">({o.domain})</span> <span class={`ostat ostat-${o.status}`}>{label[o.status]}</span></li>)}</ul>
+          </details>
+        ))}
+      </div>
+      <p class="small muted" set:html={R("k21")}></p>
+    </div>
+  </section>
+</Base>

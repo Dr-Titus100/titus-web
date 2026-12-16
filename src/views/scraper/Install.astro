@@ -1,0 +1,185 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import skills from "../../data/skills.generated.json";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/install.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const skill = skills["titus-scraper"];
+const platforms = A<any>("platforms");
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title={R("title")} current="scraper" image="/og/titus-scraper.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="install" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={skill.zipUrl} set:html={R("k4")}></a>
+        <a class="btn" href={skill.releaseUrl} set:html={R("k5")}></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="card">
+        <p class="eyebrow" set:html={R("k6")}></p>
+        <h2 class="h3" set:html={R("k7")}></h2>
+        <p class="muted" set:html={R("k8")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k9")}></span><button class="btn btn-small" type="button" data-copy-from="#repo-link" set:html={R("k10")}></button></div>
+          <pre><code id="repo-link">{skill.repoUrl}.git</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k11")}></h2>
+      </div>
+      <div class="center platform-tabs">
+        <div class="segmented" role="tablist" aria-label={R("a1")} data-platform-tabs>
+          {platforms.map((p, i) => (
+            <button role="tab" type="button" id={`tab-p-${p.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`p-${p.id}`} tabindex={i === 0 ? 0 : -1} data-platform={p.id}>{p.name}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="card platform" id="p-claude" role="tabpanel" aria-labelledby="tab-p-claude" tabindex="0">
+        <h3 class="h3" set:html={R("k12")}></h3>
+        <ol class="steps">
+          <li set:html={R("k13")}></li>
+          <li set:html={R("k14")}></li>
+          <li set:html={R("k15")}></li>
+          <li set:html={R("k16")}></li>
+        </ol>
+        <p class="small muted" set:html={R("k17")}></p>
+      </div>
+
+      <div class="card platform" id="p-claude-code" role="tabpanel" aria-labelledby="tab-p-claude-code" tabindex="0" hidden>
+        <h3 class="h3" set:html={R("k18")}></h3>
+        <p class="muted" set:html={R("k19")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k20")}></span><button class="btn btn-small" type="button" data-copy-from="#cc1" set:html={R("k21")}></button></div>
+          <pre><code id="cc1">/plugin marketplace add Dr-Titus100/titus-scraper
+/plugin install titus-scraper@titus-scraper</code></pre>
+        </div>
+        <p class="muted" set:html={R("k22")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k23")}></span><button class="btn btn-small" type="button" data-copy-from="#cc2" set:html={R("k24")}></button></div>
+          <pre><code id="cc2">git clone {skill.repoUrl}.git
+cp -r titus-scraper/skills/titus-scraper ~/.claude/skills/</code></pre>
+        </div>
+        <p class="small muted" set:html={R("k25")}></p>
+      </div>
+
+      <div class="card platform" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-p-chatgpt" tabindex="0" hidden>
+        <h3 class="h3" set:html={R("k26")}></h3>
+        <p class="muted platform-intro" set:html={R("k27")}></p>
+        <h4 class="h4 gpt-h" set:html={R("k28")}></h4>
+        <ol class="steps">
+          <li set:html={R("k29")}></li>
+          <li set:html={R("k30")}></li>
+          <li set:html={R("k31")}></li>
+        </ol>
+        <p class="small muted" set:html={R("k32")}></p>
+        <h4 class="h4 gpt-h" set:html={R("k33")}></h4>
+        <ol class="steps">
+          <li set:html={R("k34")}></li>
+          <li set:html={R("k35")}></li>
+          <li set:html={R("k36")}></li>
+        </ol>
+        <p class="small muted" set:html={R("k37")}></p>
+      </div>
+
+      <div class="card platform" id="p-codex" role="tabpanel" aria-labelledby="tab-p-codex" tabindex="0" hidden>
+        <h3 class="h3" set:html={R("k38")}></h3>
+        <p class="muted platform-intro" set:html={R("k39")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k40")}></span><button class="btn btn-small" type="button" data-copy-from="#cx0" set:html={R("k41")}></button></div>
+          <pre><code id="cx0">codex plugin marketplace add Dr-Titus100/titus-scraper
+codex plugin add titus-scraper@titus-scraper</code></pre>
+        </div>
+        <p class="muted" set:html={R("k42")}></p>
+        <ol class="steps">
+          <li set:html={R("k43")}></li>
+          <li set:html={R("k44")}></li>
+          <li set:html={R("k45")}></li>
+        </ol>
+        <p class="small muted" set:html={R("k46")}></p>
+        <p class="muted" set:html={R("k47")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k48")}></span><button class="btn btn-small" type="button" data-copy-from="#cx1" set:html={R("k49")}></button></div>
+          <pre><code id="cx1">git clone {skill.repoUrl}.git
+mkdir -p ~/.agents/skills
+cp -r titus-scraper/skills/titus-scraper ~/.agents/skills/</code></pre>
+        </div>
+        <p class="small muted" set:html={R("k50")}></p>
+      </div>
+
+      <div class="card platform" id="p-cli" role="tabpanel" aria-labelledby="tab-p-cli" tabindex="0" hidden>
+        <h3 class="h3" set:html={R("k51")}></h3>
+        <p class="muted" set:html={R("k52")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k53")}></span><button class="btn btn-small" type="button" data-copy-from="#cl1" set:html={R("k54")}></button></div>
+          <pre><code id="cl1">git clone {skill.repoUrl}.git
+cd titus-scraper
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        </div>
+        <p class="muted" set:html={R("k55")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k56")}></span><button class="btn btn-small" type="button" data-copy-from="#cl2" set:html={R("k57")}></button></div>
+          <pre><code id="cl2">conda env create -f environment.yml
+conda activate titus-scraper</code></pre>
+        </div>
+        <p class="muted" set:html={R("k58")}></p>
+        <div class="copy-block">
+          <div class="copy-head"><span set:html={R("k59")}></span><button class="btn btn-small" type="button" data-copy-from="#cl3" set:html={R("k60")}></button></div>
+          <pre><code id="cl3">python skills/titus-scraper/scripts/titus_scraper.py selftest --data runs/selftest</code></pre>
+        </div>
+        <p class="small muted" set:html={R("k61")}></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k62")}></h2>
+        <p class="lead" set:html={R("k63")}></p>
+      </div>
+      <div class="btn-row center">
+        <a class="btn" href={L("/skills/titus-scraper/SKILL.md")} download set:html={R("k64")}></a>
+        <a class="btn" href={L("/skills/titus-scraper/titus_scraper.py")} download set:html={R("k65")}></a>
+      </div>
+      <p class="small muted center" set:html={R("k66")}></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .platform-tabs { margin-bottom: 32px; }
+  .platform .steps { margin-top: 24px; }
+  .platform-intro { margin: 12px 0 0; }
+  .gpt-h { margin: 32px 0 12px; }
+</style>
+<script>
+  import { initTabs } from "../../scripts/tabs";
+  initTabs(document.querySelector<HTMLElement>('[data-platform-tabs]')!, (b) => {
+    document.querySelectorAll<HTMLElement>(".platform").forEach((p) => { p.hidden = p.id !== `p-${b.dataset.platform}`; });
+  });
+</script>

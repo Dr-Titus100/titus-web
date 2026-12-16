@@ -6,8 +6,14 @@ interface Props { current: string; tool?: keyof typeof tools }
 const lang = langOf(Astro.url.pathname);
 // The tab names in Spanish and French, by tool and tab. A tab with no entry keeps its English name.
 const names: Record<string, Record<string, Record<string, string>>> = {
-  es: { humanizer: { overview: "Resumen", "any-chatbot": "Cualquier chatbot", install: "Instalar" } },
-  fr: { humanizer: { overview: "Présentation", "any-chatbot": "Tout chatbot", install: "Installer" } },
+  es: {
+    humanizer: { overview: "Resumen", "any-chatbot": "Cualquier chatbot", install: "Instalar" },
+    scraper: { overview: "Resumen", "how-to-use": "Cómo usarlo", plan: "Planear un estudio", try: "Pruébalo", sources: "Fuentes", install: "Instalar" },
+  },
+  fr: {
+    humanizer: { overview: "Présentation", "any-chatbot": "Tout chatbot", install: "Installer" },
+    scraper: { overview: "Présentation", "how-to-use": "Mode d'emploi", plan: "Planifier une étude", try: "L'essayer", sources: "Sources", install: "Installer" },
+  },
 };
 const menuLabel = { en: (t: string) => `Open the ${t} menu`, es: (t: string) => `Abrir el menú de ${t}`, fr: (t: string) => `Ouvrir le menu ${t}` }[lang];
 const tools = {

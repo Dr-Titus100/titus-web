@@ -5,6 +5,10 @@ import { Query, splitList, type MatchType } from "./query";
 import { tokens, topTerms, topHashtags, wordFlows, wilson, chooseBin, binKey, binSeries, parseCSV, csvCell, type Flow } from "./analyze";
 import { parseLexicon, compound, label, type Lexicon } from "./vader";
 import { samplePosts, sampleQuery } from "../../data/scraper/sample";
+import { msgs } from "../../i18n/scraper/msgs";
+
+const m = msgs();
+const TM = m.try;
 
 interface Post { text: string; date: Date | null; platform: string; copies: number; type: MatchType; rule: string; score: number; tone: string }
 
@@ -22,11 +26,11 @@ const sv = (tag: string, attrs: Record<string, string | number> = {}, text?: str
   if (text !== undefined) e.textContent = text;
   return e;
 };
-const pct = (x: number) => (Number.isFinite(x) ? `${Math.round(x * 100)}%` : "n/a");
-const fmt = (n: number) => n.toLocaleString("en-US");
+const pct = m.pct;
+const fmt = m.nf;
 
 let lexicon: Promise<Lexicon> | null = null;
-const loadLexicon = () => (lexicon ??= import("../../data/scraper/vader-lexicon.txt?raw").then((m) => parseLexicon(m.default)));
+const loadLexicon = () => (lexicon ??= import("../../data/scraper/vader-lexicon.txt?raw").then((x) => parseLexicon(x.default)));
 
 let source: "paste" | "csv" = "paste";
 let csvRows: string[][] = [];
@@ -60,16 +64,16 @@ export function initTry() {
     csvRows = [];
     $("csv-cols").hidden = true;
     if (!f) return;
-    if (f.size > 25 * 1024 * 1024) { status.textContent = "That file is over 25 MB. Try a smaller sample."; return; }
+    if (f.size > 25 * 1024 * 1024) { status.textContent = TM.tooBig; return; }
     const rows = parseCSV(await f.text());
-    if (rows.length < 2) { status.textContent = "The file needs a header row and at least one post."; return; }
+    if (rows.length < 2) { status.textContent = TM.needRows; return; }
     csvRows = rows;
     const head = rows[0].map((h, i) => h.trim() || `Column ${i + 1}`);
     const guess = (re: RegExp) => head.findIndex((h) => re.test(h.toLowerCase()));
     const fill = (id: string, optional: boolean, pick: number) => {
       const s = $<HTMLSelectElement>(id);
       s.replaceChildren();
-      if (optional) s.append(el("option", { value: "-1" }, "None"));
+      if (optional) s.append(el("option", { value: "-1" }, TM.none));
       head.forEach((h, i) => s.append(el("option", { value: String(i) }, h)));
       s.value = String(pick);
     };
@@ -78,7 +82,7 @@ export function initTry() {
     fill("col-date", true, guess(/^(created_at|date|time|timestamp|published)/));
     fill("col-platform", true, guess(/^(platform|source|site|outlet)$/));
     $("csv-cols").hidden = false;
-    status.textContent = `Read ${fmt(rows.length - 1)} rows and ${head.length} columns from ${f.name}. Nothing left your computer.`;
+    status.textContent = TM.read(rows.length - 1, head.length, f.name);
   });
 
   $("run").addEventListener("click", run);
@@ -98,8 +102,8 @@ function readPosts(): { text: string; date: Date | null; platform: string }[] {
     const parts = line.split("\t");
     if (parts.length >= 3) return { text: parts.slice(2).join(" "), date: parseDate(parts[0]), platform: parts[1].trim().toLowerCase() || "all" };
     if (parts.length === 2) return { text: parts[1], date: parseDate(parts[0]), platform: "all" };
-    const m = line.match(/^(\d{4}-\d{2}-\d{2})\s+(.*)$/);
-    return m ? { text: m[2], date: parseDate(m[1]), platform: "all" } : { text: line, date: null, platform: "all" };
+    const dm = line.match(/^(\d{4}-\d{2}-\d{2})\s+(.*)$/);
+    return dm ? { text: dm[2], date: parseDate(dm[1]), platform: "all" } : { text: line, date: null, platform: "all" };
   }).filter((p) => p.text.trim());
 }
 
@@ -107,9 +111,9 @@ async function run() {
   const status = $("run-status");
   const raw = readPosts();
   const value = $<HTMLInputElement>("q-value").value.trim();
-  if (!raw.length) { status.textContent = source === "csv" ? "Choose a CSV file first." : "Paste some posts first, or load the sample posts."; return; }
-  if (!value) { status.textContent = "Type the hashtag or topic to look for."; $("q-value").focus(); return; }
-  status.textContent = "Reading the posts...";
+  if (!raw.length) { status.textContent = source === "csv" ? TM.chooseCsv : TM.pasteFirst; return; }
+  if (!value) { status.textContent = TM.typeValue; $("q-value").focus(); return; }
+  status.textContent = TM.reading;
   const q = new Query({
     kind: $<HTMLSelectElement>("q-kind").value as "hashtag" | "topic",
     value,
@@ -125,9 +129,9 @@ async function run() {
     const key = `${r.platform}\u0000${r.text.toLowerCase().replace(/\s+/g, " ").trim()}`;
     const prev = seen.get(key);
     if (prev) { prev.copies++; continue; }
-    const m = q.match(r.text);
-    const score = m.type ? compound(lex, r.text) : 0;
-    seen.set(key, { ...r, copies: 1, type: m.type, rule: m.rule, score, tone: m.type ? label(score) : "" });
+    const qm = q.match(r.text);
+    const score = qm.type ? compound(lex, r.text) : 0;
+    seen.set(key, { ...r, copies: 1, type: qm.type, rule: qm.rule, score, tone: qm.type ? label(score) : "" });
   }
   const posts = [...seen.values()];
   const kept = posts.filter((p) => p.type);
@@ -135,7 +139,7 @@ async function run() {
   const qwords = q.stopwords();
 
   render(q, raw.length, posts, kept, qwords);
-  status.textContent = kept.length ? `Done. ${fmt(kept.length)} of ${fmt(posts.length)} posts match the query.` : "No post matches the query. Check the spelling, or add an alias.";
+  status.textContent = kept.length ? TM.done(kept.length, posts.length) : TM.noMatch;
   $("results").hidden = false;
 }
 
@@ -144,13 +148,13 @@ function render(q: Query, read: number, posts: Post[], kept: Post[], qwords: Set
   const excluded = posts.filter((p) => !p.type && q.q.exclude.some((x) => p.text.toLowerCase().includes(x.toLowerCase()))).length;
   // Summary
   const stats: [string, string][] = [
-    ["Posts read", fmt(read)],
-    ["Exact duplicates merged", fmt(read - posts.length)],
-    ["Matched by hashtag", fmt(by("hashtag"))],
-    ["Matched by phrase", fmt(by("phrase"))],
-    ["Counter-tag matches", fmt(by("counter"))],
-    ["False matches removed", fmt(excluded)],
-    ["Off topic", fmt(posts.length - kept.length - excluded)],
+    [TM.stats[0], fmt(read)],
+    [TM.stats[1], fmt(read - posts.length)],
+    [TM.stats[2], fmt(by("hashtag"))],
+    [TM.stats[3], fmt(by("phrase"))],
+    [TM.stats[4], fmt(by("counter"))],
+    [TM.stats[5], fmt(excluded)],
+    [TM.stats[6], fmt(posts.length - kept.length - excluded)],
   ];
   $("r-summary").replaceChildren(...stats.map(([k, v]) => {
     const d = el("div", { class: "stat" });
@@ -161,7 +165,7 @@ function render(q: Query, read: number, posts: Post[], kept: Post[], qwords: Set
   // Query dictionary
   $("r-dict").replaceChildren(...q.variants().map((v) => {
     const tr = el("tr");
-    tr.append(el("td", {}, v.variant), el("td", {}, v.type), el("td", {}, v.role));
+    tr.append(el("td", {}, v.variant), el("td", {}, m.w(v.type)), el("td", {}, m.w(v.role)));
     return tr;
   }));
 
@@ -172,9 +176,9 @@ function render(q: Query, read: number, posts: Post[], kept: Post[], qwords: Set
 
   renderSentiment(kept);
   renderTime(kept);
-  renderBars("r-terms", topTerms(texts, qwords, 20), kept.length, "posts");
+  renderBars("r-terms", topTerms(texts, qwords, 20), kept.length, TM.posts);
   const tags = topHashtags(texts, 15);
-  renderBars("r-tags", tags, kept.length, "posts");
+  renderBars("r-tags", tags, kept.length, TM.posts);
   $("r-tags-empty").hidden = tags.length > 0;
   renderCloud(topTerms(texts, qwords, 60));
   renderNetwork(wordFlows(texts, qwords, { window: 3, minCount: kept.length >= 200 ? 3 : 2, topNodes: 40, topEdges: 30 }));
@@ -183,13 +187,13 @@ function render(q: Query, read: number, posts: Post[], kept: Post[], qwords: Set
 
 function renderSentiment(kept: Post[]) {
   const groups = new Map<string, Post[]>();
-  groups.set("All matched posts", kept);
+  groups.set(TM.all, kept);
   const plats = [...new Set(kept.map((p) => p.platform))];
   if (plats.length > 1 || plats[0] !== "all") for (const pl of plats.sort()) groups.set(pl, kept.filter((p) => p.platform === pl));
   const counter = kept.filter((p) => p.type === "counter");
   if (counter.length && counter.length < kept.length) {
-    groups.set("Main matches only", kept.filter((p) => p.type !== "counter"));
-    groups.set("Counter-tag matches only", counter);
+    groups.set(TM.mainOnly, kept.filter((p) => p.type !== "counter"));
+    groups.set(TM.counterOnly, counter);
   }
   const body = $("r-sent");
   body.replaceChildren();
@@ -201,18 +205,18 @@ function renderSentiment(kept: Post[]) {
     for (const t of ["negative", "neutral", "positive"]) {
       const [p, lo, hi] = wilson(ps.filter((x) => x.tone === t).length, n);
       shares.push(p);
-      tr.append(el("td", { class: "num" }, `${pct(p)} (${pct(lo)} to ${pct(hi)})`));
+      tr.append(el("td", { class: "num" }, TM.range(p, lo, hi)));
     }
     const bar = el("td", { class: "tone-cell" });
-    const wrap = el("div", { class: "tone-bar", role: "img", "aria-label": `${pct(shares[0])} negative, ${pct(shares[1])} neutral, ${pct(shares[2])} positive` });
+    const wrap = el("div", { class: "tone-bar", role: "img", "aria-label": TM.toneBar(shares[0], shares[1], shares[2]) });
     ["neg", "neu", "pos"].forEach((c, i) => wrap.append(el("span", { class: c, style: `width:${(shares[i] * 100).toFixed(1)}%` })));
     bar.append(wrap);
     tr.append(bar);
     body.append(tr);
   }
   $("r-sent-note").textContent = kept.length < 100
-    ? `With ${fmt(kept.length)} posts the intervals are wide. A share is only clearly different from another when their intervals don't overlap.`
-    : "A share is only clearly different from another when their intervals don't overlap.";
+    ? TM.wide(kept.length)
+    : TM.overlapNote;
 }
 
 function renderTime(kept: Post[]) {
@@ -232,11 +236,11 @@ function renderTime(kept: Post[]) {
   }
   const uniq = new Map(keys.map((k) => [k, 0]));
   for (const p of dated) { const k = binKey(p.date!, bin); uniq.set(k, (uniq.get(k) ?? 0) + 1); }
-  $("r-time-bin").textContent = `Posts per ${bin}, counting duplicates, and mean tone per ${bin} (VADER compound score, from -1 to 1).`;
+  $("r-time-bin").textContent = TM.bin(TM.binName(bin));
   const W = 720, H = 220, L = 44, R = 12, T = 12, B = 40;
   const max = Math.max(...count.values(), 1);
   const bw = (W - L - R) / keys.length;
-  const vol = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Posts per ${bin}. The busiest ${bin} began ${[...count].sort((a, b) => b[1] - a[1])[0][0]} with ${max} posts.`, class: "chart" });
+  const vol = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": TM.volLabel(TM.binName(bin), [...count].sort((a, b) => b[1] - a[1])[0][0], max), class: "chart" });
   for (const f of [0, 0.5, 1]) {
     const y = T + (H - T - B) * (1 - f);
     vol.append(sv("line", { x1: L, x2: W - R, y1: y, y2: y, class: "grid-line" }), sv("text", { x: L - 6, y: y + 4, "text-anchor": "end", class: "axis" }, String(Math.round(max * f))));
@@ -250,12 +254,12 @@ function renderTime(kept: Post[]) {
     vol.append(r);
     if (i % every === 0) vol.append(sv("text", { x: L + i * bw + bw / 2, y: H - B + 18, "text-anchor": "middle", class: "axis" }, k.slice(bin === "month" ? 0 : 5)));
   });
-  const tone = sv("svg", { viewBox: `0 0 ${W} 180`, role: "img", "aria-label": `Mean tone per ${bin}`, class: "chart" });
+  const tone = sv("svg", { viewBox: `0 0 ${W} 180`, role: "img", "aria-label": TM.toneLabel(TM.binName(bin)), class: "chart" });
   const TH = 180, ty = (v: number) => T + ((TH - T - B) * (1 - v)) / 2;
   for (const v of [-1, 0, 1]) tone.append(sv("line", { x1: L, x2: W - R, y1: ty(v), y2: ty(v), class: v === 0 ? "zero-line" : "grid-line" }), sv("text", { x: L - 6, y: ty(v) + 4, "text-anchor": "end", class: "axis" }, String(v)));
   const pts = keys.map((k, i) => [L + i * bw + bw / 2, uniq.get(k) ? sum.get(k)! / uniq.get(k)! : NaN] as [number, number]).filter(([, v]) => Number.isFinite(v));
   tone.append(sv("polyline", { points: pts.map(([x, v]) => `${x.toFixed(1)},${ty(v).toFixed(1)}`).join(" "), class: "tone-line" }));
-  for (const [x, v] of pts) { const c = sv("circle", { cx: x, cy: ty(v), r: 3.5, class: "tone-dot" }); c.append(sv("title", {}, v.toFixed(2))); tone.append(c); }
+  for (const [x, v] of pts) { const c = sv("circle", { cx: x, cy: ty(v), r: 3.5, class: "tone-dot" }); c.append(sv("title", {}, m.dec(v))); tone.append(c); }
   keys.forEach((k, i) => { if (i % every === 0) tone.append(sv("text", { x: L + i * bw + bw / 2, y: TH - B + 18, "text-anchor": "middle", class: "axis" }, k.slice(bin === "month" ? 0 : 5))); });
   $("r-volume").replaceChildren(vol);
   $("r-tone-time").replaceChildren(tone);
@@ -274,7 +278,7 @@ function renderBars(id: string, rows: [string, number][], n: number, unit: strin
 
 function renderCloud(words: [string, number][]) {
   const W = 800, H = 420, cx = W / 2, cy = H / 2;
-  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Word cloud of the ${words.length} most used words. The largest is ${words[0]?.[0] ?? "none"}.`, class: "chart cloud" });
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": TM.cloud(words.length, words[0]?.[0] ?? TM.noneWord), class: "chart cloud" });
   if (!words.length) { $("r-cloud").replaceChildren(svg); return; }
   const max = words[0][1], min = words[words.length - 1][1];
   const placed: [number, number, number, number][] = [];
@@ -339,7 +343,7 @@ function renderNetwork({ nodes, flows }: { nodes: Map<string, number>; flows: Fl
     p.y = H / 2 + 10 + (p.y - (y0 + y1) / 2) * sc;
   }
   const maxC = Math.max(...flows.map((f) => f.count)), maxN = Math.max(...nodes.values());
-  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Word network with ${names.length} words and ${flows.length} arrows. The strongest arrow runs from ${flows[0].from} to ${flows[0].to}.`, class: "chart net" });
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": TM.net(names.length, flows.length, flows[0].from, flows[0].to), class: "chart net" });
   const defs = sv("defs");
   const marker = sv("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" });
   marker.append(sv("path", { d: "M0,0 L10,5 L0,10 z", class: "arrow-head" }));
@@ -367,7 +371,7 @@ function renderNetwork({ nodes, flows }: { nodes: Map<string, number>; flows: Fl
   $("r-network").replaceChildren(svg);
   $("r-flows").replaceChildren(...flows.slice(0, 10).map((f) => {
     const tr = el("tr");
-    tr.append(el("td", {}, `${f.from}, then ${f.to}`), el("td", { class: "num" }, fmt(f.count)), el("td", { class: "num" }, fmt(f.reverse)));
+    tr.append(el("td", {}, TM.flow(f.from, f.to)), el("td", { class: "num" }, fmt(f.count)), el("td", { class: "num" }, fmt(f.reverse)));
     return tr;
   }));
 }
@@ -378,14 +382,14 @@ function renderPosts(posts: Post[]) {
   $("r-posts").replaceChildren(...rows.map((p) => {
     const tr = el("tr");
     tr.append(
-      el("td", {}, p.text.length > 220 ? `${p.text.slice(0, 220)}...` : p.text),
-      el("td", {}, p.type ? `${p.type} (${p.rule})` : "off topic"),
-      el("td", {}, p.tone ? `${p.tone} (${p.score.toFixed(2)})` : ""),
+      el("td", m.lang === "en" ? {} : { lang: "en" }, p.text.length > 220 ? `${p.text.slice(0, 220)}...` : p.text),
+      el("td", {}, p.type ? `${m.w(p.type)} (${p.rule})` : m.w("off topic")),
+      el("td", {}, p.tone ? `${m.w(p.tone)} (${m.dec(p.score)})` : ""),
       el("td", { class: "num" }, String(p.copies)),
     );
     return tr;
   }));
-  $("r-posts-note").textContent = posts.length > 60 ? `The first 60 of ${fmt(posts.length)} posts, matches first. The download has them all.` : "";
+  $("r-posts-note").textContent = posts.length > 60 ? TM.first60(posts.length) : "";
 }
 
 function downloadCSV() {

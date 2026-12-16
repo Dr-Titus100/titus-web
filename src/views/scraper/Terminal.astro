@@ -1,0 +1,235 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import PromoVideo from "../../components/PromoVideo.astro";
+import { u } from "../../lib/url";
+import skills from "../../data/skills.generated.json";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/terminal.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const skill = skills["titus-scraper"];
+const files = A<any>("files");
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title={R("title")} current="scraper" image="/og/titus-scraper.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="terminal" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href="#video" set:html={R("k4")}></a>
+        <a class="btn" href={L("/tools/titus-scraper/plan/")} set:html={R("k5")}></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" set:html={R("k6")}></p>
+        <h2 class="h2" set:html={R("k7")}></h2>
+        <p class="lead" set:html={R("k8")}></p>
+      </div>
+      <PromoVideo name="titus-scraper-live-demo" label={R("a1")} length="6 minutes 30 seconds" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k9")}></h2>
+      </div>
+      <ul class="figure-list">
+        <li set:html={R("k10")}></li>
+        <li set:html={R("k11")}></li>
+        <li set:html={R("k12")}></li>
+        <li set:html={R("k13")}></li>
+        <li set:html={R("k14")}></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k15")}></h2>
+        <p class="lead" set:html={R("k16")}></p>
+      </div>
+      <ol class="steps sc-steps term">
+        <li>
+          <h3 class="h3" set:html={R("k17")}></h3>
+          <p class="muted" set:html={R("k18")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k19")}></span><button class="btn btn-small" type="button" data-copy-from="#s1" set:html={R("k20")}></button></div>
+            <pre><code id="s1">git clone {skill.repoUrl}.git
+cd titus-scraper
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+          </div>
+          <p class="small muted" set:html={R("k21")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k22")}></h3>
+          <p class="muted" set:html={R("k23")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k24")}></span><button class="btn btn-small" type="button" data-copy-from="#s2" set:html={R("k25")}></button></div>
+            <pre><code id="s2">python3 skills/titus-scraper/scripts/titus_scraper.py selftest --data runs/selftest</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k26")}></h3>
+          <p class="muted" set:html={R("k27")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k28")}></span><button class="btn btn-small" type="button" data-copy-from="#s3" set:html={R("k29")}></button></div>
+            <pre><code id="s3">alias ts="python3 skills/titus-scraper/scripts/titus_scraper.py"
+export TITUS_SCRAPER_CONTACT="you@example.org"</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k30")}></h3>
+          <p class="muted" set:html={R("k31")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k32")}></span><button class="btn btn-small" type="button" data-copy-from="#s4" set:html={R("k33")}></button></div>
+            <pre><code id="s4">export BSKY_HANDLE="you.bsky.social"
+export BSKY_APP_PASSWORD="your-app-password"
+ts check</code></pre>
+          </div>
+          <p class="small muted" set:html={R("k34")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k35")}></h3>
+          <p class="muted" set:html={R("k36")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k37")}></span><button class="btn btn-small" type="button" data-copy-from="#s5" set:html={R("k38")}></button></div>
+            <pre><code id="s5">Q=(--type hashtag --value BlackLivesMatter --alias "#BLM" --counter "#AllLivesMatter" --exclude "bureau of land management")
+P=(--platforms bluesky,mastodon,gdelt,sitemaps --site ghanaweb.com)
+W=(--since 2026-05-01 --until 2026-11-01)
+
+ts init "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --approve gdelt,mastodon,bluesky --reviewer "Your Name" \
+  --ethics exempt --ethics-ref "University IRB, exemption 2026-123, 2026-11-10" --data runs/blm</code></pre>
+          </div>
+          <p class="small muted" set:html={R("k39")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k40")}></h3>
+          <p class="muted" set:html={R("k41")}></p>
+          <p class="small muted" set:html={R("k42")}></p>
+          <p class="small muted" set:html={R("k43")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k44")}></h3>
+          <p class="muted" set:html={R("k45")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k46")}></span><button class="btn btn-small" type="button" data-copy-from="#s7" set:html={R("k47")}></button></div>
+            <pre><code id="s7">ts collect "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --data runs/blm --dry-run
+ts policy-audit --data runs/blm</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k48")}></h3>
+          <p class="muted" set:html={R("k49")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k50")}></span><button class="btn btn-small" type="button" data-copy-from="#s8" set:html={R("k51")}></button></div>
+            <pre><code id="s8">ts collect "$&#123;Q[@]&#125;" "$&#123;P[@]&#125;" "$&#123;W[@]&#125;" --max-posts 2000 --data runs/blm</code></pre>
+          </div>
+          <p class="small muted" set:html={R("k52")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k53")}></h3>
+          <p class="muted" set:html={R("k54")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k55")}></span><button class="btn btn-small" type="button" data-copy-from="#s9" set:html={R("k56")}></button></div>
+            <pre><code id="s9">ts audit "$&#123;Q[@]&#125;" "$&#123;W[@]&#125;" --data runs/blm</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k57")}></h3>
+          <p class="muted" set:html={R("k58")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k59")}></span><button class="btn btn-small" type="button" data-copy-from="#s10" set:html={R("k60")}></button></div>
+            <pre><code id="s10">ts analyze "$&#123;Q[@]&#125;" "$&#123;W[@]&#125;" --stance-target "the Black Lives Matter movement" --data runs/blm</code></pre>
+          </div>
+          <p class="small muted" set:html={R("k61")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k62")}></h3>
+          <p class="muted" set:html={R("k63")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k64")}></span><button class="btn btn-small" type="button" data-copy-from="#s11" set:html={R("k65")}></button></div>
+            <pre><code id="s11">ts sample --data runs/blm --tasks stance,sentiment --n 300
+ts agree  --data runs/blm --tasks stance,sentiment
+ts score  --data runs/blm --tasks stance,sentiment</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k66")}></h3>
+          <p class="muted" set:html={R("k67")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k68")}></span><button class="btn btn-small" type="button" data-copy-from="#s12" set:html={R("k69")}></button></div>
+            <pre><code id="s12">ts compare --runs runs/blm runs/maga --labels "Black Lives Matter" "Make America Great Again" --data runs/blm-vs-maga</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k70")}></h3>
+          <p class="muted" set:html={R("k71")}></p>
+          <p class="small muted" set:html={R("k72")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k73")}></span><button class="btn btn-small" type="button" data-copy-from="#s13" set:html={R("k74")}></button></div>
+            <pre><code id="s13">ts digest --data runs/blm</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k75")}></h3>
+          <p class="muted" set:html={R("k76")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k77")}></span><button class="btn btn-small" type="button" data-copy-from="#s14" set:html={R("k78")}></button></div>
+            <pre><code id="s14">ts recheck --data runs/blm
+ts report  --data runs/blm --blog runs/blm/outputs/blog.md --format pdf,docx</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k79")}></h3>
+          <p class="muted" set:html={R("k80")}></p>
+          <div class="copy-block">
+            <div class="copy-head"><span set:html={R("k81")}></span><button class="btn btn-small" type="button" data-copy-from="#s15" set:html={R("k82")}></button></div>
+            <pre><code id="s15">ts export --data runs/blm
+ts purge  --data runs/blm --author someone.bsky.social
+ts purge  --data runs/blm --expired</code></pre>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k83")}></h2>
+        <p class="lead" set:html={R("k84")}></p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col" set:html={R("k85")}></th><th scope="col" set:html={R("k86")}></th></tr></thead>
+          <tbody>
+            {files.map(([f, d]) => <tr><td><code>{f}</code></td><td>{d}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" set:html={R("k87")}></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .term > li { margin-bottom: 40px; }
+  .term .copy-block { margin: 12px 0; }
+</style>

@@ -34,7 +34,9 @@ const pages = [
 
 // The pages that also exist in Spanish and French.
 const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/",
-  "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/"];
+  "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/",
+  "tools/titus-scraper/", "tools/titus-scraper/how-to-use/", "tools/titus-scraper/terminal/", "tools/titus-scraper/plan/",
+  "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/"];
 pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
 
 function collectErrors(page: Page) {
@@ -167,6 +169,49 @@ test("the video has Spanish subtitles only on the Spanish page, and the transcri
   await page.goto("fr/tools/titus-humanizer/");
   await expect(page.locator("video track")).toHaveAttribute("srclang", "fr");
   await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Présentation");
+});
+
+test("Spanish Try it runs on the sample posts and reports in Spanish", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("es/tools/titus-scraper/try/");
+  await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Pruébalo");
+  await page.getByRole("button", { name: "Cargar las publicaciones de ejemplo" }).click();
+  await expect(page.locator("#run-status")).toHaveText("Listo. 30 de 33 publicaciones coinciden con la búsqueda.");
+  await expect(page.locator("#r-summary")).toContainText("18Coincidencias por hashtag");
+  await expect(page.locator("#r-sent tr").first()).toContainText("30%");
+  await expect(page.locator("#r-flows tr").first()).toContainText("harbour, después road");
+  await expect(page.locator("#r-posts td[lang=en]").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("French Plan a study writes the checklist, the request and the worked study in French", async ({ page }) => {
+  await page.goto("fr/tools/titus-scraper/plan/");
+  await expect(page.locator("#plan-commands")).toContainText("--approve gdelt,mastodon,bluesky");
+  await expect(page.locator("#plan-prompt")).toContainText(/^Utilise titus-scraper pour étudier #BlackLivesMatter/);
+  await page.locator('input[name="p-platform"][value="reddit"]').check();
+  await expect(page.locator("#plan-todo")).toContainText("Reddit for Researchers");
+  await expect(page.locator("#plan-todo")).toContainText("Reddit demande REDDIT_CLIENT_ID");
+  await expect(page.locator("#st-types")).toHaveText("Sur les 30 publications gardées, 18 correspondent à un hashtag, 7 à une expression et 5 à un contre-hashtag.");
+  await expect(page.locator("#st-hyp")).toContainText(/^Parmi les publications avec #CityBikeLanes/);
+  await page.locator("#st-compare").selectOption({ index: 1 });
+  await expect(page.locator("#st-null")).toContainText("avant et après l'ouverture");
+  await expect(page.locator("#st-h1-out")).toContainText("intervalle à 95 %");
+  await expect(page.locator("#st-findings")).toContainText("La recherche a renvoyé 34 publications.");
+});
+
+test("the Scraper videos have Spanish and French subtitles on those pages only", async ({ page }) => {
+  for (const path of ["tools/titus-scraper/", "tools/titus-scraper/terminal/"]) {
+    await page.goto(path);
+    await expect(page.locator("video track")).toHaveCount(0);
+    for (const lang of ["es", "fr"]) {
+      await page.goto(`${lang}/${path}`);
+      await expect(page.locator("video track")).toHaveAttribute("srclang", lang);
+      const vtt = await page.request.get(await page.locator("video track").getAttribute("src") as string);
+      expect(vtt.status()).toBe(200);
+    }
+  }
+  await page.goto("es/tools/titus-scraper/terminal/");
+  await expect(page.locator("#transcript .transcript-body")).toContainText("Hola, soy Titus. Esto es titus-scraper,");
 });
 
 // The comments section is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers

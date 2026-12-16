@@ -1,6 +1,7 @@
 // The Plan a study tab: turns a short form into the titus-scraper commands for a whole study, a list of
 // what to approve and which keys to set, and a plain request to paste into Claude. Nothing is sent anywhere.
 import { splitList } from "./query";
+import { msgs } from "../../i18n/scraper/msgs";
 
 const KEYS: Record<string, string[]> = {
   bluesky: ["BSKY_HANDLE", "BSKY_APP_PASSWORD"],
@@ -10,16 +11,9 @@ const KEYS: Record<string, string[]> = {
   reddit: ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET", "REDDIT_USER_AGENT"],
 };
 const PRESET = ["gdelt", "mastodon", "bluesky"];
-const RESTRICTED: Record<string, string> = {
-  reddit: "Reddit: research use needs approval through Reddit for Researchers. Set basis to platform and put its reference in approval_ref. Its items stay out of the models and what Claude reads. Reddit starts removing Data API access on 12 January 2027.",
-  youtube: "YouTube: set basis to ethics or platform and put the name of whoever approved this use in approval_ref. The tool deletes YouTube items 30 days after collection, and the tone, stance and topic models skip them unless YouTube itself approves the youtube-metrics row.",
-  guardian: "The Guardian API: only under a written licence from the Guardian that allows this study. Set basis to licence and name the licence in approval_ref. Its items stay out of the models and what Claude reads. Guardian items are deleted 24 hours after collection.",
-  nytimes: "The New York Times API: set basis to ethics or licence and put the name of whoever approved this use in approval_ref. Its terms forbid using the content to train AI, so NYT items stay out of what Claude reads.",
-};
-const NAMES: Record<string, string> = {
-  bluesky: "Bluesky", mastodon: "Mastodon", youtube: "YouTube", reddit: "Reddit",
-  gdelt: "GDELT", nytimes: "The New York Times API", guardian: "The Guardian API", news: "world news outlets", blogs: "blogs",
-};
+const m = msgs();
+const NAMES = m.plan.names;
+const cap = (t: string) => (m.lang === "en" ? t : t.charAt(0).toUpperCase() + t.slice(1));
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 // Quote a value for bash when it needs it.
@@ -51,7 +45,7 @@ function build() {
   const countries = [...$<HTMLSelectElement>("p-country").selectedOptions].map((o) => o.value);
   const sites = splitList($("p-sites").value);
   const maxPosts = $("p-max").value.trim();
-  const reviewer = $("p-reviewer").value.trim() || "Your Name";
+  const reviewer = $("p-reviewer").value.trim() || m.plan.reviewer;
   const ethics = $<HTMLSelectElement>("p-ethics").value;
   const ethicsRef = $("p-ethics-ref").value.trim();
   const formats = [...document.querySelectorAll<HTMLInputElement>('input[name="p-format"]:checked')].map((c) => c.value);
@@ -64,11 +58,11 @@ function build() {
   const out = $<HTMLElement>("plan-commands");
   const warn = $<HTMLElement>("plan-warn");
   const notes: string[] = [];
-  if (!value) notes.push(kind === "user" ? "Type the account to study, such as user@mastodon.social." : `Type the ${kind} to study.`);
-  if (!platforms.length) notes.push("Pick at least one source.");
-  if (platforms.includes("news") && !countries.length && !sites.length) notes.push("World news needs at least one country or site.");
-  if (since && until && since > until) notes.push("The start date is after the end date.");
-  if (kind === "user" && !why) notes.push("A study of one account needs a reason it is a public figure, organisation or outlet.");
+  if (!value) notes.push(kind === "user" ? m.plan.typeUser : m.plan.typeKind(m.plan.kinds[kind] ?? kind));
+  if (!platforms.length) notes.push(m.plan.pickSource);
+  if (platforms.includes("news") && !countries.length && !sites.length) notes.push(m.plan.newsNeeds);
+  if (since && until && since > until) notes.push(m.plan.dates);
+  if (kind === "user" && !why) notes.push(m.plan.why);
   warn.textContent = notes.join(" ");
   warn.hidden = !notes.length;
 
@@ -117,34 +111,20 @@ function build() {
   const todo = $<HTMLElement>("plan-todo");
   todo.replaceChildren();
   const li = (t: string) => { const e = document.createElement("li"); e.textContent = t; todo.append(e); };
-  if (ethics === "pending") li("collect stops until the ethics review is recorded as approved, exempt or not-human-subjects, with a reference. Rerun init with --ethics when the decision arrives.");
-  else if (!ethicsRef) li("Add the ethics reference: the board, the number and the date, or who decided and when. Never make one up.");
-  if (presets.length) li(`init writes ready-made approvals for ${presets.map((p) => NAMES[p]).join(", ")}, with basis=operator and the conditions that come with them. Each approval ends 365 days after its date_checked.`);
-  if (platforms.includes("mastodon")) li("Mastodon: each server has its own row, and --approve mastodon approves the four default servers. Posts count in the figures but stay out of what Claude reads unless you run digest --include-mastodon.");
+  if (ethics === "pending") li(m.plan.pending);
+  else if (!ethicsRef) li(m.plan.addRef);
+  if (presets.length) li(m.plan.presets(presets.map((p) => NAMES[p])));
+  if (platforms.includes("mastodon")) li(m.plan.mastodon);
   for (const p of manual) {
     if (p === "news") continue;
-    li(RESTRICTED[p] ?? `${NAMES[p] ?? p}: read its terms and approve its row by hand, with basis=operator for your own reading.`);
+    li(m.plan.restricted[p] ?? m.plan.manual(cap(NAMES[p] ?? p)));
   }
-  if (platforms.includes("news")) {
-    const n = countries.length ? ` for ${countries.join(", ")}` : "";
-    li(`World news: init lists the news source and each outlet${n} as rows. Approve the news row and the outlets whose terms you have read. robots.txt is not permission. Headlines-only outlets and outlets whose AI use is unknown stay out of what Claude reads, and the Sources tab marks each one.`);
-  }
-  for (const p of platforms) if (KEYS[p]) li(`${NAMES[p]} needs ${KEYS[p].join(" and ")}. Without it, the run skips ${NAMES[p]} and says so in access_report.md.`);
+  if (platforms.includes("news")) li(m.plan.news(countries));
+  for (const p of platforms) if (KEYS[p]) li(m.plan.keys(cap(NAMES[p]), KEYS[p]));
 
   // The plain request for Claude.
   const srcNames = platforms.filter((p) => p !== "news" || !countries.length).map((p) => NAMES[p] ?? p);
-  const what = kind === "user" ? `the public account ${value || "ACCOUNT"}` : kind === "topic" ? `the topic "${value || "TOPIC"}"` : `${value || "#HASHTAG"}`;
-  const parts = [`Use titus-scraper to study ${what}`];
-  if (aliases.length) parts.push(`, including ${aliases.join(", ")}`);
-  parts.push(` on ${srcNames.join(", ") || "the default sources"}`);
-  if (platforms.includes("news") && countries.length) parts.push(` and the news outlets of ${countries.join(", ")}`);
-  if (platforms.includes("news") && sites.length) parts.push(`${countries.length ? " plus" : " and the news sites"} ${sites.join(", ")}`);
-  parts.push(` from ${since} to ${until}.`);
-  if (counter.length) parts.push(` Keep ${counter.join(", ")} as ${counter.length > 1 ? "counter-tags" : "a counter-tag"} and report ${counter.length > 1 ? "them" : "it"} apart.`);
-  if (exclude.length) parts.push(` Drop posts that mention ${exclude.map((x) => `"${x}"`).join(" or ")}, which are false matches.`);
-  if (maxPosts) parts.push(` I need about ${maxPosts} posts in total.`);
-  if (stance) parts.push(` Measure stance toward ${stance}.`);
-  parts.push(ethics === "pending" ? " The ethics review is still pending." : ` The study is ${ethics === "not-human-subjects" ? "not human-subjects research" : ethics}${ethicsRef ? ` (${ethicsRef})` : ""}.`);
-  parts.push(` Give me the report as ${(formats.length ? formats : ["pdf"]).map((f) => f.toUpperCase()).join(" and ")}${full ? ", with the full analysis report" : ""}.`);
-  $<HTMLElement>("plan-prompt").textContent = parts.join("");
+  const news = platforms.includes("news");
+  const ask = m.plan.ask({ kind, value, aliases, sources: srcNames, countries: news ? countries : [], sites: news ? sites : [], since, until, counter, exclude, maxPosts, stance, ethics, ethicsRef, formats, full });
+  $<HTMLElement>("plan-prompt").textContent = ask;
 }
