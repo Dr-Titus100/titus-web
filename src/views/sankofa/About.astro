@@ -1,0 +1,74 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import PromoVideo from "../../components/PromoVideo.astro";
+import { u } from "../../lib/url";
+import { game, version } from "../../data/sankofa-snake";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/sankofa/text";
+import all from "../../i18n/sankofa/about.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const app = {
+  "@type": "VideoGame",
+  name: "Sankofa Snake",
+  description: R("appDescription"),
+  inLanguage: lang,
+  url: new URL(L("/games/sankofa-snake/"), Astro.site).href,
+  applicationCategory: "GameApplication",
+  gamePlatform: "Web browser",
+  softwareVersion: version,
+  license: `${game.repoUrl}/blob/main/LICENSE`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Titus Nyarko Nde", url: new URL(u("/about/"), Astro.site).href },
+  sameAs: [game.repoUrl],
+};
+---
+<Base lang={lang} title={R("title")} current="sankofa-snake" image="/og/sankofa-snake.png" imageAlt={R("imageAlt")} jsonLd={app} description={R("description")}>
+  <ToolNav slot="subnav" tool="sankofa-snake" current="about" />
+
+  <section class="hero game-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={L("/games/sankofa-snake/play/")} set:html={R("k4")}></a>
+        <a class="btn" href={L("/games/sankofa-snake/how-to-play/")} set:html={R("k5")}></a>
+        <a class="btn" href={L("/games/sankofa-snake/play/#reviews")} set:html={R("k6")}></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-text game-about">
+      <h2 class="h2" set:html={R("k7")}></h2>
+      <p set:html={R("k8")}></p>
+      <p set:html={R("k9")}></p>
+      <p set:html={R("k10")}></p>
+      <p set:html={R("k11")}></p>
+      <p set:html={R("k12")}></p>
+      <p set:html={R("k13")}></p>
+      <p set:html={R("k14")}></p>
+    </div>
+  </section>
+
+  <section class="section" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k15")}></h2>
+      </div>
+      <PromoVideo name="sankofa-snake-live-demo" label={R("videoLabel")} length="2 minutes 53 seconds" />
+    </div>
+  </section>
+</Base>
+<style>
+  .english-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+  .game-hero { padding-bottom: 48px; }
+  .game-about p { font-size: 19px; line-height: 1.55; margin: 20px 0 0; }
+  .game-about h2 { margin-bottom: 8px; }
+</style>

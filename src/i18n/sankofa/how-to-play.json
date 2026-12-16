@@ -1,0 +1,32 @@
+{
+ "en": {
+  "k1": "How to play",
+  "k2": "This page has the controls and rules for every level and way to play. The switches at the bottom turn the game's sound and vibration off or on.",
+  "k3": "This page needs JavaScript to show the rules.",
+  "k4": "Play the game",
+  "title": "How to play Sankofa Snake",
+  "imageAlt": "The Sankofa bird logo next to the Ocean level of Sankofa Snake, where a snake of kente blocks swims toward a cowrie shell between ocean currents",
+  "description": "This page explains the controls of Sankofa Snake, the nine levels, power-ups, currents, stars, the daily challenge, free play, practice and the sound and vibration switches.",
+  "englishNote": ""
+ },
+ "es": {
+  "title": "Cómo jugar a Sankofa Snake",
+  "imageAlt": "El logotipo del pájaro Sankofa junto al nivel del Océano de Sankofa Snake, donde una serpiente de bloques de kente nada hacia un cauri entre corrientes marinas",
+  "description": "Esta página explica los controles de Sankofa Snake, los nueve niveles, los potenciadores, las corrientes, las estrellas, el desafío diario, el juego libre, la práctica y los interruptores del sonido y la vibración.",
+  "englishNote": "Las reglas de abajo vienen del propio juego, que está en inglés por ahora.",
+  "k1": "Cómo jugar",
+  "k2": "Esta página tiene los controles y las reglas de cada nivel y de cada forma de jugar. Los interruptores de abajo apagan o encienden el sonido y la vibración del juego.",
+  "k3": "Esta página necesita JavaScript para mostrar las reglas.",
+  "k4": "Jugar"
+ },
+ "fr": {
+  "title": "Comment jouer à Sankofa Snake",
+  "imageAlt": "Le logo de l'oiseau Sankofa à côté du niveau de l'Océan de Sankofa Snake, où un serpent de blocs de kente nage vers un cauri entre des courants marins",
+  "description": "Cette page explique les commandes de Sankofa Snake, les neuf niveaux, les bonus, les courants, les étoiles, le défi du jour, le jeu libre, l'entraînement et les interrupteurs du son et des vibrations.",
+  "englishNote": "Les règles ci-dessous viennent du jeu lui-même, qui est en anglais pour l'instant.",
+  "k1": "Comment jouer",
+  "k2": "Cette page présente les commandes et les règles de chaque niveau et de chaque façon de jouer. Les interrupteurs en bas coupent ou rétablissent le son et les vibrations du jeu.",
+  "k3": "Cette page a besoin de JavaScript pour afficher les règles.",
+  "k4": "Jouer"
+ }
+}

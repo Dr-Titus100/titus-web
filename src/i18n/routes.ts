@@ -14,6 +14,7 @@ export const translated = new Set([
   "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/",
   "/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/",
   "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/",
+  "/games/sankofa-snake/", "/games/sankofa-snake/play/", "/games/sankofa-snake/how-to-play/", "/games/sankofa-snake/teaching/",
 ]);
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -33,9 +34,10 @@ export function langOf(pathname: string): Lang {
 }
 
 // The path of an English page in the given language, falling back to English when the page has
-// no translation yet. A hash such as #contact stays on the end.
+// no translation yet. A query such as ?seed=1 and a hash such as #contact stay on the end.
 export function inLang(lang: Lang, path: string): string {
-  const [p, hash = ""] = path.split("#");
+  const [rest, hash = ""] = path.split("#");
+  const [p, query = ""] = rest.split("?");
   const target = lang === "en" || !translated.has(p) ? p : `/${lang}${p}`;
-  return target + (hash ? `#${hash}` : "");
+  return target + (query ? `?${query}` : "") + (hash ? `#${hash}` : "");
 }

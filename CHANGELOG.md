@@ -4,6 +4,9 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The four Sankofa Snake pages (About the game, Play game, How to play and Teaching) are also in Spanish and French. The game's own screens and the review form stay in English for now, and each page says so.
+- The Teaching page has its six lessons, questions, answers and projects in Spanish and French for all three programming languages. The code, file names and code comments stay in English. The browser labs write their messages and the daily challenge in the page's language.
+- The Sankofa Snake live demo has Spanish and French subtitles, which turn on only on those pages.
 - The seven Scraper pages (Overview, How to use, Terminal, Plan a study, Try it, Sources and Install) are also in Spanish and French. Each says the tool analyses English posts and news. Commands, code, the sample posts and the text from the tool's policy files stay in English.
 - Try it and Plan a study write their results, checks, worked study and request for Claude in the page's language. Spanish and French pages write decimals with a comma.
 - The Scraper tour and the live demo have Spanish and French subtitles, which turn on only on those pages, and the transcripts follow the page's language.
