@@ -4,6 +4,10 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The blog list, the tag filter, the post pages and the comment form are also in Spanish and French. A post without a translation yet stays in English on those lists, with a label that says so, and links to the English post. The tag in the address stays the same in every language, so a filtered list survives a switch of language.
+- The 15 newest posts are in Spanish and French, from "Your next coworker may be AI" to the titus-scraper release post. The sources they cite stay in English, and each post says so. Comments on a translated post are the same thread as on the English post.
+- Each language has its own RSS feed. The English feed at /rss.xml lists every post, and /es/rss.xml and /fr/rss.xml list the posts in those languages.
+- The Spanish and French home pages and site maps show the translated post titles. The Spanish and French Tools pages no longer say the tool pages are in English only.
 - The four Sankofa Snake pages (About the game, Play game, How to play and Teaching) are also in Spanish and French. The game's own screens and the review form stay in English for now, and each page says so.
 - The Teaching page has its six lessons, questions, answers and projects in Spanish and French for all three programming languages. The code, file names and code comments stay in English. The browser labs write their messages and the daily challenge in the page's language.
 - The Sankofa Snake live demo has Spanish and French subtitles, which turn on only on those pages.

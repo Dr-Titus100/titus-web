@@ -13,13 +13,20 @@
 // page and hides nothing by itself.
 import { u } from "../lib/url";
 import { commentsTurnstileKey } from "../data/profile";
-interface Props { post: string; review?: { favorites: { id: string; label: string }[] } }
+import { commentWords } from "../i18n/comments";
+import { inLang, locales, type Lang } from "../i18n/routes";
+interface Props { post: string; review?: { favorites: { id: string; label: string }[] }; lang?: Lang }
 const { post, review } = Astro.props;
+// Reviews are always in English. Blog comments follow the page's language.
+const lang: Lang = review ? "en" : Astro.props.lang ?? "en";
 const noun = review ? "review" : "comment";
+const words = lang === "en" ? {} : commentWords[lang];
+const s = (key: string, en: string) => (words as Record<string, string>)[key] ?? en;
+const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#posting-rules"))).replace("%privacy%", u(inLang(lang, "/privacy/#comments")));
 ---
-<section class={review ? "comments reviews" : "comments"} id={review ? "reviews" : "comments"} aria-labelledby="comments-title" data-post={post} data-api={u("/api/comments")}
+<section class={review ? "comments reviews" : "comments"} id={review ? "reviews" : "comments"} aria-labelledby="comments-title" data-post={post} data-api={u("/api/comments")} data-locale={locales[lang]} data-words={lang === "en" ? undefined : JSON.stringify(words)}
   data-review={review ? JSON.stringify(Object.fromEntries(review.favorites.map((f) => [f.id, f.label]))) : undefined}>
-  <h2 class="comments-title" id="comments-title">{review ? "Community reviews" : "Comments"}<span id="cm-count"></span></h2>
+  <h2 class="comments-title" id="comments-title">{review ? "Community reviews" : s("title", "Comments")}<span id="cm-count"></span></h2>
   {review && <p class="small muted rv-intro">Ratings and reviews from players on this website.</p>}
   {review && (
     <div class="rv-summary" id="rv-summary" hidden>
@@ -34,14 +41,14 @@ const noun = review ? "review" : "comment";
       <button type="button" class="rv-sort-btn" data-sort="lowest" aria-pressed="false">Lowest rated</button>
     </div>
   )}
-  <p class="small muted" id="cm-status" role="status" aria-live="polite">{review ? "Loading reviews..." : "Loading comments..."}</p>
+  <p class="small muted" id="cm-status" role="status" aria-live="polite">{review ? "Loading reviews..." : s("loading", "Loading comments...")}</p>
   <ol class="cm-list" id="cm-list"></ol>
 
   <form class="card cm-form" id="comment-form" data-sitekey={commentsTurnstileKey} novalidate>
-    <h3 class="cm-form-title" id="cm-form-title">{review ? "Rate the game" : "Leave a comment"}</h3>
-    <p class="small cm-replying" id="cm-replying" hidden>Replying to <strong id="cm-replying-name"></strong>. <button type="button" class="cm-link" id="cm-cancel-reply">Cancel reply</button></p>
+    <h3 class="cm-form-title" id="cm-form-title">{review ? "Rate the game" : s("formTitle", "Leave a comment")}</h3>
+    <p class="small cm-replying" id="cm-replying" hidden>{s("replyingTo", "Replying to")} <strong id="cm-replying-name"></strong>. <button type="button" class="cm-link" id="cm-cancel-reply">{s("cancelReply", "Cancel reply")}</button></p>
     <div class="field">
-      <label for="cm-name">Your name</label>
+      <label for="cm-name">{s("yourName", "Your name")}</label>
       <input type="text" id="cm-name" name="name" autocomplete="name" required maxlength="60" />
     </div>
     {review && (
@@ -63,17 +70,20 @@ const noun = review ? "review" : "comment";
       </div>
     )}
     <div class="field">
-      <label for="cm-body" id="cm-body-label">{review ? "Your review (optional)" : "Your comment"}</label>
+      <label for="cm-body" id="cm-body-label">{review ? "Your review (optional)" : s("yourComment", "Your comment")}</label>
       <textarea id="cm-body" name="body" required={!review} maxlength="3000"></textarea>
     </div>
     <input type="checkbox" name="trap" class="cm-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <div class="cm-check" id="cm-check"></div>
-    <p class="small cm-agree" id="cm-agree">By posting, you agree to the <a href={u("/terms/#posting-rules")}>posting rules</a> and confirm you're 13 or older.</p>
+    {lang === "en"
+      ? <p class="small cm-agree" id="cm-agree">By posting, you agree to the <a href={u("/terms/#posting-rules")}>posting rules</a> and confirm you're 13 or older.</p>
+      : <p class="small cm-agree" id="cm-agree" set:html={links(s("agree", ""))} />}
     <div class="btn-row">
-      <button class="btn" type="submit" id="cm-send">{review ? "Post review" : "Post comment"}</button>
+      <button class="btn" type="submit" id="cm-send">{review ? "Post review" : s("post", "Post comment")}</button>
       <span class="small muted" id="cm-form-status" role="status" aria-live="polite"></span>
     </div>
-    <p class="small muted cm-note">{commentsTurnstileKey ? `Your ${noun} shows up here as soon as you post it. I read every one and remove spam.` : `I read every ${noun} before it shows up here.`} The site keeps your name, your {review ? "rating, your review" : "comment"} and the time in a Cloudflare database. It doesn't ask for your email and doesn't store your IP address. The <a href={u("/privacy/#comments")}>Privacy page</a> has the details.</p>
+    {lang !== "en" && <p class="small muted cm-note" set:html={`${commentsTurnstileKey ? s("noteQuick", "") : s("noteWait", "")} ${links(s("noteKeep", ""))}`} />}
+    {lang === "en" && <p class="small muted cm-note">{commentsTurnstileKey ? `Your ${noun} shows up here as soon as you post it. I read every one and remove spam.` : `I read every ${noun} before it shows up here.`} The site keeps your name, your {review ? "rating, your review" : "comment"} and the time in a Cloudflare database. It doesn't ask for your email and doesn't store your IP address. The <a href={u("/privacy/#comments")}>Privacy page</a> has the details.</p>}
   </form>
 </section>
 
@@ -163,6 +173,10 @@ const noun = review ? "review" : "comment";
     const favorites: Record<string, string> | null = box.dataset.review ? JSON.parse(box.dataset.review) : null;
     const review = favorites !== null;
     const noun = review ? "review" : "comment";
+    // On a Spanish or French post, the words come from src/i18n/comments.ts. English is the fallback.
+    const words: Record<string, string> = box.dataset.words ? JSON.parse(box.dataset.words) : {};
+    const t = (key: string, en: string, vars: Record<string, string | number> = {}) =>
+      (words[key] ?? en).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
     const list = document.getElementById("cm-list")!;
     const count = document.getElementById("cm-count")!;
     const status = document.getElementById("cm-status")!;
@@ -178,13 +192,13 @@ const noun = review ? "review" : "comment";
     const favoriteBox = document.getElementById("rv-favorite");
     // Why a reader can report a comment. The Worker accepts these ids only.
     const REASONS: [string, string][] = [
-      ["spam", "Spam or advertising"],
-      ["rude", "Rude, hateful or bullying"],
-      ["personal", "Shares someone's personal information"],
-      ["other", "Something else that breaks the posting rules"],
+      ["spam", t("spam", "Spam or advertising")],
+      ["rude", t("rude", "Rude, hateful or bullying")],
+      ["personal", t("personal", "Shares someone's personal information")],
+      ["other", t("other", "Something else that breaks the posting rules")],
     ];
     const say = (text: string, kind = "") => { formStatus.textContent = text; formStatus.className = `small muted ${kind}`; };
-    const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const day = (iso: string) => new Date(iso).toLocaleDateString(box.dataset.locale || "en-US", { year: "numeric", month: "long", day: "numeric" });
 
     // The one form writes both comments and replies. Reply buttons switch it to a reply. A reply to a
     // review has no rating, so the rating and favorite fields hide while replying.
@@ -193,8 +207,8 @@ const noun = review ? "review" : "comment";
       replyTo = c ? c.id : null;
       replyingName.textContent = c ? c.name : "";
       replying.hidden = !c;
-      formTitle.textContent = c ? "Write a reply" : review ? "Rate the game" : "Leave a comment";
-      send.textContent = c ? "Post reply" : review ? "Post review" : "Post comment";
+      formTitle.textContent = c ? t("writeReply", "Write a reply") : review ? "Rate the game" : t("formTitle", "Leave a comment");
+      send.textContent = c ? t("postReply", "Post reply") : review ? "Post review" : t("post", "Post comment");
       if (review) {
         ratingBox!.hidden = Boolean(c);
         favoriteBox!.hidden = Boolean(c);
@@ -232,7 +246,7 @@ const noun = review ? "review" : "comment";
       if (c.author) {
         const badge = document.createElement("span");
         badge.className = "cm-badge";
-        badge.textContent = "Author";
+        badge.textContent = t("author", "Author");
         meta.append(badge);
       }
       const when = document.createElement("time");
@@ -250,8 +264,8 @@ const noun = review ? "review" : "comment";
         body.textContent = c.body;
         li.append(body);
       }
-      const reply = Object.assign(document.createElement("button"), { type: "button", className: "cm-link cm-reply-btn", textContent: "Reply" });
-      reply.setAttribute("aria-label", `Reply to ${c.name}`);
+      const reply = Object.assign(document.createElement("button"), { type: "button", className: "cm-link cm-reply-btn", textContent: t("reply", "Reply") });
+      reply.setAttribute("aria-label", t("replyTo", `Reply to ${c.name}`, { name: c.name }));
       reply.addEventListener("click", () => {
         setReply(c);
         form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -260,8 +274,8 @@ const noun = review ? "review" : "comment";
       li.append(reply);
       // Titus's own comments have no Report link.
       if (!c.author) {
-        const report = Object.assign(document.createElement("button"), { type: "button", className: "cm-link cm-report-btn", textContent: "Report" });
-        report.setAttribute("aria-label", `Report ${c.name}'s ${c.parent ? "reply" : noun}`);
+        const report = Object.assign(document.createElement("button"), { type: "button", className: "cm-link cm-report-btn", textContent: t("report", "Report") });
+        report.setAttribute("aria-label", t(c.parent ? "reportReply" : "reportComment", `Report ${c.name}'s ${c.parent ? "reply" : noun}`, { name: c.name }));
         report.setAttribute("aria-expanded", "false");
         report.addEventListener("click", () => openReport(c, report));
         li.append(report);
@@ -285,7 +299,7 @@ const noun = review ? "review" : "comment";
       box.className = "cm-report";
       box.noValidate = true;
       const set = document.createElement("fieldset");
-      set.append(Object.assign(document.createElement("legend"), { textContent: `Why are you reporting this ${c.parent ? "reply" : noun}?` }));
+      set.append(Object.assign(document.createElement("legend"), { textContent: t(c.parent ? "whyReply" : "whyComment", `Why are you reporting this ${c.parent ? "reply" : noun}?`) }));
       for (const [id, label] of REASONS) {
         const l = document.createElement("label");
         const r = Object.assign(document.createElement("input"), { type: "radio", name: "reason", value: id });
@@ -294,8 +308,8 @@ const noun = review ? "review" : "comment";
       }
       const row = document.createElement("div");
       row.className = "btn-row";
-      const sendIt = Object.assign(document.createElement("button"), { type: "submit", className: "btn btn-small", textContent: "Send report" });
-      const cancel = Object.assign(document.createElement("button"), { type: "button", className: "cm-link", textContent: "Cancel" });
+      const sendIt = Object.assign(document.createElement("button"), { type: "submit", className: "btn btn-small", textContent: t("sendReport", "Send report") });
+      const cancel = Object.assign(document.createElement("button"), { type: "button", className: "cm-link", textContent: t("cancel", "Cancel") });
       cancel.addEventListener("click", () => { closeReport(); button.focus(); });
       row.append(sendIt, cancel);
       const note = Object.assign(document.createElement("p"), { className: "small muted cm-report-status" });
@@ -306,9 +320,9 @@ const noun = review ? "review" : "comment";
         e.preventDefault();
         const reason = (box.querySelector("input[name=reason]:checked") as HTMLInputElement | null)?.value;
         const tell = (text: string, kind = "") => { note.textContent = text; note.className = `small muted cm-report-status ${kind}`; };
-        if (!reason) { tell("Please pick a reason.", "err"); return; }
+        if (!reason) { tell(t("pickReason", "Please pick a reason."), "err"); return; }
         sendIt.disabled = true;
-        tell("Sending...");
+        tell(t("sending", "Sending..."));
         try {
           const res = await fetch(`${api}/report`, {
             method: "POST",
@@ -320,15 +334,15 @@ const noun = review ? "review" : "comment";
           // Remove only this report's form. Another comment's form may have opened while this one was sending.
           box.remove();
           if (openForm?.box === box) openForm = null;
-          const done = Object.assign(document.createElement("p"), { className: "cm-done", textContent: "Thanks for the report. I'll take a look." });
+          const done = Object.assign(document.createElement("p"), { className: "cm-done", textContent: t("reportThanks", "Thanks for the report. I'll take a look.") });
           done.setAttribute("role", "status");
           button.replaceWith(done);
         } catch (err: any) {
           const why: Record<string, string> = {
-            busy: "Too many reports came from here in a short time. Try again in a minute.",
-            missing: `This ${c.parent ? "reply" : noun} isn't on the site anymore.`,
+            busy: t("reportBusy", "Too many reports came from here in a short time. Try again in a minute."),
+            missing: t(c.parent ? "missingReply" : "missingComment", `This ${c.parent ? "reply" : noun} isn't on the site anymore.`),
           };
-          tell(why[err?.message] || "The report couldn't be sent. Try again in a minute.", "err");
+          tell(why[err?.message] || t("reportFailed", "The report couldn't be sent. Try again in a minute."), "err");
           sendIt.disabled = false;
         }
       });
@@ -406,8 +420,8 @@ const noun = review ? "review" : "comment";
       // A very long thread shows only its newest comments, and says so.
       const partial = total > tops.length;
       status.textContent = !comments.length
-        ? review ? "No reviews yet. Be the first to rate the game." : "No comments yet."
-        : partial ? `These are the newest ${tops.length} ${noun}s.` : "";
+        ? review ? "No reviews yet. Be the first to rate the game." : t("none", "No comments yet.")
+        : partial ? t("newest", `These are the newest ${tops.length} ${noun}s.`, { n: tops.length }) : "";
       status.hidden = comments.length > 0 && !partial;
       const sorter = document.getElementById("rv-sort");
       if (sorter) sorter.hidden = tops.length < 2;
@@ -437,7 +451,7 @@ const noun = review ? "review" : "comment";
         }
         show(comments, total + extra.filter((c) => !c.parent).length, count + extra.length);
       })
-      .catch(() => { status.textContent = `${review ? "Reviews" : "Comments"} couldn't load right now. Try reloading the page in a minute.`; });
+      .catch(() => { status.textContent = t("loadFailed", `${review ? "Reviews" : "Comments"} couldn't load right now. Try reloading the page in a minute.`); });
 
     // The optional Turnstile check loads only when someone starts writing a comment.
     const sitekey = form.dataset.sitekey || "";
@@ -474,13 +488,13 @@ const noun = review ? "review" : "comment";
         if (!name) { say("Please add your name.", "err"); return; }
         if (!rating) { say("Please pick a rating from 1 to 10.", "err"); return; }
       } else if (!name || !body) {
-        say(replyTo !== null ? "Please add your name and a reply." : "Please add your name and a comment.", "err");
+        say(replyTo !== null ? t("needReply", "Please add your name and a reply.") : t("needComment", "Please add your name and a comment."), "err");
         return;
       }
-      if (sitekey && !token) { say(`Please finish the check above the ${send.textContent} button.`, "err"); return; }
-      if (!navigator.onLine) { say(`You're offline. Your ${noun} is still here. Connect and try again.`, "err"); return; }
+      if (sitekey && !token) { say(t("finishCheck", `Please finish the check above the ${send.textContent} button.`, { button: send.textContent || "" }), "err"); return; }
+      if (!navigator.onLine) { say(t("offline", `You're offline. Your ${noun} is still here. Connect and try again.`), "err"); return; }
       send.disabled = true;
-      say("Posting...");
+      say(t("posting", "Posting..."));
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), 20000);
       try {
@@ -507,24 +521,24 @@ const noun = review ? "review" : "comment";
           mine.push(added);
           if (added.rating) addRating(added.rating);
           show([...shown, added], shownTotal + (added.parent ? 0 : 1), Math.max(shownAll, shown.length) + 1);
-          say(`Thanks. Your ${what} is up.`, "ok");
+          say(t(wasReply ? "upReply" : "upComment", `Thanks. Your ${what} is up.`), "ok");
           document.getElementById(`${noun}-${added.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
         } else {
-          say(`Thanks. Your ${what} will show up here after I read it.`, "ok");
+          say(t(wasReply ? "laterReply" : "laterComment", `Thanks. Your ${what} will show up here after I read it.`), "ok");
         }
       } catch (err: any) {
         const why: Record<string, string> = {
-          busy: `Too many ${noun}s came from here in a short time.`,
-          check: "The spam check didn't pass.",
-          full: `${review ? "Reviews" : "Comments"} are paused for a while.`,
-          name: "The name is too long.",
-          body: `The ${replyTo !== null ? "reply" : noun} is too long.`,
-          parent: `The ${noun} you're replying to isn't available anymore.`,
+          busy: t("busy", `Too many ${noun}s came from here in a short time.`),
+          check: t("check", "The spam check didn't pass."),
+          full: t("full", `${review ? "Reviews" : "Comments"} are paused for a while.`),
+          name: t("nameLong", "The name is too long."),
+          body: t(replyTo !== null ? "longReply" : "longComment", `The ${replyTo !== null ? "reply" : noun} is too long.`),
+          parent: t("parent", `The ${noun} you're replying to isn't available anymore.`),
           rating: "Please pick a rating from 1 to 10.",
           favorite: "That favorite isn't on the list. Pick another one.",
         };
-        const reason = controller.signal.aborted ? "The site didn't answer in time." : why[err?.message] || `The ${noun} couldn't be saved.`;
-        say(`${reason} Your ${noun} is still here. Try again in a minute.`, "err");
+        const reason = controller.signal.aborted ? t("timeout", "The site didn't answer in time.") : why[err?.message] || t("notSaved", `The ${noun} couldn't be saved.`);
+        say(t("stillHere", `${reason} Your ${noun} is still here. Try again in a minute.`, { reason }), "err");
       } finally {
         window.clearTimeout(timer);
         send.disabled = false;

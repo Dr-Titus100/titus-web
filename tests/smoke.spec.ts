@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 
 // Every page on the site. Add new pages here.
@@ -37,7 +37,8 @@ const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/",
   "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/",
   "tools/titus-scraper/", "tools/titus-scraper/how-to-use/", "tools/titus-scraper/terminal/", "tools/titus-scraper/plan/",
   "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/",
-  "games/sankofa-snake/", "games/sankofa-snake/play/", "games/sankofa-snake/how-to-play/", "games/sankofa-snake/teaching/"];
+  "games/sankofa-snake/", "games/sankofa-snake/play/", "games/sankofa-snake/how-to-play/", "games/sankofa-snake/teaching/",
+  "blog/", ...readdirSync("src/content/blog-i18n/es").filter((f) => f.endsWith(".md") && !f.startsWith("_")).map((f) => `blog/${f.slice(0, -3)}/`)];
 pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
 
 function collectErrors(page: Page) {
@@ -1038,7 +1039,7 @@ test("the translated pages set their language, link to the other languages and s
 });
 
 test("pages that are only in English have no language switcher", async ({ page }) => {
-  await page.goto("blog/");
+  await page.goto("blog/the-exercise-book/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".nav-lang")).toHaveCount(0);
   await expect(page.locator("head link[rel=alternate][hreflang]")).toHaveCount(0);
@@ -1048,4 +1049,109 @@ test("links on a Spanish page stay in Spanish where a translation exists", async
   await page.goto("es/");
   await expect(page.locator("footer a", { hasText: /^Privacidad$/ }).last()).toHaveAttribute("href", /\/es\/privacy\/$/);
   await expect(page.locator("footer a[href$='/blog/']").first()).toBeAttached();
+});
+
+test("the Spanish blog lists every post, marks the English ones and filters by tag", async ({ page }) => {
+  await page.goto("es/blog/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  const rows = page.locator(".post-row");
+  const total = await rows.count();
+  // A translated post links to its Spanish page. A post that isn't translated yet links to the English one and says so.
+  const spanish = rows.filter({ hasText: "Cuando la IA entra en el laboratorio" });
+  await expect(spanish).toHaveAttribute("href", /\/es\/blog\/when-ai-joins-the-laboratory\/$/);
+  await expect(spanish.locator(".post-tag")).toHaveText(["IA"]);
+  const english = rows.filter({ hasText: "AI fiction gives itself away" });
+  await expect(english).toHaveAttribute("href", /\/titus-web\/blog\/ai-fiction-gives-itself-away\/$/);
+  await expect(english).toHaveAttribute("hreflang", "en");
+  await expect(english.locator(".post-english")).toHaveText("En inglés");
+  await expect(english.locator("h2")).toHaveAttribute("lang", "en");
+  // The tag keeps its English address name, so the filter survives a switch of language.
+  await page.getByRole("tab", { name: "Investigación", exact: true }).click();
+  await expect(page).toHaveURL(/\/es\/blog\/\?tag=research$/);
+  const research = await page.locator('.post-row[data-tags~="research"]').count();
+  expect(research).toBeGreaterThan(0);
+  expect(research).toBeLessThan(total);
+  await expect(rows.filter({ visible: true })).toHaveCount(research);
+  // The switcher sits in the menu on a phone, so this follows its link directly.
+  const toFrench = await page.locator(".nav-lang a[hreflang=fr]").first().getAttribute("href");
+  expect(toFrench).toMatch(/\/fr\/blog\/\?tag=research$/);
+  await page.goto(toFrench!);
+  await expect(page.getByRole("tab", { name: "Recherche", exact: true })).toHaveAttribute("aria-selected", "true");
+});
+
+test("a French post shows its translation with French dates, tags and links", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("fr/blog/when-ai-joins-the-laboratory/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.locator("h1")).toHaveText("Quand l'IA entre au laboratoire");
+  await expect(page.locator(".byline")).toContainText("Par Titus Nyarko Nde");
+  await expect(page.locator(".byline time")).toHaveText("29 novembre 2026");
+  await expect(page.locator(".byline")).toContainText("min de lecture");
+  await expect(page.locator(".eyebrow a.post-tag")).toHaveAttribute("href", /\/fr\/blog\/\?tag=ai$/);
+  await expect(page.locator(".post-back")).toHaveAttribute("href", /\/fr\/blog\/$/);
+  await expect(page.locator(".post-back")).toHaveText("Retour au blog ›");
+  for (const l of ["en", "es", "fr"]) {
+    await expect(page.locator(`head link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l === "en" ? "" : l + "/"}blog/when-ai-joins-the-laboratory/$`));
+  }
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent() || "{}");
+  const posting = (ld["@graph"] || [ld]).find((n: any) => n["@type"] === "BlogPosting");
+  expect(posting.inLanguage).toBe("fr");
+  expect(posting.headline).toBe("Quand l'IA entre au laboratoire");
+  // The older and newer links stay in French when those posts are translated too.
+  await expect(page.locator(".post-nav a").first()).toHaveAttribute("href", /\/fr\/blog\/what-should-students-learn-when-ai-can-write-the-first-draft\/$/);
+  const toEnglish = await page.locator(".nav-lang a[hreflang=en]").first().getAttribute("href");
+  expect(toEnglish).toMatch(/\/titus-web\/blog\/when-ai-joins-the-laboratory\/$/);
+  await page.goto(toEnglish!);
+  await expect(page.locator("h1")).toHaveText("When AI joins the laboratory");
+  expect(errors).toEqual([]);
+});
+
+test("each language has its own RSS feed with the posts in that language", async ({ page, request }) => {
+  const read = async (path: string) => { const r = await request.get(path); expect(r.status()).toBe(200); return r.text(); };
+  const items = (xml: string) => xml.split("<item>").length - 1;
+  const en = await read("rss.xml");
+  const es = await read("es/rss.xml");
+  const fr = await read("fr/rss.xml");
+  const translated = readdirSync("src/content/blog-i18n/es").filter((f) => f.endsWith(".md") && !f.startsWith("_")).length;
+  expect(items(es)).toBe(translated);
+  expect(items(fr)).toBe(translated);
+  expect(items(en)).toBeGreaterThan(translated);
+  expect(es).toContain("<language>es-es</language>");
+  expect(fr).toContain("<language>fr-fr</language>");
+  expect(es).toContain("/es/blog/when-ai-joins-the-laboratory/");
+  expect(fr).toContain("<title>Quand l&apos;IA entre au laboratoire</title>");
+  await page.goto("fr/blog/");
+  await expect(page.locator('head link[type="application/rss+xml"]')).toHaveAttribute("href", /\/fr\/rss\.xml$/);
+});
+
+// Like the other comment tests, this needs a build with SITE_HOST=cloudflare, and fakes /api/comments.
+test("comments on a Spanish post speak Spanish and share the English post's thread", async ({ page }) => {
+  const errors = collectErrors(page);
+  const posted: any[] = [];
+  await page.route(/\/api\/comments(\?.*)?$/, async (route) => {
+    const req = route.request();
+    if (req.method() === "POST") {
+      posted.push(req.postDataJSON());
+      return route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ status: "pending" }) });
+    }
+    expect(new URL(req.url()).searchParams.get("post")).toBe("when-ai-joins-the-laboratory");
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify({ total: 1, count: 2, comments: [
+      { id: 1, name: "Ama", body: "Great read.", created: "2026-11-30T10:00:00.000Z", parent: null, author: false },
+      { id: 2, name: "Titus Nyarko Nde", body: "Thank you, Ama.", created: "2026-11-30T11:00:00.000Z", parent: 1, author: true },
+    ] }) });
+  });
+  await page.goto("es/blog/when-ai-joins-the-laboratory/");
+  test.skip((await page.locator("#comments").count()) === 0, "built without SITE_HOST=cloudflare, so there's no comments section");
+  await expect(page.locator("#comments-title")).toContainText("Comentarios");
+  await expect(page.locator("#comment-1 .cm-replies .cm-badge")).toHaveText("Autor");
+  await expect(page.locator("#comment-1 > .cm-meta time")).toHaveText("30 de noviembre de 2026");
+  await expect(page.locator("#cm-agree a")).toHaveAttribute("href", /\/es\/terms\/#posting-rules$/);
+  await page.click("#cm-send");
+  await expect(page.locator("#cm-form-status")).toHaveText("Escribe tu nombre y un comentario.");
+  await page.getByRole("button", { name: "Responder a Ama" }).click();
+  await expect(page.locator("#cm-send")).toHaveText("Publicar la respuesta");
+  await page.getByRole("button", { name: "Denunciar el comentario de Ama" }).click();
+  await expect(page.locator(".cm-report legend")).toHaveText("¿Por qué denuncias este comentario?");
+  expect(posted).toEqual([]);
+  expect(errors).toEqual([]);
 });

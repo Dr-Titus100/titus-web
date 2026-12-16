@@ -4,6 +4,7 @@ import "../styles/global.css";
 import { u } from "../lib/url";
 import { links as profileLinks } from "../data/profile";
 import { ui } from "../i18n/ui";
+import { feedPath, feedTitle } from "../lib/feed";
 import { langs, langNames, ogLocales, translated, enPath, langOf, inLang, type Lang } from "../i18n/routes";
 
 interface Props {
@@ -155,7 +156,7 @@ const footerNote: FooterNote =
     <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
     <link rel="manifest" href={u("/site.webmanifest")} />
-    <link rel="alternate" type="application/rss+xml" title="Titus Nyarko Nde: Blog" href={u("/rss.xml")} />
+    <link rel="alternate" type="application/rss+xml" title={feedTitle(lang)} href={u(feedPath(lang))} />
     <link rel="canonical" href={pageUrl} />
     {hasVersions && langs.map((l) => <link rel="alternate" hreflang={l} href={versionUrl(l)} />)}
     {hasVersions && <link rel="alternate" hreflang="x-default" href={versionUrl("en")} />}

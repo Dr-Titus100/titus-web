@@ -15,7 +15,17 @@ export const translated = new Set([
   "/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/",
   "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/",
   "/games/sankofa-snake/", "/games/sankofa-snake/play/", "/games/sankofa-snake/how-to-play/", "/games/sankofa-snake/teaching/",
+  "/blog/", ...translatedPosts(),
 ]);
+
+// A blog post counts as translated once it has both a Spanish and a French file in src/content/blog-i18n.
+function translatedPosts(): string[] {
+  const files = Object.keys(import.meta.glob("../content/blog-i18n/*/*.md", { query: "?raw", import: "default" }));
+  const slugs = (lang: string) => new Set(files.filter((f) => f.includes(`/${lang}/`)).map((f) => f.replace(/^.*\/|\.md$/g, "")));
+  const es = slugs("es");
+  const fr = slugs("fr");
+  return [...es].filter((s) => fr.has(s) && !s.startsWith("_")).map((s) => `/blog/${s}/`);
+}
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
