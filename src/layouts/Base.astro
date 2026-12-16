@@ -82,6 +82,11 @@ const footerCols = [
     { href: profileLinks.scholar, label: "Google Scholar" },
     { href: profileLinks.orcid, label: "ORCID" },
   ] },
+  { title: "Socials", links: [
+    { href: profileLinks.facebook, label: "Facebook" },
+    { href: profileLinks.tiktok, label: "TikTok" },
+    { href: profileLinks.instagram, label: "Instagram" },
+  ] },
 ];
 // The note above the site map changes with the part of the site, so each page talks about what it does.
 // Comments and reviews exist only on the Cloudflare host (SITE_HOST=cloudflare).
@@ -158,7 +163,7 @@ const footerNote: FooterNote =
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="footer">
+    <footer class="footer" style={`--footer-img: image-set(url("${u("/images/footer-bg.webp")}") type("image/webp"), url("${u("/images/footer-bg.jpg")}") type("image/jpeg"))`}>
       <div class="wrap">
         <p class="footer-note">
           {footerNote.text}

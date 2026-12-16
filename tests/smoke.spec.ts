@@ -731,9 +731,16 @@ test("the Sources tab labels each outlet and shows the permission table", async 
 test("the footer has a column for each tool and the game", async ({ page }) => {
   await page.goto("");
   const cols = page.locator(".footer-col summary");
-  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Elsewhere"]);
+  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Elsewhere", "Socials"]);
   const game = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Sankofa Snake" }) });
   await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
+  const socials = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Socials" }) }).locator("a");
+  await expect(socials).toHaveText([/^Facebook/, /^TikTok/, /^Instagram/]);
+  expect(await socials.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual([
+    "https://www.facebook.com/nden.titus",
+    "https://www.tiktok.com/@dr_titus100",
+    "https://www.instagram.com/dr_titus100/",
+  ]);
 });
 
 test("each video has a transcript whose button reads Close while it is open", async ({ page }) => {
@@ -834,6 +841,16 @@ test("a page that ends in a soft section keeps it apart from the footer", async 
     });
     expect(last).not.toBe(foot);
   }
+});
+
+test("the footer shows the background photo on every kind of page", async ({ page, request }) => {
+  for (const path of ["", "tools/titus-scraper/", "games/sankofa-snake/"]) {
+    await page.goto(path);
+    const img = await page.locator("footer").evaluate((e) => getComputedStyle(e).backgroundImage);
+    expect(img).toContain("footer-bg");
+  }
+  expect((await request.get("images/footer-bg.webp")).ok()).toBe(true);
+  expect((await request.get("images/footer-bg.jpg")).ok()).toBe(true);
 });
 
 test("the worked study on Plan a study runs every step on the sample posts", async ({ page }) => {
