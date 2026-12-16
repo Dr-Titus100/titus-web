@@ -115,7 +115,7 @@ export function loadText(url: string): Promise<string> {
 // Copies text built from a fetched file. If the file is already loaded, the copy happens inside the click.
 // If not, Safari still accepts a ClipboardItem that waits for the file.
 export async function copyFromUrl(url: string, build: (text: string) => string, label: string) {
-  const fail = () => toast("Couldn't load the rulebook. Try again.");
+  const fail = () => toast(({ es: "No se pudo cargar el reglamento. Inténtalo de nuevo.", fr: "Impossible de charger le règlement. Réessayez." } as Record<string, string>)[document.documentElement.lang] || "Couldn't load the rulebook. Try again.");
   const cached = ready.get(url);
   if (cached !== undefined) return copyText(build(cached), label);
   const pending = loadText(url).then(build);

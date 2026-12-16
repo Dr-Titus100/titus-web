@@ -1,0 +1,466 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import Examples from "../../components/Examples.astro";
+import { u } from "../../lib/url";
+import skills from "../../data/skills.generated.json";
+import { inLang, type Lang } from "../../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const skill = skills["titus-humanizer"];
+const all: Record<Lang, Record<string, string>> = {
+ "en": {
+  "fullTitle": "Install titus-humanizer",
+  "title": "Install titus-humanizer",
+  "description": "Install titus-humanizer in Claude, ChatGPT, Claude Code or Codex, and see before-and-after examples.",
+  "imageAlt": "The titus-humanizer Checker scoring a sample text 0.80, high, with the patterns it found",
+  "eyebrow": "Install",
+  "h1": "A one-minute install for your assistant",
+  "lead": "The quickest route is to give your assistant the repository link and let it do the work. To install by hand, one zip file works in claude.ai, the Claude desktop app and ChatGPT, and Claude Code and Codex install it from GitHub.",
+  "englishNote": "",
+  "download": "Download titus-humanizer.zip",
+  "notes": "{v} release notes",
+  "easyEyebrow": "The simplest way",
+  "easyH": "Your assistant can install it",
+  "easyP": "Copy the repository link below into Claude, Claude Code, ChatGPT or Codex and ask it to help you install the skill. It handles the installation for you, or walks you through any step it can't do itself.",
+  "repoLink": "Repository link",
+  "copy": "Copy",
+  "stepsTitle": "Install steps for each assistant",
+  "platform": "Platform",
+  "claudeH": "claude.ai and the Claude desktop app",
+  "c1": "Download {zip}. Keep it zipped.",
+  "c2": "In Settings, open Capabilities and turn on \"Create and edit files\". Older layouts call it \"Code execution and file creation\". Skills need it.",
+  "c3": "Open {link}. Click the \"Add\" button, then \"Upload plugin\", then \"Plugin file\", and select the zip.",
+  "c3link": "Plugins, then Skills",
+  "c4": "Turn the skill on in your skills list. Then ask \"Humanize this:\" followed by your text.",
+  "cNote": "Team and Enterprise owners may need to allow user-created skills first. Anthropic's guide is {link}.",
+  "gptIntro": "ChatGPT has two ways in. If neither is open to your plan, build the Custom GPT below.",
+  "gptUp": "Upload the skill",
+  "g1": "Download {zip}. Keep it zipped.",
+  "g2": "In the sidebar, select Plugins and open the Skills tab.",
+  "g3": "Select Add, then \"Upload from your computer\", and choose the zip.",
+  "gNote": "OpenAI lists skills for Business, Enterprise, Healthcare and Edu workspaces, and an admin may need to turn them on. OpenAI's guide is {link}.",
+  "gptPlugin": "Or install the plugin in the desktop app",
+  "p1": "In Work mode, open the Plugins Directory.",
+  "p2": "Select Add, then Add Marketplace, and enter {code}.",
+  "p3": "Install Titus Humanizer from its own source. Restart the app if it doesn't appear.",
+  "pNote": "If you already added the marketplace in Codex, the source is there already. The plugin isn't in OpenAI's public Plugins Directory, so ChatGPT on the web can't find it in a search.",
+  "gptCustom": "No skills on your plan? Build a Custom GPT.",
+  "cg1": "Paste the {link} into the Instructions field.",
+  "cg1link": "short instructions",
+  "cg2": "Upload {rules}, {script} and {words} as Knowledge files. The word list is for the word rarity check.",
+  "rules": "the full rulebook",
+  "script": "the scoring script",
+  "wordsL": "the word list",
+  "cg3": "Turn on Code Interpreter under Capabilities, so the GPT can run the cleanup and the score.",
+  "wfNote": "The word list comes from {wordfreq} by Robyn Speer and is shared under the {cc} license.",
+  "marketIntro": "Add the repository as a plugin marketplace and install the plugin:",
+  "pluginCmds": "Plugin commands",
+  "byHand": "Or copy the skill folder in by hand:",
+  "manual": "Manual install",
+  "menu": "To install it from a menu instead, run the first command, then:",
+  "x1": "Run {codex} in your terminal to start a Codex session.",
+  "x2": "Type {plugins} to open the plugin browser, which lists plugins by marketplace.",
+  "x3": "Find Titus Humanizer under its own marketplace of the same name, and install it.",
+  "xNote": "To update it later, run {cmd}. OpenAI's guide is {link}.",
+  "xByHand": "Or copy the skill folder in by hand. Codex loads skills from {home} in your home folder, or from {proj} inside a project:",
+  "xGuide": "OpenAI's guide is {link}.",
+  "other": "Using Gemini, Copilot or something else?",
+  "otherLink": "Use the rules in any chatbot",
+  "termEyebrow": "Command line",
+  "termTitle": "Score a file from the terminal",
+  "termLead": "The scoring script runs on its own, with no assistant. It needs Python 3.9 or newer and nothing else.",
+  "get": "Get the script",
+  "getP": "Clone the repository, or download {py} and, for the word rarity check, {txt} into the same folder.",
+  "terminal": "Terminal",
+  "scoreH": "Score your file",
+  "scoreP": "Give it the path to your draft. It reads .txt, .md, .tex, .docx and .pdf files. A .doc, .odt or .rtf file needs LibreOffice, and a PDF may need {pip}.",
+  "score": "Score",
+  "prints": "It prints the AI-habit score from 0 to 1, the word and sentence counts, each pattern with an example, and any hard-rule patterns or hidden characters it found. For a short sample email it prints:",
+  "cmpH": "Compare a rewrite with the original",
+  "cmpP": "{report} scores both files and lists the patterns before, the patterns left and how many words the rewrite kept.",
+  "ba": "Before and after",
+  "moreH": "Clean, check rarity and check length",
+  "moreP": "{clean} writes the text without hidden characters and prints what it removed. {rarity} lists words outside the 5,000 most common. {length} counts characters, words and pages, and with a target says how much to cut or add.",
+  "more": "More commands",
+  "win": "On Windows, type {python} in place of {python3}. The score counts the writing habits the skill edits out. It isn't an AI detector."
+ },
+ "es": {
+  "fullTitle": "Instalar titus-humanizer",
+  "title": "Instalar titus-humanizer",
+  "description": "Instala titus-humanizer en Claude, ChatGPT, Claude Code o Codex, y mira ejemplos de antes y después.",
+  "imageAlt": "El Checker de titus-humanizer puntúa un texto de ejemplo con 0,80, alta, y muestra los patrones que encontró",
+  "eyebrow": "Instalar",
+  "h1": "Una instalación de un minuto para tu asistente",
+  "lead": "La vía más rápida es darle a tu asistente el enlace del repositorio y dejar que haga el trabajo. Para instalarla a mano, un solo archivo zip sirve en claude.ai, la aplicación de escritorio de Claude y ChatGPT, y Claude Code y Codex la instalan desde GitHub.",
+  "englishNote": "Los menús de Claude y ChatGPT se citan en inglés, tal como aparecen en esas aplicaciones con el idioma en inglés.",
+  "download": "Descargar titus-humanizer.zip",
+  "notes": "Notas de la versión {v}",
+  "easyEyebrow": "La forma más sencilla",
+  "easyH": "Tu asistente puede instalarla",
+  "easyP": "Copia el enlace del repositorio en Claude, Claude Code, ChatGPT o Codex y pídele que te ayude a instalar la skill. Se encarga de la instalación o te guía en cualquier paso que no pueda hacer solo.",
+  "repoLink": "Enlace del repositorio",
+  "copy": "Copiar",
+  "stepsTitle": "Pasos de instalación para cada asistente",
+  "platform": "Plataforma",
+  "claudeH": "claude.ai y la aplicación de escritorio de Claude",
+  "c1": "Descarga {zip}. No lo descomprimas.",
+  "c2": "En Settings, abre Capabilities y activa \"Create and edit files\". Las versiones anteriores lo llaman \"Code execution and file creation\". Las skills lo necesitan.",
+  "c3": "Abre {link}. Haz clic en el botón \"Add\", luego en \"Upload plugin\", después en \"Plugin file\", y selecciona el zip.",
+  "c3link": "Plugins y luego Skills",
+  "c4": "Activa la skill en tu lista de skills. Luego pide \"Humanize this:\" seguido de tu texto.",
+  "cNote": "Los propietarios de planes Team y Enterprise pueden tener que permitir primero las skills creadas por usuarios. La guía de Anthropic es {link}.",
+  "gptIntro": "ChatGPT tiene dos caminos. Si ninguno está disponible en tu plan, crea el Custom GPT de abajo.",
+  "gptUp": "Subir la skill",
+  "g1": "Descarga {zip}. No lo descomprimas.",
+  "g2": "En la barra lateral, selecciona Plugins y abre la pestaña Skills.",
+  "g3": "Selecciona Add, luego \"Upload from your computer\", y elige el zip.",
+  "gNote": "OpenAI ofrece skills en los espacios de trabajo Business, Enterprise, Healthcare y Edu, y puede que un administrador tenga que activarlas. La guía de OpenAI es {link}.",
+  "gptPlugin": "O instala el plugin en la aplicación de escritorio",
+  "p1": "En el modo Work, abre el Plugins Directory.",
+  "p2": "Selecciona Add, luego Add Marketplace, y escribe {code}.",
+  "p3": "Instala Titus Humanizer desde su propio origen. Reinicia la aplicación si no aparece.",
+  "pNote": "Si ya añadiste el marketplace en Codex, el origen ya está ahí. El plugin no está en el Plugins Directory público de OpenAI, así que ChatGPT en la web no lo encuentra en una búsqueda.",
+  "gptCustom": "¿Tu plan no tiene skills? Crea un Custom GPT.",
+  "cg1": "Pega las {link} en el campo Instructions.",
+  "cg1link": "instrucciones cortas",
+  "cg2": "Sube {rules}, {script} y {words} como archivos de Knowledge. La lista de palabras sirve para la comprobación de rareza.",
+  "rules": "el reglamento completo",
+  "script": "el script de puntuación",
+  "wordsL": "la lista de palabras",
+  "cg3": "Activa Code Interpreter en Capabilities, para que el GPT pueda hacer la limpieza y la puntuación.",
+  "wfNote": "La lista de palabras viene de {wordfreq}, de Robyn Speer, y se comparte con la licencia {cc}.",
+  "marketIntro": "Añade el repositorio como marketplace de plugins e instala el plugin:",
+  "pluginCmds": "Comandos del plugin",
+  "byHand": "O copia la carpeta de la skill a mano:",
+  "manual": "Instalación manual",
+  "menu": "Para instalarla desde un menú, ejecuta el primer comando y luego:",
+  "x1": "Ejecuta {codex} en tu terminal para iniciar una sesión de Codex.",
+  "x2": "Escribe {plugins} para abrir el explorador de plugins, que los agrupa por marketplace.",
+  "x3": "Busca Titus Humanizer en su propio marketplace, que tiene el mismo nombre, e instálalo.",
+  "xNote": "Para actualizarla más adelante, ejecuta {cmd}. La guía de OpenAI es {link}.",
+  "xByHand": "O copia la carpeta de la skill a mano. Codex carga las skills de {home} en tu carpeta personal, o de {proj} dentro de un proyecto:",
+  "xGuide": "La guía de OpenAI es {link}.",
+  "other": "¿Usas Gemini, Copilot u otro asistente?",
+  "otherLink": "Usa las reglas en cualquier chatbot",
+  "termEyebrow": "Línea de comandos",
+  "termTitle": "Puntuar un archivo desde la terminal",
+  "termLead": "El script de puntuación funciona solo, sin asistente. Necesita Python 3.9 o posterior y nada más.",
+  "get": "Consigue el script",
+  "getP": "Clona el repositorio o descarga {py} y, para la comprobación de rareza, {txt} en la misma carpeta.",
+  "terminal": "Terminal",
+  "scoreH": "Puntúa tu archivo",
+  "scoreP": "Dale la ruta de tu borrador. Lee archivos .txt, .md, .tex, .docx y .pdf. Un archivo .doc, .odt o .rtf necesita LibreOffice, y un PDF puede necesitar {pip}.",
+  "score": "Puntuar",
+  "prints": "Imprime la puntuación de hábitos de IA de 0 a 1, el número de palabras y de frases, cada patrón con un ejemplo, y los patrones de las reglas estrictas o los caracteres ocultos que encontró. Con un correo corto de ejemplo imprime esto:",
+  "cmpH": "Comparar una reescritura con el original",
+  "cmpP": "{report} puntúa los dos archivos y lista los patrones de antes, los que quedan y cuántas palabras conservó la reescritura.",
+  "ba": "Antes y después",
+  "moreH": "Limpiar, revisar la rareza y revisar la longitud",
+  "moreP": "{clean} escribe el texto sin caracteres ocultos e imprime lo que quitó. {rarity} lista las palabras que no están entre las 5000 más comunes. {length} cuenta caracteres, palabras y páginas, y con un objetivo dice cuánto cortar o añadir.",
+  "more": "Más comandos",
+  "win": "En Windows, escribe {python} en lugar de {python3}. La puntuación cuenta los hábitos de escritura que la skill elimina. No es un detector de IA."
+ },
+ "fr": {
+  "fullTitle": "Installer titus-humanizer",
+  "title": "Installer titus-humanizer",
+  "description": "Installez titus-humanizer dans Claude, ChatGPT, Claude Code ou Codex, et voyez des exemples avant et après.",
+  "imageAlt": "Le Checker de titus-humanizer note un texte d'exemple 0,80, élevé, avec les tournures qu'il a trouvées",
+  "eyebrow": "Installer",
+  "h1": "Une installation en une minute pour votre assistant",
+  "lead": "Le plus rapide est de donner à votre assistant le lien du dépôt et de le laisser faire. Pour l'installer à la main, un seul fichier zip fonctionne dans claude.ai, l'application de bureau Claude et ChatGPT, et Claude Code et Codex l'installent depuis GitHub.",
+  "englishNote": "Les menus de Claude et de ChatGPT sont cités en anglais, tels qu'ils apparaissent quand ces applications sont en anglais.",
+  "download": "Télécharger titus-humanizer.zip",
+  "notes": "Notes de version {v}",
+  "easyEyebrow": "Le plus simple",
+  "easyH": "Votre assistant peut l'installer",
+  "easyP": "Copiez le lien du dépôt ci-dessous dans Claude, Claude Code, ChatGPT ou Codex et demandez-lui de vous aider à installer la skill. Il s'occupe de l'installation, ou vous guide dans les étapes qu'il ne peut pas faire lui-même.",
+  "repoLink": "Lien du dépôt",
+  "copy": "Copier",
+  "stepsTitle": "Étapes d'installation pour chaque assistant",
+  "platform": "Plateforme",
+  "claudeH": "claude.ai et l'application de bureau Claude",
+  "c1": "Téléchargez {zip}. Ne le décompressez pas.",
+  "c2": "Dans Settings, ouvrez Capabilities et activez \"Create and edit files\". Les anciennes versions l'appellent \"Code execution and file creation\". Les skills en ont besoin.",
+  "c3": "Ouvrez {link}. Cliquez sur le bouton \"Add\", puis \"Upload plugin\", puis \"Plugin file\", et choisissez le zip.",
+  "c3link": "Plugins, puis Skills",
+  "c4": "Activez la skill dans votre liste de skills. Puis demandez \"Humanize this:\" suivi de votre texte.",
+  "cNote": "Les propriétaires des offres Team et Enterprise doivent parfois autoriser d'abord les skills créées par les utilisateurs. Le guide d'Anthropic est {link}.",
+  "gptIntro": "ChatGPT propose deux chemins. Si aucun n'est ouvert à votre offre, créez le Custom GPT ci-dessous.",
+  "gptUp": "Importer la skill",
+  "g1": "Téléchargez {zip}. Ne le décompressez pas.",
+  "g2": "Dans la barre latérale, sélectionnez Plugins et ouvrez l'onglet Skills.",
+  "g3": "Sélectionnez Add, puis \"Upload from your computer\", et choisissez le zip.",
+  "gNote": "OpenAI propose les skills dans les espaces Business, Enterprise, Healthcare et Edu, et un administrateur doit parfois les activer. Le guide d'OpenAI est {link}.",
+  "gptPlugin": "Ou installez le plugin dans l'application de bureau",
+  "p1": "En mode Work, ouvrez le Plugins Directory.",
+  "p2": "Sélectionnez Add, puis Add Marketplace, et saisissez {code}.",
+  "p3": "Installez Titus Humanizer depuis sa propre source. Redémarrez l'application s'il n'apparaît pas.",
+  "pNote": "Si vous avez déjà ajouté le marketplace dans Codex, la source est déjà là. Le plugin ne figure pas dans le Plugins Directory public d'OpenAI, donc ChatGPT sur le web ne le trouve pas dans une recherche.",
+  "gptCustom": "Pas de skills dans votre offre ? Créez un Custom GPT.",
+  "cg1": "Collez les {link} dans le champ Instructions.",
+  "cg1link": "instructions courtes",
+  "cg2": "Importez {rules}, {script} et {words} comme fichiers Knowledge. La liste de mots sert à la vérification de rareté.",
+  "rules": "le règlement complet",
+  "script": "le script de notation",
+  "wordsL": "la liste de mots",
+  "cg3": "Activez Code Interpreter dans Capabilities, pour que le GPT puisse faire le nettoyage et la notation.",
+  "wfNote": "La liste de mots vient de {wordfreq}, de Robyn Speer, et est partagée sous la licence {cc}.",
+  "marketIntro": "Ajoutez le dépôt comme marketplace de plugins et installez le plugin :",
+  "pluginCmds": "Commandes du plugin",
+  "byHand": "Ou copiez le dossier de la skill à la main :",
+  "manual": "Installation manuelle",
+  "menu": "Pour l'installer plutôt depuis un menu, lancez la première commande, puis :",
+  "x1": "Lancez {codex} dans votre terminal pour ouvrir une session Codex.",
+  "x2": "Tapez {plugins} pour ouvrir le navigateur de plugins, qui les classe par marketplace.",
+  "x3": "Trouvez Titus Humanizer dans son propre marketplace du même nom, et installez-le.",
+  "xNote": "Pour le mettre à jour plus tard, lancez {cmd}. Le guide d'OpenAI est {link}.",
+  "xByHand": "Ou copiez le dossier de la skill à la main. Codex charge les skills depuis {home} dans votre dossier personnel, ou depuis {proj} dans un projet :",
+  "xGuide": "Le guide d'OpenAI est {link}.",
+  "other": "Vous utilisez Gemini, Copilot ou un autre assistant ?",
+  "otherLink": "Utiliser les règles dans n'importe quel chatbot",
+  "termEyebrow": "Ligne de commande",
+  "termTitle": "Noter un fichier depuis le terminal",
+  "termLead": "Le script de notation fonctionne seul, sans assistant. Il demande Python 3.9 ou plus récent, et rien d'autre.",
+  "get": "Obtenir le script",
+  "getP": "Clonez le dépôt, ou téléchargez {py} et, pour la vérification de rareté, {txt} dans le même dossier.",
+  "terminal": "Terminal",
+  "scoreH": "Noter votre fichier",
+  "scoreP": "Donnez-lui le chemin de votre brouillon. Il lit les fichiers .txt, .md, .tex, .docx et .pdf. Un fichier .doc, .odt ou .rtf demande LibreOffice, et un PDF peut demander {pip}.",
+  "score": "Noter",
+  "prints": "Il affiche le score d'habitudes d'IA de 0 à 1, le nombre de mots et de phrases, chaque tournure avec un exemple, et les tournures interdites ou les caractères cachés trouvés. Pour un court e-mail d'exemple, il affiche ceci :",
+  "cmpH": "Comparer une réécriture avec l'original",
+  "cmpP": "{report} note les deux fichiers et liste les tournures avant, celles qui restent et le nombre de mots que la réécriture a gardés.",
+  "ba": "Avant et après",
+  "moreH": "Nettoyer, vérifier la rareté et vérifier la longueur",
+  "moreP": "{clean} écrit le texte sans caractères cachés et affiche ce qu'il a supprimé. {rarity} liste les mots hors des 5 000 plus courants. {length} compte les caractères, les mots et les pages, et avec une cible indique combien couper ou ajouter.",
+  "more": "Autres commandes",
+  "win": "Sous Windows, tapez {python} à la place de {python3}. Le score compte les habitudes d'écriture que la skill supprime. Ce n'est pas un détecteur d'IA."
+ }
+};
+const t = all[lang];
+// Fills a sentence such as "Download {zip}. Keep it zipped." with links and code. The sentence is
+// escaped first, and each slot gets the HTML given for it.
+const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const H = (key: string, slots: Record<string, string> = {}) => esc(t[key]).replace(/\{(\w+)\}/g, (_, k) => slots[k] ?? k);
+const a = (href: string, text: string, extra = "") => `<a href="${href}"${extra}>${esc(text)}</a>`;
+const code = (x: string) => `<code>${esc(x)}</code>`;
+const zip = a(skill.zipUrl, "titus-humanizer.zip");
+
+const platforms = [
+  { id: "claude", name: "Claude" },
+  { id: "chatgpt", name: "ChatGPT" },
+  { id: "claude-code", name: "Claude Code" },
+  { id: "codex", name: "Codex" },
+];
+---
+<Base fullTitle={t.fullTitle} title={t.title} current="humanizer" lang={lang} image="/og/titus-humanizer.png" imageAlt={t.imageAlt} description={t.description}>
+  <ToolNav slot="subnav" current="install" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1 class="h1">{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      {t.englishNote && <p class="english-note">{t.englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={skill.zipUrl}>{t.download}</a>
+        <a class="btn" href={skill.releaseUrl}>{t.notes.replace("{v}", skill.version)}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="easy">
+    <div class="wrap wrap-narrow">
+      <div class="card easy">
+        <p class="eyebrow">{t.easyEyebrow}</p>
+        <h2 class="h3">{t.easyH}</h2>
+        <p class="muted">{t.easyP}</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>{t.repoLink}</span><button class="btn btn-small" data-copy-from="#repo-link">{t.copy}</button></div>
+          <pre><code id="repo-link">{skill.repoUrl}.git</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="steps">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">{t.stepsTitle}</h2>
+      </div>
+      <div class="center platform-tabs">
+        <div class="segmented" role="tablist" aria-label={t.platform} data-platform-tabs>
+          {platforms.map((p, i) => (
+            <button role="tab" type="button" id={`tab-p-${p.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`p-${p.id}`} tabindex={i === 0 ? 0 : -1} data-platform={p.id}>{p.name}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="card platform" id="p-claude" role="tabpanel" aria-labelledby="tab-p-claude" tabindex="0">
+        <h3 class="h3">{t.claudeH}</h3>
+        <ol class="steps">
+          <li set:html={H("c1", { zip })} />
+          <li>{t.c2}</li>
+          <li set:html={H("c3", { link: a("https://claude.ai/customize/skills", t.c3link) })} />
+          <li>{t.c4}</li>
+        </ol>
+        <p class="small muted" set:html={H("cNote", { link: a("https://support.claude.com/en/articles/12512180-use-skills-in-claude", "Use skills in Claude") })} />
+      </div>
+
+      <div class="card platform" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-p-chatgpt" tabindex="0" hidden>
+        <h3 class="h3">ChatGPT</h3>
+        <p class="muted platform-intro">{t.gptIntro}</p>
+        <h4 class="h4 gpt-h">{t.gptUp}</h4>
+        <ol class="steps">
+          <li set:html={H("g1", { zip })} />
+          <li>{t.g2}</li>
+          <li>{t.g3}</li>
+        </ol>
+        <p class="small muted" set:html={H("gNote", { link: a("https://help.openai.com/en/articles/20001066-skills-in-chatgpt", "Skills in ChatGPT") })} />
+        <h4 class="h4 gpt-h">{t.gptPlugin}</h4>
+        <ol class="steps">
+          <li>{t.p1}</li>
+          <li set:html={H("p2", { code: code("Dr-Titus100/titus-humanizer") })} />
+          <li>{t.p3}</li>
+        </ol>
+        <p class="small muted">{t.pNote}</p>
+        <h4 class="h4 gpt-h">{t.gptCustom}</h4>
+        <ol class="steps">
+          <li set:html={H("cg1", { link: a(u("/skills/titus-humanizer/gpt-instructions.md"), t.cg1link) })} />
+          <li set:html={H("cg2", { rules: a(u("/skills/titus-humanizer/SKILL.md"), t.rules, " download"), script: a(u("/skills/titus-humanizer/titus_tools.py"), t.script, " download"), words: a(u("/skills/titus-humanizer/common_words.txt"), t.wordsL, " download") })} />
+          <li>{t.cg3}</li>
+        </ol>
+        <p class="small muted" set:html={H("wfNote", { wordfreq: a("https://github.com/rspeer/wordfreq", "wordfreq"), cc: a("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") })} />
+      </div>
+
+      <div class="card platform" id="p-claude-code" role="tabpanel" aria-labelledby="tab-p-claude-code" tabindex="0" hidden>
+        <h3 class="h3">Claude Code</h3>
+        <p class="muted platform-intro">{t.marketIntro}</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>{t.pluginCmds}</span><button class="btn btn-small" data-copy-from="#cc1">{t.copy}</button></div>
+          <pre><code id="cc1">/plugin marketplace add Dr-Titus100/titus-humanizer
+/plugin install titus-humanizer@titus-humanizer</code></pre>
+        </div>
+        <p class="muted">{t.byHand}</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>{t.manual}</span><button class="btn btn-small" data-copy-from="#cc2">{t.copy}</button></div>
+          <pre><code id="cc2">git clone https://github.com/Dr-Titus100/titus-humanizer.git
+mkdir -p ~/.claude/skills
+cp -r titus-humanizer/skills/titus-humanizer ~/.claude/skills/</code></pre>
+        </div>
+      </div>
+
+      <div class="card platform" id="p-codex" role="tabpanel" aria-labelledby="tab-p-codex" tabindex="0" hidden>
+        <h3 class="h3">Codex</h3>
+        <p class="muted platform-intro">{t.marketIntro}</p>
+        <div class="copy-block">
+          <div class="copy-head"><span>{t.pluginCmds}</span><button class="btn btn-small" data-copy-from="#cx0">{t.copy}</button></div>
+          <pre><code id="cx0">codex plugin marketplace add Dr-Titus100/titus-humanizer
+codex plugin add titus-humanizer@titus-humanizer</code></pre>
+        </div>
+        <p class="muted">{t.menu}</p>
+        <ol class="steps">
+          <li set:html={H("x1", { codex: code("codex") })} />
+          <li set:html={H("x2", { plugins: code("/plugins") })} />
+          <li>{t.x3}</li>
+        </ol>
+        <p class="small muted" set:html={H("xNote", { cmd: code("codex plugin marketplace upgrade titus-humanizer"), link: a("https://developers.openai.com/plugins/build/plugins", "Package your plugin") })} />
+        <p class="muted" set:html={H("xByHand", { home: code("~/.agents/skills"), proj: code(".agents/skills") })} />
+        <div class="copy-block">
+          <div class="copy-head"><span>{t.manual}</span><button class="btn btn-small" data-copy-from="#cx1">{t.copy}</button></div>
+          <pre><code id="cx1">git clone https://github.com/Dr-Titus100/titus-humanizer.git
+mkdir -p ~/.agents/skills
+cp -r titus-humanizer/skills/titus-humanizer ~/.agents/skills/</code></pre>
+        </div>
+        <p class="small muted" set:html={H("xGuide", { link: a("https://developers.openai.com/codex/build-skills", "Build skills") })} />
+      </div>
+
+      <p class="center muted other-chatbots">{t.other} <a class="link-arrow" href={L("/tools/titus-humanizer/any-chatbot/")}>{t.otherLink}</a></p>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="terminal">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <p class="eyebrow">{t.termEyebrow}</p>
+        <h2 class="h2">{t.termTitle}</h2>
+        <p class="lead">{t.termLead}</p>
+      </div>
+      <ol class="steps term-steps">
+        <li>
+          <h3 class="h4">{t.get}</h3>
+          <p class="muted" set:html={H("getP", { py: a(u("/skills/titus-humanizer/titus_tools.py"), "titus_tools.py", " download"), txt: a(u("/skills/titus-humanizer/common_words.txt"), "common_words.txt", " download") })} />
+          <div class="copy-block">
+            <div class="copy-head"><span>{t.terminal}</span><button class="btn btn-small" data-copy-from="#t1">{t.copy}</button></div>
+            <pre><code id="t1">git clone https://github.com/Dr-Titus100/titus-humanizer.git
+cd titus-humanizer/skills/titus-humanizer/scripts</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h4">{t.scoreH}</h3>
+          <p class="muted" set:html={H("scoreP", { pip: code("pip install pypdf") })} />
+          <div class="copy-block">
+            <div class="copy-head"><span>{t.score}</span><button class="btn btn-small" data-copy-from="#t2">{t.copy}</button></div>
+            <pre><code id="t2">python3 titus_tools.py score draft.docx</code></pre>
+          </div>
+          <p class="muted">{t.prints}</p>
+          <pre class="term-out" lang="en"><code>AI-habit score: 0.60 (high)
+Words: 57, sentences: 4
+  AI vocabulary (check in context) x6, e.g. "landscape"
+  em dash x1, e.g. "—"
+  reject-then-assert x1, e.g. "isn't just a tracker — it's"
+  chatbot residue x1, e.g. "I hope this helps"
+Hard-rule patterns left: em dash x1, reject-then-assert x1, chatbot residue x1
+Hidden characters found: none</code></pre>
+        </li>
+        <li>
+          <h3 class="h4">{t.cmpH}</h3>
+          <p class="muted" set:html={H("cmpP", { report: code("report") })} />
+          <div class="copy-block">
+            <div class="copy-head"><span>{t.ba}</span><button class="btn btn-small" data-copy-from="#t3">{t.copy}</button></div>
+            <pre><code id="t3">python3 titus_tools.py report draft.docx rewrite.docx</code></pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="h4">{t.moreH}</h3>
+          <p class="muted" set:html={H("moreP", { clean: code("clean"), rarity: code("rarity"), length: code("length") })} />
+          <div class="copy-block">
+            <div class="copy-head"><span>{t.more}</span><button class="btn btn-small" data-copy-from="#t4">{t.copy}</button></div>
+            <pre><code id="t4">python3 titus_tools.py clean draft.txt > draft-clean.txt
+python3 titus_tools.py rarity draft.txt
+python3 titus_tools.py length draft.txt 500 words --max</code></pre>
+          </div>
+        </li>
+      </ol>
+      <p class="small muted" set:html={H("win", { python: code("python"), python3: code("python3") })} />
+    </div>
+  </section>
+
+  <Examples soft={false} />
+</Base>
+
+<style is:global>
+  .easy { display: flex; flex-direction: column; gap: 12px; }
+  .easy p, .easy h2 { margin: 0; }
+  .easy .copy-block { margin: 4px 0; }
+  .platform-tabs { margin-bottom: 32px; }
+  .platform .steps { margin-top: 24px; }
+  .platform-intro { margin: 12px 0 0; }
+  .gpt-h { margin: 32px 0 12px; }
+  .other-chatbots { margin-top: 40px; }
+  .english-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+  .platform { animation: resultsIn 0.6s var(--ease); }
+  .term-steps > li h3 { margin: 0 0 8px; }
+  .term-steps > li p { margin: 0 0 8px; }
+  .term-out { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term-out, #terminal .copy-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+
+<script>
+  import { initTabs } from "../../scripts/tabs";
+  initTabs(document.querySelector<HTMLElement>("[data-platform-tabs]")!, (b) => {
+    document.querySelectorAll<HTMLElement>(".platform").forEach((p) => { p.hidden = p.id !== `p-${b.dataset.platform}`; });
+  });
+</script>

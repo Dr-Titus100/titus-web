@@ -4,6 +4,9 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The five Humanizer pages (Overview, Checker, Rewrite, Any chatbot and Install) are also in Spanish and French. Each says the score works on English text. The pattern names, the examples, the sample text and the scoring script's report stay in English.
+- The Humanizer demo video has Spanish and French subtitles. They turn on only on the Spanish or French page and sit at the top of the picture, clear of the English captions in the video. The transcript under the video follows the page's language.
+- The Checker and Rewrite messages, the score ring, the demo labels and the tool tabs follow the page's language. Spanish and French pages write the score with a comma, as in 0,80.
 - The Home, About, Experience, Tools, Privacy, Terms and Site map pages are also in Spanish (under /es/) and French (under /fr/). English stays the default. A language switcher in the menu links each page to its other versions, and it never redirects anyone. Each page sets its language and lists the other versions for search engines, and the sitemap links them too.
 - The menu, footer, contact form, copy messages and the new-tab note follow the page's language. Links from a Spanish or French page go to the Spanish or French version where one exists, and to the English page everywhere else.
 - The Spanish and French Privacy and Terms pages say the English version applies if a translation differs.

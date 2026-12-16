@@ -1,0 +1,287 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import { readFileSync } from "node:fs";
+import { inLang, type Lang } from "../../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+
+// The sizes come from the release files the build fetched, so they stay right after each release.
+const read = (name: string) => readFileSync(`public/skills/titus-humanizer/${name}`, "utf8");
+const fullWords = Math.round(read("SKILL.md").split(/\s+/).filter(Boolean).length / 100) * 100;
+const shortChars = Math.round(read("gpt-instructions.md").length / 100) * 100;
+const shortWords = Math.round(read("gpt-instructions.md").split(/\s+/).filter(Boolean).length / 10) * 10;
+
+const full = u("/skills/titus-humanizer/SKILL.md");
+const short = u("/skills/titus-humanizer/gpt-instructions.md");
+const all = {
+  en: {
+    fullTitle: "titus-humanizer for any chatbot", title: "Use any chatbot",
+    imageAlt: "The titus-humanizer Checker scoring a sample text 0.80, high, with the patterns it found",
+    description: "Copy-ready titus-humanizer instructions and short guides for Gemini, Copilot, Perplexity and other assistants.",
+    eyebrow: "Any chatbot", h1: "The rules work in the chatbot you already use.",
+    lead: "Copy the titus-humanizer rulebook, paste it into Gemini, Copilot or any other assistant, and ask it to humanize your text. It's free, and you don't need an account here.",
+    englishNote: "",
+    recommended: "Recommended", fullH: "Full rulebook",
+    fullP: `The complete rulebook, about ${fullWords.toLocaleString("en-US")} words. It gives the best results in assistants that accept long messages, such as Gemini and Perplexity. It tells the assistant to keep every quotation, block quote and line of dialogue exactly as written and to rewrite only the text around them.`,
+    copyFull: "Copy full rulebook", fullCopied: "Full rulebook copied", download: "Download",
+    shortEyebrow: "For short limits", shortH: "Short version",
+    shortP: `A summary of the rules, about ${shortWords.toLocaleString("en-US")} words, which amounts to about ${shortChars.toLocaleString("en-US")} characters. Use it when an assistant says your message is too long, as Copilot often does. It carries the same rule for quoted text, so quotes come back unchanged.`,
+    copyShort: "Copy short version", shortCopied: "Short version copied",
+    stepsTitle: "Step by step", stepsLead: "Pick your assistant.", assistant: "Assistant",
+    guides: [
+      { id: "gemini", name: "Gemini", steps: [
+        "Open gemini.google.com and sign in.",
+        "To reuse the rules, open Gems in the side menu and create a new Gem. Paste the full rulebook into its instructions and save it.",
+        "For a single chat, paste the full rulebook as your first message instead.",
+        "Paste your text and ask: \"Humanize this.\"",
+      ] },
+      { id: "copilot", name: "Microsoft Copilot", steps: [
+        "Open copilot.microsoft.com, or Copilot in Windows or Edge.",
+        "Start a new chat and paste the short version. Copilot limits how long one message can be, so the full rulebook may not fit.",
+        "Send it, then paste your text in the next message and ask: \"Humanize this.\"",
+      ] },
+      { id: "perplexity", name: "Perplexity", steps: [
+        "Open perplexity.ai and create a Space.",
+        "Paste the full rulebook into the Space's instructions.",
+        "Ask inside that Space: \"Humanize this:\" followed by your text.",
+      ] },
+      { id: "other", name: "Any other", steps: [
+        "Look for a setting called custom instructions, a project, an agent or a persona. If the assistant has one, paste the rulebook there so it applies to every chat.",
+        "If it has none, paste the rulebook as the first message of a new chat.",
+        "If the assistant says the text is too long, use the short version.",
+        "Then paste your text and ask: \"Humanize this.\"",
+      ] },
+    ],
+    oneEyebrow: "One-time prompt", oneTitle: "One message with the rules and your text",
+    oneLead: "Put your text below. The page joins it with the full rulebook into one message you can paste into any chat.",
+    yourText: "Your text", placeholder: "Paste the draft you want rewritten.", askFor: "Ask for",
+    aRewrite: "A rewrite", aNotes: "A rewrite and a list of changes", aReview: "A review",
+    copyPrompt: "Copy prompt", thenPaste: "Then paste it into your chatbot and send it.",
+    scoreTitle: "A score for the chatbot's rewrite", scoreP: "Most chatbots can't run the scoring script. Paste the rewrite into the checker to see its score and any patterns left.",
+    openChecker: "Open the Checker", pasteFirst: "Paste some text first", promptCopied: "Prompt copied",
+  },
+  es: {
+    fullTitle: "titus-humanizer para cualquier chatbot", title: "Usar cualquier chatbot",
+    imageAlt: "El Checker de titus-humanizer puntúa un texto de ejemplo con 0,80, alta, y muestra los patrones que encontró",
+    description: "Instrucciones de titus-humanizer listas para copiar y guías breves para Gemini, Copilot, Perplexity y otros asistentes.",
+    eyebrow: "Cualquier chatbot", h1: "Las reglas funcionan en el chatbot que ya usas.",
+    lead: "Copia el reglamento de titus-humanizer, pégalo en Gemini, Copilot o cualquier otro asistente y pídele que humanice tu texto. Es gratis y no necesitas una cuenta aquí.",
+    englishNote: "El reglamento está en inglés, y las frases que le pides al chatbot también, como \"Humanize this\". Las reglas están pensadas para texto en inglés.",
+    recommended: "Recomendado", fullH: "Reglamento completo",
+    fullP: `El reglamento completo, de unas ${fullWords.toLocaleString("es-ES")} palabras. Da los mejores resultados en asistentes que aceptan mensajes largos, como Gemini y Perplexity. Le pide al asistente que conserve cada cita, cada bloque citado y cada línea de diálogo tal como están, y que reescriba solo el texto que los rodea.`,
+    copyFull: "Copiar el reglamento completo", fullCopied: "Reglamento completo copiado", download: "Descargar",
+    shortEyebrow: "Para límites cortos", shortH: "Versión corta",
+    shortP: `Un resumen de las reglas, de unas ${shortWords.toLocaleString("es-ES")} palabras, unos ${shortChars.toLocaleString("es-ES")} caracteres. Úsala cuando un asistente diga que tu mensaje es demasiado largo, como pasa a menudo con Copilot. Incluye la misma regla para las citas, así que las citas vuelven sin cambios.`,
+    copyShort: "Copiar la versión corta", shortCopied: "Versión corta copiada",
+    stepsTitle: "Paso a paso", stepsLead: "Elige tu asistente.", assistant: "Asistente",
+    guides: [
+      { id: "gemini", name: "Gemini", steps: [
+        "Abre gemini.google.com e inicia sesión.",
+        "Para reutilizar las reglas, abre Gems en el menú lateral y crea un Gem nuevo. Pega el reglamento completo en sus instrucciones y guárdalo.",
+        "Para un solo chat, pega el reglamento completo como tu primer mensaje.",
+        "Pega tu texto y pide: \"Humanize this.\"",
+      ] },
+      { id: "copilot", name: "Microsoft Copilot", steps: [
+        "Abre copilot.microsoft.com, o Copilot en Windows o Edge.",
+        "Empieza un chat nuevo y pega la versión corta. Copilot limita la longitud de cada mensaje, así que puede que el reglamento completo no quepa.",
+        "Envíalo, luego pega tu texto en el mensaje siguiente y pide: \"Humanize this.\"",
+      ] },
+      { id: "perplexity", name: "Perplexity", steps: [
+        "Abre perplexity.ai y crea un Space.",
+        "Pega el reglamento completo en las instrucciones del Space.",
+        "Pide dentro de ese Space: \"Humanize this:\" seguido de tu texto.",
+      ] },
+      { id: "other", name: "Otro", steps: [
+        "Busca un ajuste llamado instrucciones personalizadas, proyecto, agente o persona. Si el asistente tiene uno, pega ahí el reglamento para que se aplique a todos los chats.",
+        "Si no tiene ninguno, pega el reglamento como primer mensaje de un chat nuevo.",
+        "Si el asistente dice que el texto es demasiado largo, usa la versión corta.",
+        "Luego pega tu texto y pide: \"Humanize this.\"",
+      ] },
+    ],
+    oneEyebrow: "Mensaje único", oneTitle: "Un mensaje con las reglas y tu texto",
+    oneLead: "Escribe tu texto abajo. La página lo une con el reglamento completo en un solo mensaje que puedes pegar en cualquier chat.",
+    yourText: "Tu texto", placeholder: "Pega el borrador que quieres reescribir.", askFor: "Pedir",
+    aRewrite: "Una reescritura", aNotes: "Una reescritura y una lista de cambios", aReview: "Una revisión",
+    copyPrompt: "Copiar el mensaje", thenPaste: "Luego pégalo en tu chatbot y envíalo.",
+    scoreTitle: "Una puntuación para la reescritura del chatbot", scoreP: "La mayoría de los chatbots no pueden ejecutar el script de puntuación. Pega la reescritura en el Checker para ver su puntuación y los patrones que quedan.",
+    openChecker: "Abrir el Checker", pasteFirst: "Pega un texto primero", promptCopied: "Mensaje copiado",
+  },
+  fr: {
+    fullTitle: "titus-humanizer pour tout chatbot", title: "Utiliser n'importe quel chatbot",
+    imageAlt: "Le Checker de titus-humanizer note un texte d'exemple 0,80, élevé, avec les tournures qu'il a trouvées",
+    description: "Des instructions titus-humanizer prêtes à copier et de courts guides pour Gemini, Copilot, Perplexity et d'autres assistants.",
+    eyebrow: "Tout chatbot", h1: "Les règles fonctionnent dans le chatbot que vous utilisez déjà.",
+    lead: "Copiez le règlement de titus-humanizer, collez-le dans Gemini, Copilot ou un autre assistant, et demandez-lui d'humaniser votre texte. C'est gratuit, et vous n'avez pas besoin de compte ici.",
+    englishNote: "Le règlement est en anglais, tout comme les phrases à envoyer au chatbot, par exemple \"Humanize this\". Les règles sont conçues pour du texte en anglais.",
+    recommended: "Recommandé", fullH: "Règlement complet",
+    fullP: `Le règlement complet, environ ${fullWords.toLocaleString("fr-FR")} mots. Il donne les meilleurs résultats dans les assistants qui acceptent de longs messages, comme Gemini et Perplexity. Il demande à l'assistant de garder chaque citation, chaque bloc cité et chaque ligne de dialogue tels quels, et de ne réécrire que le texte autour.`,
+    copyFull: "Copier le règlement complet", fullCopied: "Règlement complet copié", download: "Télécharger",
+    shortEyebrow: "Pour les limites courtes", shortH: "Version courte",
+    shortP: `Un résumé des règles, environ ${shortWords.toLocaleString("fr-FR")} mots, soit environ ${shortChars.toLocaleString("fr-FR")} caractères. Utilisez-la quand un assistant dit que votre message est trop long, comme Copilot le fait souvent. Elle contient la même règle pour les citations, qui reviennent donc inchangées.`,
+    copyShort: "Copier la version courte", shortCopied: "Version courte copiée",
+    stepsTitle: "Étape par étape", stepsLead: "Choisissez votre assistant.", assistant: "Assistant",
+    guides: [
+      { id: "gemini", name: "Gemini", steps: [
+        "Ouvrez gemini.google.com et connectez-vous.",
+        "Pour réutiliser les règles, ouvrez Gems dans le menu latéral et créez un nouveau Gem. Collez le règlement complet dans ses instructions et enregistrez-le.",
+        "Pour une seule conversation, collez plutôt le règlement complet comme premier message.",
+        "Collez votre texte et demandez \"Humanize this.\"",
+      ] },
+      { id: "copilot", name: "Microsoft Copilot", steps: [
+        "Ouvrez copilot.microsoft.com, ou Copilot dans Windows ou Edge.",
+        "Commencez une nouvelle conversation et collez la version courte. Copilot limite la longueur d'un message, donc le règlement complet risque de ne pas tenir.",
+        "Envoyez-la, puis collez votre texte dans le message suivant et demandez \"Humanize this.\"",
+      ] },
+      { id: "perplexity", name: "Perplexity", steps: [
+        "Ouvrez perplexity.ai et créez un Space.",
+        "Collez le règlement complet dans les instructions du Space.",
+        "Dans ce Space, demandez \"Humanize this:\" suivi de votre texte.",
+      ] },
+      { id: "other", name: "Un autre", steps: [
+        "Cherchez un réglage appelé instructions personnalisées, projet, agent ou persona. Si l'assistant en a un, collez-y le règlement pour qu'il s'applique à chaque conversation.",
+        "S'il n'en a pas, collez le règlement comme premier message d'une nouvelle conversation.",
+        "Si l'assistant dit que le texte est trop long, utilisez la version courte.",
+        "Puis collez votre texte et demandez \"Humanize this.\"",
+      ] },
+    ],
+    oneEyebrow: "Message unique", oneTitle: "Un seul message avec les règles et votre texte",
+    oneLead: "Saisissez votre texte ci-dessous. La page l'assemble avec le règlement complet en un seul message à coller dans n'importe quelle conversation.",
+    yourText: "Votre texte", placeholder: "Collez le brouillon à réécrire.", askFor: "Demander",
+    aRewrite: "Une réécriture", aNotes: "Une réécriture et la liste des changements", aReview: "Une analyse",
+    copyPrompt: "Copier le message", thenPaste: "Collez-le ensuite dans votre chatbot et envoyez-le.",
+    scoreTitle: "Un score pour la réécriture du chatbot", scoreP: "La plupart des chatbots ne peuvent pas exécuter le script de notation. Collez la réécriture dans le Checker pour voir son score et les tournures restantes.",
+    openChecker: "Ouvrir le Checker", pasteFirst: "Collez d'abord un texte", promptCopied: "Message copié",
+  },
+};
+const t = all[lang];
+const guides = t.guides;
+---
+<Base fullTitle={t.fullTitle} title={t.title} current="humanizer" lang={lang} image="/og/titus-humanizer.png" imageAlt={t.imageAlt} description={t.description}>
+  <ToolNav slot="subnav" current="any-chatbot" />
+
+  <section class="hero tool-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1 class="h1">{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      {t.englishNote && <p class="english-note">{t.englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="tool-body">
+    <div class="wrap">
+      <div class="grid grid-2">
+        <div class="card copy-card reveal">
+          <p class="eyebrow">{t.recommended}</p>
+          <h2 class="h3">{t.fullH}</h2>
+          <p class="muted">{t.fullP}</p>
+          <div class="btn-row copy-actions">
+            <button class="btn-link" data-copy-url={full} data-copy-label={t.fullCopied}>{t.copyFull}</button>
+            <a class="link-arrow" href={full} download="SKILL.md">{t.download}</a>
+          </div>
+        </div>
+        <div class="card copy-card reveal" style="--d: 0.06s">
+          <p class="eyebrow">{t.shortEyebrow}</p>
+          <h2 class="h3">{t.shortH}</h2>
+          <p class="muted">{t.shortP}</p>
+          <div class="btn-row copy-actions">
+            <button class="btn-link" data-copy-url={short} data-copy-label={t.shortCopied}>{t.copyShort}</button>
+            <a class="link-arrow" href={short} download="titus-humanizer-short.md">{t.download}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2">{t.stepsTitle}</h2>
+        <p class="lead">{t.stepsLead}</p>
+      </div>
+      <div class="center guide-tabs">
+        <div class="segmented" role="tablist" aria-label={t.assistant} data-guide-tabs>
+          {guides.map((g, i) => (
+            <button role="tab" type="button" id={`tab-g-${g.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`g-${g.id}`} tabindex={i === 0 ? 0 : -1} data-guide={g.id}>{g.name}</button>
+          ))}
+        </div>
+      </div>
+      {guides.map((g, i) => (
+        <div class="card guide" id={`g-${g.id}`} role="tabpanel" aria-labelledby={`tab-g-${g.id}`} tabindex="0" hidden={i !== 0}>
+          <h3 class="h3 guide-h">{g.name}</h3>
+          <ol class="steps">
+            {g.steps.map((s) => <li>{s}</li>)}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <p class="eyebrow">{t.oneEyebrow}</p>
+        <h2 class="h2">{t.oneTitle}</h2>
+        <p class="lead">{t.oneLead}</p>
+      </div>
+      <div class="card reveal">
+        <label for="pb-text">{t.yourText}</label>
+        <textarea id="pb-text" placeholder={t.placeholder}></textarea>
+        <div class="field pb-field">
+          <label for="pb-mode">{t.askFor}</label>
+          <select id="pb-mode">
+            <option value="Humanize this:">{t.aRewrite}</option>
+            <option value="Rewrite this and tell me what you changed:">{t.aNotes}</option>
+            <option value="Does this sound like AI? Review this:">{t.aReview}</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="pb-copy" data-full={full} data-paste-first={t.pasteFirst} data-copied={t.promptCopied}>{t.copyPrompt}</button>
+          <span class="small muted">{t.thenPaste}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow center">
+      <h2 class="h-tile">{t.scoreTitle}</h2>
+      <p class="muted">{t.scoreP}</p>
+      <div class="btn-row center score-actions">
+        <a class="btn" href={L("/tools/titus-humanizer/checker/")}>{t.openChecker}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .copy-card { display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
+  .copy-card .copy-actions { margin-top: auto; column-gap: 28px; }
+  .guide-tabs { margin-bottom: 32px; }
+  .guide-h { margin-bottom: 24px; }
+  .pb-field { margin-top: 16px; }
+  .score-actions { margin-top: 24px; }
+  .copy-card p { margin: 0; }
+  .guide { animation: resultsIn 0.6s var(--ease); }
+  #pb-text { min-height: 200px; }
+  .english-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+</style>
+
+<script>
+  import { copyFromUrl, loadText, toast } from "../../scripts/site";
+  import { initTabs } from "../../scripts/tabs";
+  initTabs(document.querySelector<HTMLElement>("[data-guide-tabs]")!, (b) => {
+    document.querySelectorAll<HTMLElement>(".guide").forEach((p) => { p.hidden = p.id !== `g-${b.dataset.guide}`; });
+  });
+  const btn = document.getElementById("pb-copy") as HTMLButtonElement;
+  btn.addEventListener("click", async () => {
+    const text = (document.getElementById("pb-text") as HTMLTextAreaElement).value.trim();
+    if (!text) { toast(btn.dataset.pasteFirst!); return; }
+    const ask = (document.getElementById("pb-mode") as HTMLSelectElement).value;
+    await copyFromUrl(btn.dataset.full!, (rules) => `Follow the titus-humanizer rules below for this whole chat. You can't run the scoring script here, so write "Score: not available" instead of a score and never make one up.\n\n<rules>\n${rules}\n</rules>\n\n${ask}\n\n${text}`, btn.dataset.copied!);
+  });
+  loadText(btn.dataset.full!).catch(() => {});
+</script>

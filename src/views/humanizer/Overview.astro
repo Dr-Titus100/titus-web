@@ -1,0 +1,287 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import Demo from "../../components/Demo.astro";
+import Examples from "../../components/Examples.astro";
+import PromoVideo from "../../components/PromoVideo.astro";
+import { u } from "../../lib/url";
+import skills from "../../data/skills.generated.json";
+import { inLang, type Lang } from "../../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const skill = skills["titus-humanizer"];
+const all = {
+  en: {
+    fullTitle: "titus-humanizer: plain rewrites that keep every fact",
+    imageAlt: "The titus-humanizer Checker scoring a sample text 0.80, high, with the patterns it found",
+    description: "titus-humanizer rewrites text so it reads like a careful, plain-spoken person wrote it, and keeps every fact, number and name. Check, rewrite or install it for free.",
+    h1: "Plain rewrites that keep every fact",
+    lead: "An editing skill that makes text read like a careful, plain-spoken person wrote it. By default it edits lightly and keeps your own words, hedges and opinions. It strips hidden characters first and gives an AI-habit score before and after.",
+    englishNote: "",
+    check: "Check your text", watch: "Watch the demo", install: "Install",
+    demoNote: `The highlights and scores are the titus-humanizer ${skill.version} scoring script's own output for these two texts. The rewrite keeps the 12 setup steps, the two weeks and who uses the list. The score also measures sentence rhythm and word variety, so plain text rarely scores 0.`,
+    waysTitle: "Four ways to use it", waysLead: "You don't need Claude or ChatGPT to use it. The Checker needs no account at all.",
+    tiles: [
+      ["Check any text", "Get the 0 to 1 AI-habit score, every pattern marked in place and the hidden characters removed. Quoted text stays out of the score. It runs in your browser and costs nothing.", "Open the Checker"],
+      ["Rewrite with your key", "Use a Gemini, Claude or OpenAI key. Google's free tier costs nothing, but Google may use free-tier text to improve its products.", "Rewrite a draft"],
+      ["Use any chatbot", "Copy the rulebook into Gemini, Copilot, Perplexity or whatever you already use.", "Get the rules"],
+      ["Install it", "Give Claude, ChatGPT, Claude Code or Codex the repository link and it installs the skill for you. It then loads whenever you ask for a rewrite.", "See the install steps"],
+    ],
+    videoEyebrow: "Live demo", videoTitle: "Every feature in five minutes",
+    howTitle: "How it works", howLead: "It cleans the text, rewrites what it finds and then measures the result.",
+    how: [
+      ["Clean", "It removes characters you can't see, such as zero-width spaces and look-alike letters, and leaves emoji, other alphabets and code alone."],
+      ["Edit", "It edits lightly unless you ask for a full rewrite. It keeps each sentence that already works and changes only what breaks one of six hard rules, five kinds of weak wording or the patterns AI stories share. Every fact, number and name stays as it was. Code snippets, file paths, links, emojis and quoted text are left as-is."],
+      ["Measure", "It scores the original and the edit from 0 to 1 and takes another pass if a hard-rule pattern is left. Then it asks two or three questions about details only you know."],
+    ],
+    howNote: "The AI-habit score counts AI-writing patterns, so a lower score means plainer, better writing. It isn't a detector, and a low score doesn't prove a person wrote the text. The cleanup removes invisible characters, but it does not remove file metadata. This skill does not target AI watermarks, but it helps to reduce them. AI watermarks are invisible to the eye and build up statistically throughout the text, so they are hard to target. A text can look completely normal and still contain AI watermarks, and the only way to find one is with a detector that knows the AI company’s secret key.",
+    anyTitle: "It works on almost anything you write",
+    anyLead: "Emails, reports, slide decks, résumés, papers, cover letters, personal statements, blog posts and fiction. In Claude and ChatGPT it also edits files (plain text, Markdown, LaTeX, Word and PDF) and keeps their formatting. A PDF comes back as a Word or Markdown file.",
+    rules: [
+      ["Six hard rules", `No em dashes or semicolons, no "it's not X, it's Y", no commands as titles, no slogans and no chatbot phrases. Passive voice is a judgment call, allowed where the genre expects it.`],
+      ["Five kinds of weak wording", `Awkward, flowery, vague, unnecessary and illogical. Each comes with a test, such as "would you say this out loud to a colleague?"`],
+      ["Story patterns", "AI stories state their moral, stack body sensations for fear and make the weather match the mood. The skill cuts these and keeps your real details."],
+    ],
+    modesTitle: "Modes you can ask for",
+    modesLead: "With no mode named, the skill does its default: a light edit, hidden-character cleanup and the AI-habit score before and after. Each of the seven modes applies only to that request unless you ask to keep it on.",
+    modes: [
+      ["Review", `Ask "Does this sound like AI?" or "Review this". It gives the score, then lists each problem with the exact words, where they are, the category and a plainer version. It rewrites nothing and notes what already works. Bring back a revised draft, and it says which problems are fixed, which remain and which are new.`],
+      ["Feedback", "It quotes each problem and asks a question you can answer, with no replacement wording, so you can revise the text yourself."],
+      ["Short and simple", "Small words, short sentences and no filler, for text that has to be easy to read. Short sentences may not suit formal writing."],
+      ["Word rarity check", "It reports the share of words outside the 5,000 most common English words, before and after an edit. On its own, the check reports and changes nothing."],
+      ["Rare-word boost", "For a text of 100 words or more with under 8% rare words, it swaps a few vague common words for exact, less common ones. It changes at most one word per sentence and lists each change."],
+      ["Paraphrase", "It restates a text in new words and a new order, much like QuillBot, and keeps every fact, number, name and citation. It adds no claims and still follows the hard rules."],
+      ["Target length", "It edits, rewrites or paraphrases a text to an exact length or under a limit, in characters, words or pages. It cuts padding first and never invents content to reach a longer target."],
+    ],
+    source: ["Source code on", "GitHub", ". MIT licensed."],
+  },
+  es: {
+    fullTitle: "titus-humanizer: reescrituras sencillas que conservan cada dato",
+    imageAlt: "El Checker de titus-humanizer puntúa un texto de ejemplo con 0,80, alta, y muestra los patrones que encontró",
+    description: "titus-humanizer reescribe un texto para que parezca escrito por una persona cuidadosa y directa, y conserva cada dato, número y nombre. Revísalo, reescríbelo o instálalo gratis.",
+    h1: "Reescrituras sencillas que conservan cada dato",
+    lead: "Una skill de edición que hace que un texto parezca escrito por una persona cuidadosa y directa. Por defecto edita poco y conserva tus palabras, tus matices y tus opiniones. Primero quita los caracteres ocultos y da una puntuación de hábitos de IA antes y después.",
+    englishNote: "La skill y la puntuación funcionan con texto en inglés. Esta página explica la herramienta en español, y los ejemplos están en inglés.",
+    check: "Revisa tu texto", watch: "Ver la demostración", install: "Instalar",
+    demoNote: `Los resaltados y las puntuaciones son la salida del script de puntuación de titus-humanizer ${skill.version} para estos dos textos. La reescritura conserva los 12 pasos de configuración, las dos semanas y quién usa la lista. La puntuación también mide el ritmo de las frases y la variedad de palabras, así que un texto sencillo casi nunca saca 0.`,
+    waysTitle: "Cuatro formas de usarla", waysLead: "No necesitas Claude ni ChatGPT para usarla. El Checker no necesita ninguna cuenta.",
+    tiles: [
+      ["Revisa cualquier texto", "Obtén la puntuación de hábitos de IA de 0 a 1, cada patrón marcado en su sitio y los caracteres ocultos eliminados. Las citas quedan fuera de la puntuación. Funciona en tu navegador y no cuesta nada.", "Abrir el Checker"],
+      ["Reescribe con tu clave", "Usa una clave de Gemini, Claude u OpenAI. El nivel gratuito de Google no cuesta nada, pero Google puede usar el texto del nivel gratuito para mejorar sus productos.", "Reescribir un borrador"],
+      ["Usa cualquier chatbot", "Copia el reglamento en Gemini, Copilot, Perplexity o el asistente que ya uses.", "Obtener las reglas"],
+      ["Instálala", "Dale el enlace del repositorio a Claude, ChatGPT, Claude Code o Codex y él instala la skill por ti. Después se carga cada vez que pides una reescritura.", "Ver los pasos de instalación"],
+    ],
+    videoEyebrow: "Demostración", videoTitle: "Todas las funciones en cinco minutos",
+    howTitle: "Cómo funciona", howLead: "Limpia el texto, reescribe lo que encuentra y luego mide el resultado.",
+    how: [
+      ["Limpiar", "Quita los caracteres que no se ven, como los espacios de ancho cero y las letras que imitan a otras, y deja intactos los emojis, otros alfabetos y el código."],
+      ["Editar", "Edita poco, salvo que pidas una reescritura completa. Conserva cada frase que ya funciona y solo cambia lo que rompe una de las seis reglas estrictas, uno de los cinco tipos de redacción débil o los patrones que comparten los relatos de IA. Cada dato, número y nombre queda igual. Los fragmentos de código, las rutas de archivo, los enlaces, los emojis y las citas quedan tal cual."],
+      ["Medir", "Puntúa el original y la edición de 0 a 1 y hace otra pasada si queda un patrón de las reglas estrictas. Luego hace dos o tres preguntas sobre detalles que solo tú conoces."],
+    ],
+    howNote: "La puntuación de hábitos de IA cuenta patrones de escritura de IA, así que una puntuación más baja indica una escritura más sencilla y mejor. No es un detector, y una puntuación baja no prueba que una persona escribiera el texto. La limpieza quita los caracteres invisibles, pero no los metadatos del archivo. Esta skill no busca las marcas de agua de la IA, aunque ayuda a reducirlas. Esas marcas no se ven y se acumulan de forma estadística a lo largo del texto, así que es difícil atacarlas. Un texto puede parecer normal y aun así llevar marcas de agua, y la única forma de encontrarlas es con un detector que conozca la clave secreta de la empresa de IA.",
+    anyTitle: "Funciona con casi todo lo que escribes",
+    anyLead: "Correos, informes, presentaciones, currículums, artículos, cartas de presentación, declaraciones personales, entradas de blog y ficción. En Claude y ChatGPT también edita archivos (texto plano, Markdown, LaTeX, Word y PDF) y conserva su formato. Un PDF vuelve como archivo de Word o Markdown.",
+    rules: [
+      ["Seis reglas estrictas", `Nada de rayas ni de punto y coma, nada de "no es X, es Y", nada de órdenes como títulos, nada de eslóganes ni de frases de chatbot. La voz pasiva se decide caso por caso, y se permite donde el género la espera.`],
+      ["Cinco tipos de redacción débil", `Torpe, recargada, vaga, innecesaria e ilógica. Cada tipo trae una prueba, como "¿lo dirías en voz alta a un colega?"`],
+      ["Patrones de relato", "Los relatos de IA dicen su moraleja, acumulan sensaciones corporales para mostrar el miedo y hacen que el tiempo acompañe el ánimo. La skill recorta esto y conserva tus detalles reales."],
+    ],
+    modesTitle: "Modos que puedes pedir",
+    modesLead: "Si no nombras un modo, la skill hace lo de siempre: una edición ligera, la limpieza de caracteres ocultos y la puntuación antes y después. Cada uno de los siete modos se aplica solo a esa petición, salvo que pidas mantenerlo. Los nombres de los modos están en inglés, como en la skill.",
+    modes: [
+      ["Review", `Pregunta "Does this sound like AI?" o "Review this". Da la puntuación y luego lista cada problema con las palabras exactas, dónde están, la categoría y una versión más sencilla. No reescribe nada y señala lo que ya funciona. Si traes un borrador revisado, dice qué problemas están resueltos, cuáles siguen y cuáles son nuevos.`],
+      ["Feedback", "Cita cada problema y hace una pregunta que puedes responder, sin proponer otra redacción, para que revises el texto tú mismo."],
+      ["Short and simple", "Palabras pequeñas, frases cortas y nada de relleno, para textos que tienen que ser fáciles de leer. Las frases cortas pueden no encajar en un texto formal."],
+      ["Word rarity check", "Indica qué parte de las palabras queda fuera de las 5000 palabras más comunes del inglés, antes y después de una edición. Por sí sola, la comprobación informa y no cambia nada."],
+      ["Rare-word boost", "En un texto de 100 palabras o más con menos de un 8 % de palabras raras, cambia algunas palabras comunes y vagas por otras exactas y menos comunes. Cambia como mucho una palabra por frase y lista cada cambio."],
+      ["Paraphrase", "Reformula un texto con palabras nuevas y en otro orden, como QuillBot, y conserva cada dato, número, nombre y cita. No añade afirmaciones y sigue respetando las reglas estrictas."],
+      ["Target length", "Edita, reescribe o reformula un texto hasta una longitud exacta o por debajo de un límite, en caracteres, palabras o páginas. Primero quita el relleno y nunca inventa contenido para llegar a una longitud mayor."],
+    ],
+    source: ["Código fuente en", "GitHub", ". Licencia MIT."],
+  },
+  fr: {
+    fullTitle: "titus-humanizer : des réécritures simples qui gardent chaque fait",
+    imageAlt: "Le Checker de titus-humanizer note un texte d'exemple 0,80, élevé, avec les tournures qu'il a trouvées",
+    description: "titus-humanizer réécrit un texte pour qu'il semble écrit par une personne attentive et directe, et garde chaque fait, chiffre et nom. Vérifiez, réécrivez ou installez-le gratuitement.",
+    h1: "Des réécritures simples qui gardent chaque fait",
+    lead: "Une skill de révision qui donne à un texte l'air d'avoir été écrit par une personne attentive et directe. Par défaut, elle retouche peu et garde vos mots, vos nuances et vos opinions. Elle supprime d'abord les caractères cachés et donne un score d'habitudes d'IA avant et après.",
+    englishNote: "La skill et le score fonctionnent sur du texte en anglais. Cette page présente l'outil en français, et les exemples sont en anglais.",
+    check: "Vérifier votre texte", watch: "Voir la démo", install: "Installer",
+    demoNote: `Les surlignages et les scores sont la sortie du script de notation de titus-humanizer ${skill.version} pour ces deux textes. La réécriture garde les 12 étapes de configuration, les deux semaines et les personnes qui utilisent la liste. Le score mesure aussi le rythme des phrases et la variété des mots, donc un texte simple obtient rarement 0.`,
+    waysTitle: "Quatre façons de l'utiliser", waysLead: "Vous n'avez pas besoin de Claude ni de ChatGPT. Le Checker ne demande aucun compte.",
+    tiles: [
+      ["Vérifier n'importe quel texte", "Obtenez le score d'habitudes d'IA de 0 à 1, chaque tournure repérée à sa place et les caractères cachés supprimés. Les citations restent hors du score. Tout se passe dans votre navigateur, gratuitement.", "Ouvrir le Checker"],
+      ["Réécrire avec votre clé", "Utilisez une clé Gemini, Claude ou OpenAI. L'offre gratuite de Google ne coûte rien, mais Google peut utiliser le texte de cette offre pour améliorer ses produits.", "Réécrire un brouillon"],
+      ["Utiliser n'importe quel chatbot", "Copiez le règlement dans Gemini, Copilot, Perplexity ou l'assistant que vous utilisez déjà.", "Obtenir les règles"],
+      ["L'installer", "Donnez le lien du dépôt à Claude, ChatGPT, Claude Code ou Codex, et il installe la skill pour vous. Elle se charge ensuite chaque fois que vous demandez une réécriture.", "Voir les étapes d'installation"],
+    ],
+    videoEyebrow: "Démo", videoTitle: "Toutes les fonctions en cinq minutes",
+    howTitle: "Comment ça marche", howLead: "Elle nettoie le texte, réécrit ce qu'elle trouve, puis mesure le résultat.",
+    how: [
+      ["Nettoyer", "Elle supprime les caractères invisibles, comme les espaces de largeur nulle et les lettres qui en imitent d'autres, et laisse intacts les emojis, les autres alphabets et le code."],
+      ["Retoucher", "Elle retouche peu, sauf si vous demandez une réécriture complète. Elle garde chaque phrase qui fonctionne déjà et ne change que ce qui enfreint l'une des six règles strictes, l'un des cinq types de formulation faible ou les tournures communes aux récits d'IA. Chaque fait, chiffre et nom reste tel quel. Les extraits de code, les chemins de fichiers, les liens, les emojis et les citations ne sont pas modifiés."],
+      ["Mesurer", "Elle note l'original et la retouche de 0 à 1, et repasse si une tournure interdite par les règles strictes reste. Puis elle pose deux ou trois questions sur des détails que vous seul connaissez."],
+    ],
+    howNote: "Le score d'habitudes d'IA compte les tournures typiques de l'écriture d'IA, donc un score plus bas indique une écriture plus simple et meilleure. Ce n'est pas un détecteur, et un score bas ne prouve pas qu'une personne a écrit le texte. Le nettoyage supprime les caractères invisibles, mais pas les métadonnées du fichier. Cette skill ne cible pas les filigranes d'IA, mais elle aide à les réduire. Ces filigranes sont invisibles à l'œil et s'accumulent de façon statistique dans tout le texte, donc ils sont difficiles à cibler. Un texte peut sembler tout à fait normal et contenir quand même des filigranes, et seul un détecteur qui connaît la clé secrète de l'entreprise d'IA peut les trouver.",
+    anyTitle: "Elle fonctionne sur presque tout ce que vous écrivez",
+    anyLead: "E-mails, rapports, présentations, CV, articles, lettres de motivation, déclarations personnelles, billets de blog et fiction. Dans Claude et ChatGPT, elle retouche aussi des fichiers (texte brut, Markdown, LaTeX, Word et PDF) et garde leur mise en forme. Un PDF revient sous forme de fichier Word ou Markdown.",
+    rules: [
+      ["Six règles strictes", `Pas de tiret cadratin ni de point-virgule, pas de "ce n'est pas X, c'est Y", pas d'ordres en guise de titres, pas de slogans ni de phrases de chatbot. La voix passive se juge au cas par cas, et elle est permise là où le genre l'attend.`],
+      ["Cinq types de formulation faible", `Maladroite, ampoulée, vague, inutile et illogique. Chaque type a son test, comme "le diriez-vous à voix haute à un collègue ?"`],
+      ["Tournures de récit", "Les récits d'IA énoncent leur morale, empilent les sensations physiques pour la peur et accordent la météo à l'humeur. La skill les supprime et garde vos vrais détails."],
+    ],
+    modesTitle: "Les modes que vous pouvez demander",
+    modesLead: "Sans mode précisé, la skill fait son travail habituel, à savoir une retouche légère, le nettoyage des caractères cachés et le score avant et après. Chacun des sept modes ne s'applique qu'à la demande en cours, sauf si vous demandez de le garder. Les noms des modes sont en anglais, comme dans la skill.",
+    modes: [
+      ["Review", `Demandez "Does this sound like AI?" ou "Review this". Elle donne le score, puis liste chaque problème avec les mots exacts, leur place, la catégorie et une version plus simple. Elle ne réécrit rien et signale ce qui fonctionne déjà. Revenez avec un brouillon revu, et elle dit quels problèmes sont réglés, lesquels restent et lesquels sont nouveaux.`],
+      ["Feedback", "Elle cite chaque problème et pose une question à laquelle vous pouvez répondre, sans proposer d'autre formulation, pour que vous révisiez le texte vous-même."],
+      ["Short and simple", "Des mots courts, des phrases courtes et aucun remplissage, pour un texte qui doit se lire facilement. Les phrases courtes ne conviennent pas toujours à un texte formel."],
+      ["Word rarity check", "Elle indique la part des mots qui ne font pas partie des 5 000 mots anglais les plus courants, avant et après une retouche. Seule, cette vérification informe et ne change rien."],
+      ["Rare-word boost", "Pour un texte de 100 mots ou plus avec moins de 8 % de mots rares, elle remplace quelques mots courants et vagues par des mots précis et moins courants. Elle change au plus un mot par phrase et liste chaque changement."],
+      ["Paraphrase", "Elle reformule un texte avec de nouveaux mots et dans un nouvel ordre, un peu comme QuillBot, et garde chaque fait, chiffre, nom et citation. Elle n'ajoute aucune affirmation et respecte toujours les règles strictes."],
+      ["Target length", "Elle retouche, réécrit ou paraphrase un texte jusqu'à une longueur exacte ou sous une limite, en caractères, en mots ou en pages. Elle supprime d'abord le remplissage et n'invente jamais de contenu pour atteindre une longueur plus grande."],
+    ],
+    source: ["Code source sur", "GitHub", ". Licence MIT."],
+  },
+};
+const t = all[lang];
+const app = {
+  "@type": "SoftwareApplication",
+  name: "titus-humanizer",
+  description: "An editing skill that rewrites text in plain words, keeps every fact, number and name, removes hidden characters and scores AI-writing patterns from 0 to 1.",
+  url: new URL(L("/tools/titus-humanizer/"), Astro.site).href,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Web, Claude, ChatGPT, Claude Code, Codex",
+  softwareVersion: skill.version.replace(/^v/, ""),
+  license: "https://opensource.org/licenses/MIT",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Titus Nyarko Nde", url: new URL(L("/about/"), Astro.site).href },
+  sameAs: [skill.repoUrl],
+};
+---
+<Base fullTitle={t.fullTitle} title="Humanizer" current="humanizer" lang={lang} image="/og/titus-humanizer.png" jsonLd={app} imageAlt={t.imageAlt} description={t.description}>
+  <ToolNav slot="subnav" current="overview" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">titus-humanizer {skill.version}</p>
+      <h1 class="display">{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      {t.englishNote && <p class="english-note">{t.englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={L("/tools/titus-humanizer/checker/")}>{t.check}</a>
+        <a class="btn" href="#video">{t.watch}</a>
+        <a class="btn" href={L("/tools/titus-humanizer/install/")}>{t.install}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <div class="wrap">
+      <Demo />
+      <p class="small muted center demo-note">{t.demoNote}</p>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">{t.waysTitle}</h2>
+        <p class="lead">{t.waysLead}</p>
+      </div>
+      <div class="grid grid-2">
+        <a class="card tile tile-tall reveal" href={L("/tools/titus-humanizer/checker/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M16 16l5 5M8 11l2 2 4-4" /></svg>
+          <h3 class="h3">{t.tiles[0][0]}</h3>
+          <p>{t.tiles[0][1]}</p>
+          <span class="link-arrow">{t.tiles[0][2]}</span>
+        </a>
+        <a class="card tile tile-tall reveal" style="--d: 0.06s" href={L("/tools/titus-humanizer/rewrite/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+          <h3 class="h3">{t.tiles[1][0]}</h3>
+          <p>{t.tiles[1][1]}</p>
+          <span class="link-arrow">{t.tiles[1][2]}</span>
+        </a>
+        <a class="card tile tile-tall reveal" href={L("/tools/titus-humanizer/any-chatbot/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+          <h3 class="h3">{t.tiles[2][0]}</h3>
+          <p>{t.tiles[2][1]}</p>
+          <span class="link-arrow">{t.tiles[2][2]}</span>
+        </a>
+        <a class="card tile tile-tall reveal" style="--d: 0.06s" href={L("/tools/titus-humanizer/install/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          <h3 class="h3">{t.tiles[3][0]}</h3>
+          <p>{t.tiles[3][1]}</p>
+          <span class="link-arrow">{t.tiles[3][2]}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">{t.videoEyebrow}</p>
+        <h2 class="h2">{t.videoTitle}</h2>
+      </div>
+      <PromoVideo />
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">{t.howTitle}</h2>
+        <p class="lead">{t.howLead}</p>
+      </div>
+      <div class="grid grid-3 how">
+        {t.how.map(([h, p], i) => <div class="card reveal" style={i ? `--d: ${0.06 * i}s` : undefined}><span class="how-n">{i + 1}</span><h3 class="h3">{h}</h3><p class="muted">{p}</p></div>)}
+      </div>
+      <p class="small muted center how-note">{t.howNote}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">{t.anyTitle}</h2>
+        <p class="lead">{t.anyLead}</p>
+      </div>
+      <div class="grid grid-3">
+        {t.rules.map(([h, p], i) => <div class="card reveal" style={i ? `--d: ${0.06 * i}s` : undefined}><h3 class="h3">{h}</h3><p class="muted">{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <Examples />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">{t.modesTitle}</h2>
+        <p class="lead">{t.modesLead}</p>
+      </div>
+      <div class="grid grid-2">
+        {t.modes.map(([h, p], i) => <div class={i === 0 ? "card reveal span-2" : "card reveal"} style={i && i % 2 === 0 ? "--d: 0.06s" : undefined}><h3 class="h3" lang="en">{h}</h3><p class="muted">{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap center">
+      <p class="small muted">{t.source[0]} <a href={skill.repoUrl}>{t.source[1]}</a>{t.source[2]}</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .demo-section { padding: 0 0 120px; }
+  .demo-note { max-width: 760px; margin: 16px auto 0; }
+  .how .card { display: flex; flex-direction: column; gap: 12px; }
+  .how .card h3, .how p { margin: 0; }
+  .how-n { font-size: 40px; line-height: 1; font-weight: 600; color: var(--ink-soft); }
+  .how-note { max-width: 760px; margin: 40px auto 0; }
+  .english-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+  @media (max-width: 1068px) { .demo-section { padding-bottom: 80px; } }
+  @media (max-width: 734px) { .demo-section { padding-bottom: 64px; } }
+</style>

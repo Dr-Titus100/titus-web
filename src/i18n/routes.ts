@@ -10,6 +10,8 @@ export const ogLocales: Record<Lang, string> = { en: "en_US", es: "es_ES", fr: "
 // Spanish or French page goes to the English page, and the language switcher shows only on these.
 export const translated = new Set([
   "/", "/about/", "/experience/", "/tools/", "/privacy/", "/terms/", "/site-map/",
+  "/tools/titus-humanizer/", "/tools/titus-humanizer/checker/", "/tools/titus-humanizer/rewrite/",
+  "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/",
 ]);
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
