@@ -4,6 +4,9 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The other 15 posts are in Spanish and French too, so every post on the blog now has all three languages. That includes the short story "The exercise book" and the Sankofa Snake and titus-humanizer release posts. Code, commands and the humanizer's sample email and report stay in English.
+- The Spanish and French home pages and site maps no longer say that some posts are in English only. The Tamale course project post links to the translated rain records post.
+- The build now fails if an English page has no Spanish or no French version. The comments admin page is the one exception, because only Titus uses it.
 - The blog list, the tag filter, the post pages and the comment form are also in Spanish and French. A post without a translation yet stays in English on those lists, with a label that says so, and links to the English post. The tag in the address stays the same in every language, so a filtered list survives a switch of language.
 - The 15 newest posts are in Spanish and French, from "Your next coworker may be AI" to the titus-scraper release post. The sources they cite stay in English, and each post says so. Comments on a translated post are the same thread as on the English post.
 - Each language has its own RSS feed. The English feed at /rss.xml lists every post, and /es/rss.xml and /fr/rss.xml list the posts in those languages.

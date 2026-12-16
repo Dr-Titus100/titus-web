@@ -1039,7 +1039,7 @@ test("the translated pages set their language, link to the other languages and s
 });
 
 test("pages that are only in English have no language switcher", async ({ page }) => {
-  await page.goto("blog/the-exercise-book/");
+  await page.goto("admin/comments/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".nav-lang")).toHaveCount(0);
   await expect(page.locator("head link[rel=alternate][hreflang]")).toHaveCount(0);
@@ -1051,20 +1051,21 @@ test("links on a Spanish page stay in Spanish where a translation exists", async
   await expect(page.locator("footer a[href$='/blog/']").first()).toBeAttached();
 });
 
-test("the Spanish blog lists every post, marks the English ones and filters by tag", async ({ page }) => {
+test("the Spanish blog lists every post in Spanish and filters by tag", async ({ page }) => {
   await page.goto("es/blog/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   const rows = page.locator(".post-row");
   const total = await rows.count();
-  // A translated post links to its Spanish page. A post that isn't translated yet links to the English one and says so.
+  // Every post has a Spanish version, so every row links to a Spanish page and none says it is in English.
+  expect(total).toBe(readdirSync("src/content/blog-i18n/es").filter((f) => f.endsWith(".md") && !f.startsWith("_")).length);
+  for (const href of await rows.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) expect(href).toMatch(/\/es\/blog\/[^/]+\/$/);
+  await expect(page.locator(".post-english")).toHaveCount(0);
   const spanish = rows.filter({ hasText: "Cuando la IA entra en el laboratorio" });
   await expect(spanish).toHaveAttribute("href", /\/es\/blog\/when-ai-joins-the-laboratory\/$/);
   await expect(spanish.locator(".post-tag")).toHaveText(["IA"]);
-  const english = rows.filter({ hasText: "AI fiction gives itself away" });
-  await expect(english).toHaveAttribute("href", /\/titus-web\/blog\/ai-fiction-gives-itself-away\/$/);
-  await expect(english).toHaveAttribute("hreflang", "en");
-  await expect(english.locator(".post-english")).toHaveText("En inglés");
-  await expect(english.locator("h2")).toHaveAttribute("lang", "en");
+  const story = rows.filter({ hasText: "El cuaderno de ejercicios" });
+  await expect(story).toHaveAttribute("href", /\/es\/blog\/the-exercise-book\/$/);
+  await expect(story).toContainText("Leer el cuento");
   // The tag keeps its English address name, so the filter survives a switch of language.
   await page.getByRole("tab", { name: "Investigación", exact: true }).click();
   await expect(page).toHaveURL(/\/es\/blog\/\?tag=research$/);
@@ -1106,6 +1107,22 @@ test("a French post shows its translation with French dates, tags and links", as
   expect(errors).toEqual([]);
 });
 
+test("translated posts load their pictures and link to other posts in the same language", async ({ page, request }) => {
+  for (const lang of ["es", "fr"]) {
+    for (const slug of ["sankofa-snake-is-out-on-the-web", "titus-humanizer-release"]) {
+      await page.goto(`${lang}/blog/${slug}/`);
+      const img = page.locator(".prose img").first();
+      await expect(img).toBeVisible();
+      expect((await request.get(await img.evaluate((e: HTMLImageElement) => e.currentSrc || e.src))).status()).toBe(200);
+    }
+    await page.goto(`${lang}/blog/tamale-climate-patterns-course-project/`);
+    await expect(page.locator(".prose a[href*='what-31-years-of-rain-records-say-about-tamale']")).toHaveAttribute("href", "../what-31-years-of-rain-records-say-about-tamale/");
+    await page.locator(".prose a[href*='what-31-years-of-rain-records-say-about-tamale']").click();
+    await expect(page).toHaveURL(new RegExp(`/${lang}/blog/what-31-years-of-rain-records-say-about-tamale/$`));
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+  }
+});
+
 test("each language has its own RSS feed with the posts in that language", async ({ page, request }) => {
   const read = async (path: string) => { const r = await request.get(path); expect(r.status()).toBe(200); return r.text(); };
   const items = (xml: string) => xml.split("<item>").length - 1;
@@ -1115,7 +1132,7 @@ test("each language has its own RSS feed with the posts in that language", async
   const translated = readdirSync("src/content/blog-i18n/es").filter((f) => f.endsWith(".md") && !f.startsWith("_")).length;
   expect(items(es)).toBe(translated);
   expect(items(fr)).toBe(translated);
-  expect(items(en)).toBeGreaterThan(translated);
+  expect(items(en)).toBe(translated);
   expect(es).toContain("<language>es-es</language>");
   expect(fr).toContain("<language>fr-fr</language>");
   expect(es).toContain("/es/blog/when-ai-joins-the-laboratory/");

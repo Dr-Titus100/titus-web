@@ -56,7 +56,7 @@ Para la última parte usé todos los meses, y no solo septiembre, y estudié la 
 
 Los cuatro métodos contaron una historia coherente. El clima de Tamale se rige por un ciclo anual fuerte y estable en el que la lluvia y el calor se turnan. El proyecto también fue una buena lección de método. Herramientas distintas pueden discrepar en los detalles, como qué año cuenta como inusual, y las razones del desacuerdo suelen ser informativas.
 
-El proyecto tiene límites. Los datos de la CRU salen de un modelo en cuadrícula construido a partir de registros de estaciones, así que suavizan el detalle local. El análisis de conglomerados y el ACP usaron solo septiembre. Y la comprobación de la tendencia fue visual. Mi trabajo de fin de grado estudió la lluvia de Tamale con pruebas formales de tendencia y datos de estaciones, y también está [contado en este blog, en inglés](../../../blog/what-31-years-of-rain-records-say-about-tamale/).
+El proyecto tiene límites. Los datos de la CRU salen de un modelo en cuadrícula construido a partir de registros de estaciones, así que suavizan el detalle local. El análisis de conglomerados y el ACP usaron solo septiembre. Y la comprobación de la tendencia fue visual. Mi trabajo de fin de grado estudió la lluvia de Tamale con pruebas formales de tendencia y datos de estaciones, y también está [contado en este blog](../what-31-years-of-rain-records-say-about-tamale/).
 
 ## Fuentes
 
