@@ -731,10 +731,10 @@ test("the Sources tab labels each outlet and shows the permission table", async 
 test("the footer has a column for each tool and the game", async ({ page }) => {
   await page.goto("");
   const cols = page.locator(".footer-col summary");
-  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Elsewhere", "Socials"]);
+  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Professional profiles", "Social media"]);
   const game = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Sankofa Snake" }) });
   await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
-  const socials = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Socials" }) }).locator("a");
+  const socials = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Social media" }) }).locator("a");
   await expect(socials).toHaveText([/^Facebook/, /^TikTok/, /^Instagram/]);
   expect(await socials.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual([
     "https://www.facebook.com/nden.titus",
@@ -787,9 +787,11 @@ test("the home page shows each tool as a card with its GIF, and the Tools page u
   await expect(cards.locator("h3")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake"]);
   await expect(cards.locator("img").first()).toHaveAttribute("src", /\/media\/tools\/titus-humanizer\.gif$/);
   await page.goto("tools/");
-  for (const n of ["titus-humanizer", "titus-scraper", "sankofa-snake"]) {
+  for (const n of ["titus-humanizer", "titus-scraper-2026-12", "sankofa-snake"]) {
     await expect(page.locator(`.tool-shot img[src$="/media/tools/${n}.gif"]`)).toHaveCount(1);
   }
+  await page.goto("");
+  await expect(page.locator(".home-tool img").nth(1)).toHaveAttribute("src", /\/media\/tools\/titus-scraper-2026-12\.gif$/);
 });
 
 test("the Scraper's Codex tab has the plugin commands", async ({ page }) => {
