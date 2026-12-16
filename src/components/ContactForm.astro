@@ -1,35 +1,41 @@
 ---
 import { publicEmail, contactFormKey } from "../data/profile";
 import { u } from "../lib/url";
+import { ui } from "../i18n/ui";
+import { langOf, inLang } from "../i18n/routes";
+const lang = langOf(Astro.url.pathname);
+const c = ui[lang].contact;
+// The script's messages, in the page's language.
+const msgs = JSON.stringify(Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === "string")));
 // The address is split and put back together in the browser, so it isn't in the page as plain text
 // where address-harvesting bots look for it.
 const [emailUser, emailDomain] = publicEmail.split("@");
 ---
-<form class="card contact-form" id="contact-form" data-key={contactFormKey} novalidate>
+<form class="card contact-form" id="contact-form" data-key={contactFormKey} data-msgs={msgs} novalidate>
   <div class="contact-row">
     <div class="field">
-      <label for="cf-name">Your name</label>
+      <label for="cf-name">{c.name}</label>
       <input type="text" id="cf-name" name="name" autocomplete="name" required maxlength="120" />
     </div>
     <div class="field">
-      <label for="cf-email">Your email</label>
+      <label for="cf-email">{c.email}</label>
       <input type="email" id="cf-email" name="email" autocomplete="email" required maxlength="200" />
     </div>
   </div>
   <div class="field">
-    <label for="cf-message">Message</label>
-    <textarea id="cf-message" name="message" required maxlength="5000" placeholder="What would you like to talk about?"></textarea>
+    <label for="cf-message">{c.message}</label>
+    <textarea id="cf-message" name="message" required maxlength="5000" placeholder={c.placeholder}></textarea>
   </div>
   <input type="checkbox" name="botcheck" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <!-- Web3Forms' free hCaptcha check. Its script fills in h-captcha-response, which Web3Forms verifies on its server. -->
   <div class="h-captcha" data-captcha="true"></div>
   <div class="btn-row cf-actions">
-    <button class="btn" type="submit" id="cf-send">Send message</button>
+    <button class="btn" type="submit" id="cf-send">{c.send}</button>
     <span class="small muted" id="cf-status" role="status" aria-live="polite"></span>
   </div>
-  <p class="small muted cf-note">Your name, email and message are sent to <a href="https://web3forms.com/">Web3Forms</a>, which delivers them to my inbox. They're used only to reply to you. The <a href={u("/privacy/")}>Privacy page</a> explains what Web3Forms keeps.</p>
+  <p class="small muted cf-note" set:html={c.note.replace("PRIVACY", u(inLang(lang, "/privacy/")))} />
   <p class="small muted cf-note" id="cf-email-line" data-u={emailUser} data-d={emailDomain}>
-    You can also email me directly. <button type="button" class="cf-reveal" id="cf-reveal">Show my email address</button>
+    {c.direct} <button type="button" class="cf-reveal" id="cf-reveal">{c.show}</button>
   </p>
 </form>
 
@@ -54,6 +60,7 @@ const [emailUser, emailDomain] = publicEmail.split("@");
   if (form) {
     const status = document.getElementById("cf-status")!;
     const send = document.getElementById("cf-send") as HTMLButtonElement;
+    const m: Record<string, string> = JSON.parse(form.dataset.msgs || "{}");
     const say = (text: string, kind = "") => { status.textContent = text; status.className = `small muted ${kind}`; };
 
     // Load Web3Forms' hCaptcha script only when someone starts filling in the form.
@@ -72,9 +79,9 @@ const [emailUser, emailDomain] = publicEmail.split("@");
     document.getElementById("cf-reveal")!.addEventListener("click", () => {
       const address = `${line.dataset.u}@${line.dataset.d}`;
       const a = Object.assign(document.createElement("a"), { href: `mailto:${address}`, textContent: address });
-      const copy = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-small cf-copy", textContent: "Copy" });
+      const copy = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-small cf-copy", textContent: m.copy });
       copy.dataset.copy = address;
-      line.replaceChildren("You can also email me at ", a, ".", copy);
+      line.replaceChildren(m.emailAt, a, ".", copy);
       a.focus();
     });
 
@@ -85,26 +92,26 @@ const [emailUser, emailDomain] = publicEmail.split("@");
       const email = String(data.get("email") || "").trim();
       const message = String(data.get("message") || "").trim();
       if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        say("Please add your name, a valid email and a message.", "err");
+        say(m.missing, "err");
         return;
       }
       if (data.get("botcheck")) return;
       const captcha = String(data.get("h-captcha-response") || "");
       if (form.querySelector(".h-captcha iframe") && !captcha) {
-        say("Please complete the check above the Send button.", "err");
+        say(m.captcha, "err");
         return;
       }
       const key = form.dataset.key;
       if (!key) {
-        say("The form isn't connected yet. Please use the email address below.", "err");
+        say(m.notConnected, "err");
         return;
       }
       if (!navigator.onLine) {
-        say("You're offline. Your message is still here. Connect and try again.", "err");
+        say(m.offline, "err");
         return;
       }
       send.disabled = true;
-      say("Sending...");
+      say(m.sending);
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), 20000);
       try {
@@ -114,7 +121,7 @@ const [emailUser, emailDomain] = publicEmail.split("@");
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             access_key: key,
-            subject: `Website message from ${name}`,
+            subject: `Website message from ${name}${document.documentElement.lang !== "en" ? ` (${document.documentElement.lang})` : ""}`,
             from_name: "titus-web contact form",
             name, email, message,
             botcheck: false,
@@ -126,15 +133,15 @@ const [emailUser, emailDomain] = publicEmail.split("@");
         if (!res.ok || out.success === false) throw new Error(res.status >= 500 ? "server" : "rejected");
         form.reset();
         (window as any).hcaptcha?.reset?.();
-        say("Thanks. Your message is on its way.", "ok");
+        say(m.sent, "ok");
       } catch (err: any) {
         // The typed message stays in the form, so nothing is lost.
-        const why = controller.signal.aborted ? "The message service didn't answer in time."
-          : err?.message === "busy" ? "Too many messages were sent from here in a short time."
-          : err?.message === "server" ? "The message service is having trouble."
-          : err?.message === "rejected" ? "The message service didn't accept the message."
-          : "The message couldn't be sent.";
-        say(`${why} Your message is still here. Try again in a minute, or use the email address below.`, "err");
+        const why = controller.signal.aborted ? m.timeout
+          : err?.message === "busy" ? m.busy
+          : err?.message === "server" ? m.server
+          : err?.message === "rejected" ? m.rejected
+          : m.failed;
+        say(`${why} ${m.retry}`, "err");
       } finally {
         window.clearTimeout(timer);
         send.disabled = false;

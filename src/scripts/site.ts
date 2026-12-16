@@ -10,7 +10,8 @@ export function toast(message: string) {
   (el as any)._t = window.setTimeout(() => el.classList.remove("show"), 1800);
 }
 
-export async function copyText(text: string, label = "Copied") {
+const COPIED: Record<string, string> = { en: "Copied", es: "Copiado", fr: "Copié" };
+export async function copyText(text: string, label = COPIED[document.documentElement.lang] || "Copied") {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -61,7 +62,7 @@ function nav() {
     navEl!.classList.toggle("open", open);
     document.documentElement.classList.toggle("menu-open", open);
     toggle!.setAttribute("aria-expanded", String(open));
-    toggle!.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle!.setAttribute("aria-label", open ? (toggle!.dataset.closeLabel || "Close menu") : (toggle!.dataset.openLabel || "Open menu"));
     behind().forEach((el) => { el.inert = open; });
     if (open) links()[0]?.focus();
     else if (restoreFocus) toggle!.focus();
@@ -89,7 +90,7 @@ function copyButtons() {
       const src = document.querySelector<HTMLElement>(btn.dataset.copyFrom);
       if (src) return copyText((src as HTMLTextAreaElement).value ?? src.textContent ?? "");
     }
-    if (btn.dataset.copyUrl) await copyFromUrl(btn.dataset.copyUrl, (t) => t, btn.dataset.copyLabel || "Copied");
+    if (btn.dataset.copyUrl) await copyFromUrl(btn.dataset.copyUrl, (t) => t, btn.dataset.copyLabel || COPIED[document.documentElement.lang] || "Copied");
   });
   // Load the files behind copy buttons as soon as the page opens. Safari only lets a page write to the
   // clipboard during the click itself, so the text has to be ready before the click, not fetched after it.

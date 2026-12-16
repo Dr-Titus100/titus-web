@@ -1,0 +1,273 @@
+---
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url";
+import { providers } from "../data/providers";
+import { commentsTurnstileKey } from "../data/profile";
+import { inLang, type Lang } from "../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const updated = { en: "November 20, 2026", es: "20 de noviembre de 2026", fr: "20 novembre 2026" }[lang];
+const copy = {
+  en: { title: "Privacy", description: "What this website does with your text, your API keys and your messages, and what it stores in your browser.", updated: "Last updated" },
+  es: { title: "Privacidad", description: "Qué hace este sitio web con tu texto, tus claves de API y tus mensajes, y qué guarda en tu navegador.", updated: "Última actualización:" },
+  fr: { title: "Confidentialité", description: "Ce que ce site fait de votre texte, de vos clés d'API et de vos messages, et ce qu'il garde dans votre navigateur.", updated: "Dernière mise à jour :" },
+}[lang];
+// What each AI provider does with a request, in Spanish and French. English comes from providers.ts.
+const notes: Record<string, Record<string, string>> = {
+  es: {
+    gemini: "En el nivel gratuito de Google, Google puede usar tu texto para mejorar sus productos, y personas de Google pueden leerlo. Con una clave de pago, no lo hace. Usa una clave de pago para cualquier texto privado.",
+    anthropic: "Anthropic no entrena sus modelos con las solicitudes a la API por defecto. Cada solicitud se cobra en tu cuenta.",
+    openai: "OpenAI no entrena sus modelos con las solicitudes a la API por defecto. Cada solicitud se cobra en tu cuenta.",
+  },
+  fr: {
+    gemini: "Avec l'offre gratuite de Google, Google peut utiliser votre texte pour améliorer ses produits, et des employés de Google peuvent le lire. Avec une clé payante, ce n'est pas le cas. Utilisez une clé payante pour tout texte privé.",
+    anthropic: "Par défaut, Anthropic n'entraîne pas ses modèles sur les requêtes faites à l'API. Chaque requête est facturée sur votre compte.",
+    openai: "Par défaut, OpenAI n'entraîne pas ses modèles sur les requêtes faites à l'API. Chaque requête est facturée sur votre compte.",
+  },
+};
+const note = (id: string, en: string) => (lang === "en" ? en : notes[lang][id]);
+// SITE_HOST=cloudflare is set in Cloudflare's build settings. Builds for GitHub Pages leave it unset.
+const onCloudflare = process.env.SITE_HOST === "cloudflare";
+---
+<Base title={copy.title} current="" description={copy.description} lang={lang}>
+  <article class="section legal">
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow">{copy.updated} {updated}</p>
+      <h1 class="h1">{copy.title}</h1>
+      {lang === "en" && (<>
+      <p class="lead">This site has no accounts, no analytics and no cookies. This page explains what each part of the site sends, where it goes and what stays in your browser.</p>
+
+      <h2>Who runs this site</h2>
+      <p>Titus Nyarko Nde runs this site. For any privacy question, write to me through the <a href={u("/about/#contact")}>contact form</a>.</p>
+
+      <h2>Hosting</h2>
+      {onCloudflare ? (
+        <p>Cloudflare serves the site. Like any web host, Cloudflare receives your IP address and browser details when you load a page, and it may keep them in its logs for security. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>. I don't get these logs, and the site adds no analytics or tracking of its own.</p>
+      ) : (
+        <p>GitHub Pages serves the site. Like any web host, GitHub receives your IP address and browser details when you load a page, and it may keep them in its logs for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. I don't get these logs, and the site adds no analytics or tracking of its own.</p>
+      )}
+
+      <h2>The Checker</h2>
+      <p>The Checker runs the titus-humanizer scoring script inside your browser. Your browser downloads the Python runtime and the script from this site once, about 14 MB, and keeps them in its cache. The text you check stays in your browser. It isn't sent to this site or anywhere else, and the site doesn't save it.</p>
+
+      <h2>Rewrite with your key</h2>
+      <p>When you choose Rewrite, your browser sends your API key, your text and the titus-humanizer rulebook straight to the AI provider you picked. None of it passes through this site. What the provider does with it is set by the provider's own terms:</p>
+      <ul>
+        {Object.entries(providers).map(([id, p]) => (
+          <li><strong>{p.name}</strong> (<code>{p.host}</code>). {note(id, p.dataNote)} <a href={p.policyUrl}>{p.policyName}</a>.</li>
+        ))}
+      </ul>
+      {onCloudflare ? (
+        <p>Your key stays in the page's memory and is cleared when you reload or close the page. You can choose Remember to save the key in your browser's local storage for 30 days. Only this site can read it. Forget my key removes every saved key at once.</p>
+      ) : (
+        <p>Your key stays in the page's memory and is cleared when you reload or close the page. On a site with its own web address, you can choose Remember to save the key in your browser's local storage for 30 days. While the site runs on <code>github.io</code>, that option is turned off. Every site I publish under <code>dr-titus100.github.io</code> shares one storage area, so any of them could read a saved key. Forget my key removes every saved key at once.</p>
+      )}
+
+      <h2 id="titus-scraper">titus-scraper: Try it and Plan a study</h2>
+      <p>The Try it tab reads the posts you paste or the CSV file you choose inside your browser. The file never leaves your computer, the page sends nothing to this site or anyone else, and nothing is saved when you close the tab. The Plan a study tab builds commands and a request for Claude from the form, also inside your browser. When you run titus-scraper yourself, it runs on your computer or in your assistant, and this site never sees the data it collects.</p>
+
+      <h2>The contact form</h2>
+      <p>When you send a message, your name, email address and message go to <a href="https://web3forms.com/">Web3Forms</a>, which emails them to me. Web3Forms says it may keep server logs, which can include your details, for up to two months, on servers in the United States. See the <a href="https://docs.web3forms.com/getting-started/faq">Web3Forms FAQ</a> for its data handling.</p>
+      <p>To block spam, the form uses hCaptcha through Web3Forms. hCaptcha receives information about your browser and how you use the page so it can tell people from bots. See the <a href="https://www.hcaptcha.com/privacy">hCaptcha privacy policy</a>. The hCaptcha script loads only after you click into the form.</p>
+      <p>I use your message and email address only to reply to you. Your message stays in my email inbox. Ask me through the form or by email and I'll delete it.</p>
+
+      {onCloudflare && (
+        <>
+          <h2 id="comments">Comments on blog posts and game reviews</h2>
+          <p>When you post a comment, your browser sends your name and comment to this site's Worker on Cloudflare. The Worker saves them in a Cloudflare D1 database with the post, the time and, for a reply, the comment you replied to. A review of a game works the same way, and the Worker also saves your rating from 1 to 10 and the favorite level you picked, if any. The form doesn't ask for your email, and the database doesn't keep your IP address. The Worker uses your IP address only in the moment, to limit how many comments one place can send in a minute. Cloudflare's own logs may record it, as they do for every page you load. The Worker also sends me your name and comment in an email through Cloudflare, so I can read new comments quickly.</p>
+          {commentsTurnstileKey && (
+            <p>To block spam, the form uses Cloudflare Turnstile, which checks your browser to tell people from bots. See the <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy addendum</a>. The Turnstile script loads only after you click into the form.</p>
+          )}
+          <p>Anyone can report a comment, review or reply with its Report link. The Worker saves which comment was reported, the reason picked and the time. It doesn't save who sent the report, and it uses the IP address only in the moment, to limit how many reports one place can send in a minute. The first report on a comment also sends me an email with the comment and the reason.</p>
+          <p>{commentsTurnstileKey ? "Your comment shows on the post as soon as it passes the spam check, and anyone who reads the post can see your name and comment." : "Your comment stays hidden until I approve it. After that, anyone who reads the post can see your name and comment."} Ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete your comment.</p>
+        </>
+      )}
+
+      <h2 id="sankofa-snake">Sankofa Snake</h2>
+      <p>The <a href={u("/games/sankofa-snake/")}>Sankofa Snake</a> game runs entirely in your browser. It keeps your progress in your browser's local storage, so the next level stays open when you come back. This is everything it saves:</p>
+      <ul>
+        <li>For each level: your best score, your stars and whether you've cleared it.</li>
+        <li>For the daily challenge: the date, your best score that day, whether you cleared it, your current streak, your longest streak and the last day you cleared it.</li>
+        <li>For free play: your most cowries in one run in each world, with wrap-around edges and with walls.</li>
+        <li>Whether the sound and the vibration are on or off.</li>
+        <li>A version number for the format of the save, so a later version of the game can read it.</li>
+      </ul>
+      <p>The game sends none of this to this site or anywhere else, has no ads and collects no personal information. To delete your progress, use Reset progress on the <a href={u("/games/sankofa-snake/how-to-play/")}>How to play</a> tab. It asks first and keeps your sound and vibration switches. Clearing this site's data in your browser's settings removes everything. If you post a review on the game's Play game tab, the review is handled like a blog comment, as described above.</p>
+
+      <h2>What this site stores in your browser</h2>
+      <ul>
+        <li><code>th.provider</code> and <code>th.model.*</code> in local storage: the provider and model you last picked on the Rewrite page.</li>
+        <li><code>th.key.*</code> in local storage: your API key, only if you turned on Remember. It expires after 30 days.</li>
+        <li><code>sankofa-snake/v1</code> in local storage: your Sankofa Snake progress and switches, as listed above.</li>
+        <li><code>comments-admin-token</code> in session storage, on the moderation page only: my admin token, until I close the tab. Readers never see that page.</li>
+        <li>Your browser's normal cache of the pages, the Python runtime and the video.</li>
+      </ul>
+      <p>To clear them, choose Forget my key on the Rewrite page, or clear this site's data in your browser's settings.</p>
+
+      <h2 id="children">Children</h2>
+      <p>Sankofa Snake is for players of all ages, children included. The game collects nothing from anyone, so a child can play it safely.</p>
+      <p>Comments and reviews are for people 13 and older, and the line above the Post button says so. I don't knowingly keep anything a child under 13 has posted. If I learn that a child under 13 posted a comment or review, I'll delete it. A parent or guardian can ask me to delete one through the <a href={u("/about/#contact")}>contact form</a>. The rest of the site is written for adults.</p>
+
+      <h2>Changes</h2>
+      <p>If this page changes, the date at the top changes too. The full history is in the site's <a href="https://github.com/Dr-Titus100/titus-web/commits/main/src/views/Privacy.astro">GitHub repository</a>.</p>
+      </>)}
+      {lang === "es" && (<>
+      <p class="lead">Este sitio no tiene cuentas, ni analíticas, ni cookies. Esta página explica qué envía cada parte del sitio, adónde va y qué se queda en tu navegador.</p>
+      <p class="small muted">Esta página es una traducción. Si difiere de la <a href={u("/privacy/")} hreflang="en">versión en inglés</a>, se aplica la versión en inglés.</p>
+
+      <h2>Quién gestiona este sitio</h2>
+      <p>Titus Nyarko Nde gestiona este sitio. Para cualquier pregunta sobre privacidad, escríbeme con el <a href={L("/about/#contact")}>formulario de contacto</a>.</p>
+
+      <h2>Alojamiento</h2>
+      {onCloudflare ? (
+        <p>Cloudflare sirve el sitio. Como cualquier alojamiento web, Cloudflare recibe tu dirección IP y los datos de tu navegador cuando cargas una página, y puede guardarlos en sus registros por seguridad. Consulta la <a href="https://www.cloudflare.com/privacypolicy/">política de privacidad de Cloudflare</a>. Yo no recibo esos registros, y el sitio no añade analíticas ni rastreo propios.</p>
+      ) : (
+        <p>GitHub Pages sirve el sitio. Como cualquier alojamiento web, GitHub recibe tu dirección IP y los datos de tu navegador cuando cargas una página, y puede guardarlos en sus registros por seguridad. Consulta la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">declaración general de privacidad de GitHub</a>. Yo no recibo esos registros, y el sitio no añade analíticas ni rastreo propios.</p>
+      )}
+
+      <h2>El Checker</h2>
+      <p>El Checker ejecuta el script de puntuación de titus-humanizer dentro de tu navegador. Tu navegador descarga una vez desde este sitio el entorno de Python y el script, unos 14 MB, y los guarda en su caché. El texto que revisas se queda en tu navegador. No se envía a este sitio ni a ningún otro lugar, y el sitio no lo guarda.</p>
+
+      <h2>Reescribir con tu clave</h2>
+      <p>Cuando eliges Rewrite, tu navegador envía tu clave de API, tu texto y el reglamento de titus-humanizer directamente al proveedor de IA que elegiste. Nada de eso pasa por este sitio. Lo que el proveedor hace con ello lo fijan sus propias condiciones:</p>
+      <ul>
+        {Object.entries(providers).map(([id, p]) => (
+          <li><strong>{p.name}</strong> (<code>{p.host}</code>). {note(id, p.dataNote)} <a href={p.policyUrl}>{p.policyName}</a>.</li>
+        ))}
+      </ul>
+      {onCloudflare ? (
+        <p>Tu clave se queda en la memoria de la página y se borra al recargar o cerrar la página. Puedes elegir Remember para guardar la clave en el almacenamiento local de tu navegador durante 30 días. Solo este sitio puede leerla. Forget my key borra todas las claves guardadas a la vez.</p>
+      ) : (
+        <p>Tu clave se queda en la memoria de la página y se borra al recargar o cerrar la página. En un sitio con su propia dirección web, puedes elegir Remember para guardar la clave en el almacenamiento local de tu navegador durante 30 días. Mientras el sitio funciona en <code>github.io</code>, esa opción está desactivada. Todos los sitios que publico en <code>dr-titus100.github.io</code> comparten un mismo espacio de almacenamiento, así que cualquiera de ellos podría leer una clave guardada. Forget my key borra todas las claves guardadas a la vez.</p>
+      )}
+
+      <h2 id="titus-scraper">titus-scraper: Try it y Plan a study</h2>
+      <p>La pestaña Try it lee dentro de tu navegador las publicaciones que pegas o el archivo CSV que eliges. El archivo nunca sale de tu computadora, la página no envía nada a este sitio ni a nadie más, y no se guarda nada al cerrar la pestaña. La pestaña Plan a study crea comandos y una petición para Claude a partir del formulario, también dentro de tu navegador. Cuando ejecutas titus-scraper por tu cuenta, funciona en tu computadora o en tu asistente, y este sitio nunca ve los datos que recoge.</p>
+
+      <h2>El formulario de contacto</h2>
+      <p>Cuando envías un mensaje, tu nombre, tu dirección de correo y tu mensaje van a <a href="https://web3forms.com/">Web3Forms</a>, que me los envía por correo. Web3Forms dice que puede guardar registros del servidor, que pueden incluir tus datos, hasta dos meses, en servidores de Estados Unidos. Consulta las <a href="https://docs.web3forms.com/getting-started/faq">preguntas frecuentes de Web3Forms</a> sobre su manejo de datos.</p>
+      <p>Para bloquear el spam, el formulario usa hCaptcha a través de Web3Forms. hCaptcha recibe información sobre tu navegador y sobre cómo usas la página para distinguir a las personas de los bots. Consulta la <a href="https://www.hcaptcha.com/privacy">política de privacidad de hCaptcha</a>. El script de hCaptcha solo se carga cuando haces clic en el formulario.</p>
+      <p>Uso tu mensaje y tu dirección de correo solo para responderte. Tu mensaje se queda en mi bandeja de entrada. Pídemelo con el formulario o por correo y lo borraré.</p>
+
+      {onCloudflare && (
+        <>
+          <h2 id="comments">Comentarios en el blog y reseñas del juego</h2>
+          <p>Cuando publicas un comentario, tu navegador envía tu nombre y tu comentario al Worker de este sitio en Cloudflare. El Worker los guarda en una base de datos D1 de Cloudflare junto con la entrada, la hora y, si es una respuesta, el comentario al que respondes. Una reseña del juego funciona igual, y el Worker también guarda tu nota del 1 al 10 y tu nivel favorito, si elegiste uno. El formulario no pide tu correo, y la base de datos no guarda tu dirección IP. El Worker usa tu dirección IP solo en ese momento, para limitar cuántos comentarios se pueden enviar desde un mismo lugar en un minuto. Los registros propios de Cloudflare pueden anotarla, como hacen con cada página que cargas. El Worker también me envía tu nombre y tu comentario en un correo a través de Cloudflare, para que pueda leer pronto los comentarios nuevos.</p>
+          {commentsTurnstileKey && (
+            <p>Para bloquear el spam, el formulario usa Cloudflare Turnstile, que revisa tu navegador para distinguir a las personas de los bots. Consulta el <a href="https://www.cloudflare.com/turnstile-privacy-policy/">anexo de privacidad de Turnstile</a>. El script de Turnstile solo se carga cuando haces clic en el formulario.</p>
+          )}
+          <p>Cualquiera puede denunciar un comentario, una reseña o una respuesta con su enlace Report. El Worker guarda qué comentario se denunció, el motivo elegido y la hora. No guarda quién envió la denuncia, y usa la dirección IP solo en ese momento, para limitar cuántas denuncias se pueden enviar desde un mismo lugar en un minuto. La primera denuncia de un comentario también me envía un correo con el comentario y el motivo.</p>
+          <p>{commentsTurnstileKey ? "Tu comentario aparece en la entrada en cuanto pasa la verificación contra el spam, y cualquiera que lea la entrada puede ver tu nombre y tu comentario." : "Tu comentario queda oculto hasta que lo apruebe. Después, cualquiera que lea la entrada puede ver tu nombre y tu comentario."} Pídemelo con el <a href={L("/about/#contact")}>formulario de contacto</a> y borraré tu comentario.</p>
+        </>
+      )}
+
+      <h2 id="sankofa-snake">Sankofa Snake</h2>
+      <p>El juego <a href={u("/games/sankofa-snake/")}>Sankofa Snake</a> funciona por completo en tu navegador. Guarda tu progreso en el almacenamiento local de tu navegador, para que el siguiente nivel siga abierto cuando vuelvas. Esto es todo lo que guarda:</p>
+      <ul>
+        <li>Para cada nivel: tu mejor puntuación, tus estrellas y si lo has superado.</li>
+        <li>Para el reto diario: la fecha, tu mejor puntuación de ese día, si lo superaste, tu racha actual, tu racha más larga y el último día que lo superaste.</li>
+        <li>Para el juego libre: tu mayor número de cauris en una partida en cada mundo, con bordes que dan la vuelta y con paredes.</li>
+        <li>Si el sonido y la vibración están activados o no.</li>
+        <li>Un número de versión del formato de guardado, para que una versión posterior del juego pueda leerlo.</li>
+      </ul>
+      <p>El juego no envía nada de esto a este sitio ni a ningún otro lugar, no tiene anuncios y no recoge información personal. Para borrar tu progreso, usa Reset progress en la pestaña <a href={u("/games/sankofa-snake/how-to-play/")}>How to play</a>. Pregunta antes y conserva tus ajustes de sonido y vibración. Borrar los datos de este sitio en los ajustes de tu navegador lo elimina todo. Si publicas una reseña en la pestaña Play game del juego, se trata igual que un comentario del blog, como se explica arriba.</p>
+
+      <h2>Lo que este sitio guarda en tu navegador</h2>
+      <ul>
+        <li><code>th.provider</code> y <code>th.model.*</code> en el almacenamiento local: el proveedor y el modelo que elegiste por última vez en la página Rewrite.</li>
+        <li><code>th.key.*</code> en el almacenamiento local: tu clave de API, solo si activaste Remember. Caduca a los 30 días.</li>
+        <li><code>sankofa-snake/v1</code> en el almacenamiento local: tu progreso y tus ajustes de Sankofa Snake, como se indica arriba.</li>
+        <li><code>comments-admin-token</code> en el almacenamiento de sesión, solo en la página de moderación: mi token de administrador, hasta que cierro la pestaña. Los lectores nunca ven esa página.</li>
+        <li>La caché normal de tu navegador con las páginas, el entorno de Python y el video.</li>
+      </ul>
+      <p>Para borrarlos, elige Forget my key en la página Rewrite, o borra los datos de este sitio en los ajustes de tu navegador.</p>
+
+      <h2 id="children">Menores</h2>
+      <p>Sankofa Snake es para jugadores de todas las edades, incluidos los niños. El juego no recoge nada de nadie, así que un niño puede jugarlo con seguridad.</p>
+      <p>Los comentarios y las reseñas son para personas de 13 años o más, y la línea que está encima del botón Post lo dice. No guardo a sabiendas nada que haya publicado un menor de 13 años. Si me entero de que un menor de 13 años publicó un comentario o una reseña, lo borraré. Un padre, una madre o un tutor puede pedirme que lo borre con el <a href={L("/about/#contact")}>formulario de contacto</a>. El resto del sitio está escrito para adultos.</p>
+
+      <h2>Cambios</h2>
+      <p>Si esta página cambia, la fecha de arriba también cambia. El historial completo está en el <a href="https://github.com/Dr-Titus100/titus-web/commits/main/src/views/Privacy.astro">repositorio de GitHub</a> del sitio.</p>
+      </>)}
+      {lang === "fr" && (<>
+      <p class="lead">Ce site n'a ni comptes, ni mesure d'audience, ni cookies. Cette page explique ce que chaque partie du site envoie, où cela va et ce qui reste dans votre navigateur.</p>
+      <p class="small muted">Cette page est une traduction. Si elle diffère de la <a href={u("/privacy/")} hreflang="en">version anglaise</a>, c'est la version anglaise qui s'applique.</p>
+
+      <h2>Qui gère ce site</h2>
+      <p>Titus Nyarko Nde gère ce site. Pour toute question sur la confidentialité, écrivez-moi avec le <a href={L("/about/#contact")}>formulaire de contact</a>.</p>
+
+      <h2>Hébergement</h2>
+      {onCloudflare ? (
+        <p>Cloudflare diffuse le site. Comme tout hébergeur, Cloudflare reçoit votre adresse IP et les informations de votre navigateur quand vous chargez une page, et peut les garder dans ses journaux pour des raisons de sécurité. Voir la <a href="https://www.cloudflare.com/privacypolicy/">politique de confidentialité de Cloudflare</a>. Je ne reçois pas ces journaux, et le site n'ajoute aucune mesure d'audience ni aucun pistage.</p>
+      ) : (
+        <p>GitHub Pages diffuse le site. Comme tout hébergeur, GitHub reçoit votre adresse IP et les informations de votre navigateur quand vous chargez une page, et peut les garder dans ses journaux pour des raisons de sécurité. Voir la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration générale de confidentialité de GitHub</a>. Je ne reçois pas ces journaux, et le site n'ajoute aucune mesure d'audience ni aucun pistage.</p>
+      )}
+
+      <h2>Le Checker</h2>
+      <p>Le Checker exécute le script de notation de titus-humanizer dans votre navigateur. Votre navigateur télécharge une fois depuis ce site l'environnement Python et le script, environ 14 Mo, et les garde dans son cache. Le texte que vous vérifiez reste dans votre navigateur. Il n'est envoyé ni à ce site ni ailleurs, et le site ne le garde pas.</p>
+
+      <h2>Réécrire avec votre clé</h2>
+      <p>Quand vous choisissez Rewrite, votre navigateur envoie votre clé d'API, votre texte et le règlement de titus-humanizer directement au fournisseur d'IA que vous avez choisi. Rien ne passe par ce site. Ce que le fournisseur en fait dépend de ses propres conditions :</p>
+      <ul>
+        {Object.entries(providers).map(([id, p]) => (
+          <li><strong>{p.name}</strong> (<code>{p.host}</code>). {note(id, p.dataNote)} <a href={p.policyUrl}>{p.policyName}</a>.</li>
+        ))}
+      </ul>
+      {onCloudflare ? (
+        <p>Votre clé reste dans la mémoire de la page et disparaît quand vous rechargez ou fermez la page. Vous pouvez choisir Remember pour garder la clé dans le stockage local de votre navigateur pendant 30 jours. Seul ce site peut la lire. Forget my key supprime toutes les clés gardées en une fois.</p>
+      ) : (
+        <p>Votre clé reste dans la mémoire de la page et disparaît quand vous rechargez ou fermez la page. Sur un site qui a sa propre adresse, vous pouvez choisir Remember pour garder la clé dans le stockage local de votre navigateur pendant 30 jours. Tant que le site tourne sur <code>github.io</code>, cette option est désactivée. Tous les sites que je publie sous <code>dr-titus100.github.io</code> partagent le même espace de stockage, donc n'importe lequel pourrait lire une clé gardée. Forget my key supprime toutes les clés gardées en une fois.</p>
+      )}
+
+      <h2 id="titus-scraper">titus-scraper : Try it et Plan a study</h2>
+      <p>L'onglet Try it lit dans votre navigateur les publications que vous collez ou le fichier CSV que vous choisissez. Le fichier ne quitte jamais votre ordinateur, la page n'envoie rien à ce site ni à personne, et rien n'est gardé quand vous fermez l'onglet. L'onglet Plan a study prépare des commandes et une demande pour Claude à partir du formulaire, lui aussi dans votre navigateur. Quand vous lancez vous-même titus-scraper, il tourne sur votre ordinateur ou dans votre assistant, et ce site ne voit jamais les données qu'il recueille.</p>
+
+      <h2>Le formulaire de contact</h2>
+      <p>Quand vous envoyez un message, votre nom, votre adresse e-mail et votre message vont à <a href="https://web3forms.com/">Web3Forms</a>, qui me les envoie par e-mail. Web3Forms indique pouvoir garder des journaux de serveur, qui peuvent contenir vos informations, jusqu'à deux mois, sur des serveurs aux États-Unis. Voir la <a href="https://docs.web3forms.com/getting-started/faq">FAQ de Web3Forms</a> sur le traitement des données.</p>
+      <p>Pour bloquer le spam, le formulaire utilise hCaptcha par l'intermédiaire de Web3Forms. hCaptcha reçoit des informations sur votre navigateur et sur votre usage de la page pour distinguer les personnes des robots. Voir la <a href="https://www.hcaptcha.com/privacy">politique de confidentialité de hCaptcha</a>. Le script hCaptcha ne se charge qu'après un clic dans le formulaire.</p>
+      <p>J'utilise votre message et votre adresse e-mail seulement pour vous répondre. Votre message reste dans ma boîte de réception. Demandez-le-moi avec le formulaire ou par e-mail et je le supprimerai.</p>
+
+      {onCloudflare && (
+        <>
+          <h2 id="comments">Commentaires du blog et avis sur le jeu</h2>
+          <p>Quand vous publiez un commentaire, votre navigateur envoie votre nom et votre commentaire au Worker de ce site sur Cloudflare. Le Worker les enregistre dans une base de données Cloudflare D1 avec l'article, l'heure et, pour une réponse, le commentaire auquel vous répondez. Un avis sur le jeu fonctionne de la même façon, et le Worker enregistre aussi votre note de 1 à 10 et votre niveau préféré, si vous en avez choisi un. Le formulaire ne demande pas votre adresse e-mail, et la base de données ne garde pas votre adresse IP. Le Worker utilise votre adresse IP seulement sur le moment, pour limiter le nombre de commentaires qu'un même endroit peut envoyer en une minute. Les journaux de Cloudflare peuvent l'enregistrer, comme pour chaque page que vous chargez. Le Worker m'envoie aussi votre nom et votre commentaire par e-mail via Cloudflare, pour que je lise vite les nouveaux commentaires.</p>
+          {commentsTurnstileKey && (
+            <p>Pour bloquer le spam, le formulaire utilise Cloudflare Turnstile, qui examine votre navigateur pour distinguer les personnes des robots. Voir l'<a href="https://www.cloudflare.com/turnstile-privacy-policy/">avenant de confidentialité de Turnstile</a>. Le script Turnstile ne se charge qu'après un clic dans le formulaire.</p>
+          )}
+          <p>Tout le monde peut signaler un commentaire, un avis ou une réponse avec son lien Report. Le Worker enregistre le commentaire signalé, le motif choisi et l'heure. Il n'enregistre pas l'auteur du signalement, et il utilise l'adresse IP seulement sur le moment, pour limiter le nombre de signalements qu'un même endroit peut envoyer en une minute. Le premier signalement d'un commentaire m'envoie aussi un e-mail avec le commentaire et le motif.</p>
+          <p>{commentsTurnstileKey ? "Votre commentaire s'affiche sur l'article dès qu'il passe le contrôle anti-spam, et toute personne qui lit l'article peut voir votre nom et votre commentaire." : "Votre commentaire reste masqué jusqu'à ce que je l'approuve. Ensuite, toute personne qui lit l'article peut voir votre nom et votre commentaire."} Demandez-le-moi avec le <a href={L("/about/#contact")}>formulaire de contact</a> et je supprimerai votre commentaire.</p>
+        </>
+      )}
+
+      <h2 id="sankofa-snake">Sankofa Snake</h2>
+      <p>Le jeu <a href={u("/games/sankofa-snake/")}>Sankofa Snake</a> fonctionne entièrement dans votre navigateur. Il garde votre progression dans le stockage local de votre navigateur, pour que le niveau suivant reste ouvert quand vous revenez. Voici tout ce qu'il enregistre :</p>
+      <ul>
+        <li>Pour chaque niveau, votre meilleur score, vos étoiles et si vous l'avez réussi.</li>
+        <li>Pour le défi du jour, la date, votre meilleur score du jour, si vous l'avez réussi, votre série en cours, votre plus longue série et le dernier jour où vous l'avez réussi.</li>
+        <li>Pour le jeu libre, votre plus grand nombre de cauris en une partie dans chaque monde, avec des bords qui font le tour et avec des murs.</li>
+        <li>Si le son et la vibration sont activés ou non.</li>
+        <li>Un numéro de version du format de sauvegarde, pour qu'une version future du jeu puisse le lire.</li>
+      </ul>
+      <p>Le jeu n'envoie rien de tout cela à ce site ni ailleurs, n'a pas de publicité et ne recueille aucune donnée personnelle. Pour effacer votre progression, utilisez Reset progress dans l'onglet <a href={u("/games/sankofa-snake/how-to-play/")}>How to play</a>. Le jeu demande d'abord confirmation et garde vos réglages de son et de vibration. Effacer les données de ce site dans les réglages de votre navigateur supprime tout. Si vous publiez un avis dans l'onglet Play game du jeu, il est traité comme un commentaire du blog, comme décrit plus haut.</p>
+
+      <h2>Ce que ce site garde dans votre navigateur</h2>
+      <ul>
+        <li><code>th.provider</code> et <code>th.model.*</code> dans le stockage local, pour le fournisseur et le modèle choisis en dernier sur la page Rewrite.</li>
+        <li><code>th.key.*</code> dans le stockage local, pour votre clé d'API, seulement si vous avez activé Remember. Elle expire au bout de 30 jours.</li>
+        <li><code>sankofa-snake/v1</code> dans le stockage local, pour votre progression et vos réglages de Sankofa Snake, comme indiqué plus haut.</li>
+        <li><code>comments-admin-token</code> dans le stockage de session, seulement sur la page de modération, pour mon jeton d'administrateur, jusqu'à ce que je ferme l'onglet. Les lecteurs ne voient jamais cette page.</li>
+        <li>Le cache habituel de votre navigateur pour les pages, l'environnement Python et la vidéo.</li>
+      </ul>
+      <p>Pour les effacer, choisissez Forget my key sur la page Rewrite, ou effacez les données de ce site dans les réglages de votre navigateur.</p>
+
+      <h2 id="children">Enfants</h2>
+      <p>Sankofa Snake s'adresse aux joueurs de tous âges, enfants compris. Le jeu ne recueille rien sur personne, donc un enfant peut y jouer en toute sécurité.</p>
+      <p>Les commentaires et les avis sont réservés aux personnes de 13 ans et plus, et la ligne au-dessus du bouton Post le précise. Je ne garde pas sciemment ce qu'un enfant de moins de 13 ans a publié. Si j'apprends qu'un enfant de moins de 13 ans a publié un commentaire ou un avis, je le supprimerai. Un parent ou un tuteur peut me demander de le supprimer avec le <a href={L("/about/#contact")}>formulaire de contact</a>. Le reste du site s'adresse aux adultes.</p>
+
+      <h2>Modifications</h2>
+      <p>Si cette page change, la date en haut change aussi. L'historique complet se trouve dans le <a href="https://github.com/Dr-Titus100/titus-web/commits/main/src/views/Privacy.astro">dépôt GitHub</a> du site.</p>
+      </>)}
+    </div>
+  </article>
+</Base>

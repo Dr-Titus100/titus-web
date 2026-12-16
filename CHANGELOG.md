@@ -4,6 +4,10 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The Home, About, Experience, Tools, Privacy, Terms and Site map pages are also in Spanish (under /es/) and French (under /fr/). English stays the default. A language switcher in the menu links each page to its other versions, and it never redirects anyone. Each page sets its language and lists the other versions for search engines, and the sitemap links them too.
+- The menu, footer, contact form, copy messages and the new-tab note follow the page's language. Links from a Spanish or French page go to the Spanish or French version where one exists, and to the English page everywhere else.
+- The Spanish and French Privacy and Terms pages say the English version applies if a translation differs.
+- The page-not-found page adds a line in Spanish and in French.
 - The footer columns Elsewhere and Socials are renamed Professional profiles and Social media.
 - The Experience page shows Titus's Gold level in Mercor's 2026 review: top 8% of paid experts, top 9% in Data Analysis and top 10% in the United States, with more than 100 hours of work.
 - The About page intro says the tools help people check and remove an AI or robotic tone from their text.

@@ -1,0 +1,239 @@
+---
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url";
+import { links } from "../data/profile";
+import ContactForm from "../components/ContactForm.astro";
+import { inLang, type Lang } from "../i18n/routes";
+
+const person = {
+  "@type": "Person",
+  name: "Titus Nyarko Nde",
+  jobTitle: "Data scientist",
+  url: new URL(u(inLang(Astro.props.lang, "/about/")), Astro.site).href,
+  image: new URL(u("/images/titus.jpg"), Astro.site).href,
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "Boise State University" },
+    { "@type": "EducationalOrganization", name: "African Institute for Mathematical Sciences" },
+    { "@type": "CollegeOrUniversity", name: "University for Development Studies" },
+  ],
+  sameAs: [links.linkedin, links.scholar, links.orcid, links.github],
+};
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const all = {
+  en: {
+    title: "About",
+    description: "Titus Nyarko Nde is a data scientist with a Ph.D. in Computing from Boise State University. He works on machine learning uncertainty, AI evaluation and AI writing tools.",
+    jobTitle: "Data scientist",
+    lead: "I'm a data scientist with a Ph.D. in Computing from Boise State University. I build machine learning models, work out how far to trust their answers, and write tools that help people to check and eliminate AI/robotic tone from their text.",
+    contact: "Contact me", experience: "See my experience", tools: "Skills I've built",
+    pathEyebrow: "How I got here", pathTitle: "From my AI work today back to Tamale",
+    chapters: [
+      ["2026 to now", "Remote", "AI evaluation and AI skills", "Since March 2026 I've trained and evaluated large language models for Outlier AI and Mercor. I grade model writing against detailed rubrics, write benchmark tasks and correct failed agent runs. That grading taught me which patterns give AI writing away, so I wrote the rules down as titus-humanizer, a skill that rewrites text in plain words and scores what's left. This site is where I publish it and the skills that follow."],
+      ["2021 to 2026", "Boise, Idaho", "A Ph.D. on uncertainty", "My Ph.D. in Computing at Boise State University asked how much we can trust a model's answer in three different systems: the masses of galaxy clusters, the height of dryland vegetation and the albedo of mountain snow. I spent summer 2025 at Lawrence Berkeley National Laboratory on the albedo work. For my last two years I also worked in Research Computing, teaching students and faculty to use the Borah supercomputer."],
+      ["2019 to 2021", "Kigali, Rwanda", "Credit risk and banking", "A Mastercard Foundation scholarship took me to the African Institute for Mathematical Sciences (AIMS) for a master's in mathematical sciences. For my thesis I worked with a microfinance lender in Ghana on credit risk. The lender's credit team adopted the scoring model we built, and the paper on it in Risks has more than 100 citations. I also worked as a data analyst at KCB Bank Rwanda, where I built a churn model and the R and Python tools that the customer service, operations, credit risk and HR teams used."],
+      ["2014 to 2018", "Tamale, Ghana", "Actuarial science", "I studied Actuarial Science at the University for Development Studies and graduated with first-class honors. My undergraduate thesis modeled and forecast rainfall in the Tamale Metropolitan Assembly, and in 2018 I received the Prudential Actuarial Support Scheme award."],
+    ],
+    focusTitle: "What I work on",
+    focus: [
+      ["Uncertainty in machine learning", "Bayesian inference, MCMC and ensembles that say how much to trust a prediction. I've applied them to galaxy cluster masses, vegetation height from satellite lasers and 20 m snow albedo maps."],
+      ["AI writing and evaluation", "Rubric grading, benchmark tasks with Python verifiers, and AI skills such as titus-humanizer that make model output clearer and easier to check."],
+      ["Teaching computing", "I co-founded the Center for Computational Research and Education, which runs a six-week online HPC training and research program each year for students and early-career researchers in Africa."],
+    ],
+    humanizerLink: "Learn about titus-humanizer",
+    communityTitle: "Outside the lab",
+    community: "At Boise State I led the SIAM student chapter as president, served as vice president of the International Students Association, mentored new international students and volunteered at STEM nights for elementary schools and refugee families. In December 2025 the university gave me the Bronco Spirit Award for academic excellence and leadership.",
+    contactEyebrow: "Contact", contactTitle: "Write to me",
+    contactLead: "Send a message here and it comes straight to my inbox. I reply from my own email.",
+    linksTitle: "Find me online", visit: "Visit",
+    linkNotes: ["Work history", "titus-humanizer and this site", "Papers and citations", "Research record"],
+  },
+  es: {
+    title: "Sobre mí",
+    description: "Titus Nyarko Nde es un científico de datos con un doctorado en Computación por Boise State University. Trabaja en la incertidumbre del aprendizaje automático, la evaluación de IA y herramientas de escritura con IA.",
+    jobTitle: "Científico de datos",
+    lead: "Soy científico de datos y tengo un doctorado en Computación por Boise State University. Construyo modelos de aprendizaje automático, estudio hasta qué punto se puede confiar en sus respuestas y escribo herramientas que ayudan a detectar y eliminar el tono robótico o de IA de un texto.",
+    contact: "Escríbeme", experience: "Ver mi experiencia", tools: "Las skills que he creado",
+    pathEyebrow: "Cómo llegué aquí", pathTitle: "De mi trabajo actual con IA de vuelta a Tamale",
+    chapters: [
+      ["De 2026 a hoy", "En remoto", "Evaluación de IA y skills de IA", "Desde marzo de 2026 entreno y evalúo grandes modelos de lenguaje para Outlier AI y Mercor. Califico la redacción de los modelos con rúbricas detalladas, escribo tareas de referencia y corrijo ejecuciones fallidas de agentes. Esas evaluaciones me enseñaron qué patrones delatan la escritura de una IA, así que puse las reglas por escrito en titus-humanizer, una skill que reescribe textos con palabras sencillas y puntúa lo que queda. En este sitio la publico junto con las skills que vienen después."],
+      ["De 2021 a 2026", "Boise, Idaho", "Un doctorado sobre la incertidumbre", "Mi doctorado en Computación en Boise State University se preguntaba cuánto podemos confiar en la respuesta de un modelo en tres sistemas distintos: la masa de los cúmulos de galaxias, la altura de la vegetación en zonas áridas y el albedo de la nieve de montaña. Pasé el verano de 2025 en el Lawrence Berkeley National Laboratory trabajando en el albedo. En mis dos últimos años también trabajé en Research Computing, enseñando a estudiantes y profesores a usar el supercomputador Borah."],
+      ["De 2019 a 2021", "Kigali, Ruanda", "Riesgo de crédito y banca", "Una beca de la Mastercard Foundation me llevó al African Institute for Mathematical Sciences (AIMS) para hacer un máster en ciencias matemáticas. Para mi tesis trabajé con una entidad de microfinanzas de Ghana en el riesgo de crédito. El equipo de crédito de la entidad adoptó el modelo de calificación que construimos, y el artículo sobre él en Risks tiene más de 100 citas. También trabajé como analista de datos en KCB Bank Rwanda, donde construí un modelo de abandono y las herramientas en R y Python que usaban los equipos de atención al cliente, operaciones, riesgo de crédito y recursos humanos."],
+      ["De 2014 a 2018", "Tamale, Ghana", "Ciencias actuariales", "Estudié Ciencias Actuariales en la University for Development Studies y me gradué con matrícula de honor. Mi tesis de grado modelizó y previó las lluvias en la Tamale Metropolitan Assembly, y en 2018 recibí el premio Prudential Actuarial Support Scheme."],
+    ],
+    focusTitle: "En qué trabajo",
+    focus: [
+      ["Incertidumbre en el aprendizaje automático", "Inferencia bayesiana, MCMC y conjuntos de modelos que dicen cuánto confiar en una predicción. Los he aplicado a la masa de cúmulos de galaxias, a la altura de la vegetación medida con láseres satelitales y a mapas de albedo de la nieve a 20 m."],
+      ["Escritura y evaluación con IA", "Calificación con rúbricas, tareas de referencia con verificadores en Python y skills de IA como titus-humanizer, que hacen que las respuestas de los modelos sean más claras y fáciles de revisar."],
+      ["Enseñar computación", "Cofundé el Center for Computational Research and Education, que organiza cada año un programa en línea de seis semanas de formación e investigación en HPC para estudiantes e investigadores jóvenes de África."],
+    ],
+    humanizerLink: "Conocer titus-humanizer (en inglés)",
+    communityTitle: "Fuera del laboratorio",
+    community: "En Boise State presidí la sección estudiantil de SIAM, fui vicepresidente de la International Students Association, acompañé como mentor a estudiantes internacionales recién llegados y colaboré como voluntario en noches de ciencia para escuelas primarias y familias refugiadas. En diciembre de 2025 la universidad me otorgó el Bronco Spirit Award a la excelencia académica y el liderazgo.",
+    contactEyebrow: "Contacto", contactTitle: "Escríbeme",
+    contactLead: "Envía un mensaje aquí y llegará directamente a mi bandeja de entrada. Respondo desde mi propio correo. Puedes escribir en español.",
+    linksTitle: "Encuéntrame en línea", visit: "Visitar",
+    linkNotes: ["Trayectoria profesional", "titus-humanizer y este sitio", "Artículos y citas", "Registro de investigación"],
+  },
+  fr: {
+    title: "À propos",
+    description: "Titus Nyarko Nde est data scientist et docteur en informatique de Boise State University. Il travaille sur l'incertitude en apprentissage automatique, l'évaluation de l'IA et des outils d'écriture avec l'IA.",
+    jobTitle: "Data scientist",
+    lead: "Je suis data scientist et docteur en informatique de Boise State University. Je construis des modèles d'apprentissage automatique, je mesure la confiance qu'on peut accorder à leurs réponses et j'écris des outils qui aident à repérer et à supprimer le ton robotique ou artificiel d'un texte.",
+    contact: "Me contacter", experience: "Voir mon parcours", tools: "Les skills que j'ai créées",
+    pathEyebrow: "Mon parcours", pathTitle: "De mon travail actuel sur l'IA jusqu'à Tamale",
+    chapters: [
+      ["De 2026 à aujourd'hui", "À distance", "Évaluation de l'IA et skills d'IA", "Depuis mars 2026, j'entraîne et j'évalue de grands modèles de langage pour Outlier AI et Mercor. Je note les textes des modèles avec des grilles détaillées, j'écris des tâches de référence et je corrige des exécutions d'agents qui ont échoué. Ce travail m'a appris quels tics trahissent l'écriture d'une IA, alors j'ai mis ces règles par écrit dans titus-humanizer, une skill qui réécrit les textes avec des mots simples et note ce qui reste. Je la publie sur ce site, avec les skills qui suivent."],
+      ["De 2021 à 2026", "Boise, Idaho", "Un doctorat sur l'incertitude", "Mon doctorat en informatique à Boise State University cherchait à savoir à quel point on peut se fier à la réponse d'un modèle dans trois systèmes différents : la masse des amas de galaxies, la hauteur de la végétation en zone aride et l'albédo de la neige en montagne. J'ai passé l'été 2025 au Lawrence Berkeley National Laboratory sur l'albédo. Pendant mes deux dernières années, j'ai aussi travaillé au Research Computing, où j'apprenais aux étudiants et aux enseignants à utiliser le supercalculateur Borah."],
+      ["De 2019 à 2021", "Kigali, Rwanda", "Risque de crédit et banque", "Une bourse de la Mastercard Foundation m'a conduit à l'African Institute for Mathematical Sciences (AIMS) pour un master en sciences mathématiques. Pour mon mémoire, j'ai travaillé avec un établissement de microfinance au Ghana sur le risque de crédit. L'équipe crédit de l'établissement a adopté le modèle de notation que nous avons construit, et l'article qui le présente dans Risks compte plus de 100 citations. J'ai aussi été analyste de données à KCB Bank Rwanda, où j'ai construit un modèle d'attrition et les outils R et Python utilisés par le service client, les opérations, le risque de crédit et les ressources humaines."],
+      ["De 2014 à 2018", "Tamale, Ghana", "Sciences actuarielles", "J'ai étudié les sciences actuarielles à la University for Development Studies et j'ai obtenu mon diplôme avec mention très bien. Mon mémoire de licence modélisait et prévoyait les pluies dans la Tamale Metropolitan Assembly, et en 2018 j'ai reçu le prix Prudential Actuarial Support Scheme."],
+    ],
+    focusTitle: "Mes domaines de travail",
+    focus: [
+      ["L'incertitude en apprentissage automatique", "Inférence bayésienne, MCMC et ensembles de modèles qui indiquent le degré de confiance d'une prédiction. Je les ai appliqués à la masse des amas de galaxies, à la hauteur de la végétation mesurée par laser satellitaire et à des cartes d'albédo de la neige à 20 m."],
+      ["Écriture et évaluation avec l'IA", "Notation par grilles, tâches de référence avec des vérificateurs Python, et skills d'IA comme titus-humanizer, qui rendent les réponses des modèles plus claires et plus faciles à vérifier."],
+      ["Enseigner l'informatique", "J'ai cofondé le Center for Computational Research and Education, qui organise chaque année un programme en ligne de six semaines de formation et de recherche en HPC pour des étudiants et de jeunes chercheurs en Afrique."],
+    ],
+    humanizerLink: "Découvrir titus-humanizer (en anglais)",
+    communityTitle: "En dehors du labo",
+    community: "À Boise State, j'ai présidé la section étudiante de la SIAM, j'ai été vice-président de l'International Students Association, j'ai accompagné de nouveaux étudiants internationaux comme mentor et j'ai été bénévole lors de soirées scientifiques pour des écoles primaires et des familles réfugiées. En décembre 2025, l'université m'a remis le Bronco Spirit Award pour l'excellence universitaire et le leadership.",
+    contactEyebrow: "Contact", contactTitle: "M'écrire",
+    contactLead: "Envoyez un message ici et il arrive directement dans ma boîte de réception. Je réponds depuis ma propre adresse. Vous pouvez écrire en français.",
+    linksTitle: "Me retrouver en ligne", visit: "Visiter",
+    linkNotes: ["Parcours professionnel", "titus-humanizer et ce site", "Articles et citations", "Dossier de recherche"],
+  },
+};
+const copy = all[lang];
+const chapters = copy.chapters.map(([when, where, title, text]) => ({ when, where, title, text }));
+---
+<Base title={copy.title} current="about" image="/og/about.png" imageAlt="Titus Nyarko Nde" type="profile" jsonLd={{ ...person, jobTitle: copy.jobTitle }} description={copy.description} lang={lang}>
+  <section class="hero about-hero">
+    <div class="wrap wrap-text">
+      <img class="portrait portrait-ring" src={u("/images/titus.jpg")} alt="Titus Nyarko Nde" width="200" height="200" />
+      <p class="eyebrow">{copy.title}</p>
+      <h1 class="display">Titus Nyarko Nde</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="btn-row">
+        <a class="btn" href="#contact">{copy.contact}</a>
+        <a class="btn" href={L("/experience/")}>{copy.experience}</a>
+        <a class="btn" href={L("/tools/")}>{copy.tools}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="path">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">{copy.pathEyebrow}</p>
+      <h2 class="h2 path-title">{copy.pathTitle}</h2>
+      <ol class="chapters">
+        {chapters.map((c, i) => (
+          <li class="chapter reveal" style={`--d: ${i * 0.04}s`}>
+            <div class="chapter-when">
+              <span class="chapter-year">{c.when}</span>
+              <span class="muted small">{c.where}</span>
+            </div>
+            <div>
+              <h3 class="h3">{c.title}</h3>
+              <p>{c.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="focus">
+    <div class="wrap">
+      <h2 class="h2 center focus-title">{copy.focusTitle}</h2>
+      <div class="grid grid-2">
+        <div class="card tile span-2 reveal">
+          <h3 class="h-tile">{copy.focus[0][0]}</h3>
+          <p class="focus-wide">{copy.focus[0][1]}</p>
+        </div>
+        <div class="card tile reveal">
+          <h3 class="h-tile">{copy.focus[1][0]}</h3>
+          <p>{copy.focus[1][1]}</p>
+          <a class="link-arrow" href={u("/tools/titus-humanizer/")}>{copy.humanizerLink}</a>
+        </div>
+        <div class="card tile reveal" style="--d: 0.06s">
+          <h3 class="h-tile">{copy.focus[2][0]}</h3>
+          <p>{copy.focus[2][1]}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="community">
+    <div class="wrap wrap-text center">
+      <h2 class="h2">{copy.communityTitle}</h2>
+      <p class="lead community-text">{copy.community}</p>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <p class="eyebrow">{copy.contactEyebrow}</p>
+        <h2 class="h2">{copy.contactTitle}</h2>
+        <p class="lead">{copy.contactLead}</p>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+
+  <section class="section-tight section-soft" id="links">
+    <div class="wrap wrap-text">
+      <h2 class="h-tile center links-title">{copy.linksTitle}</h2>
+      <div class="link-grid">
+        <a class="card link-card" href={links.linkedin}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+          <span class="h4">LinkedIn</span><span class="small muted">{copy.linkNotes[0]}</span><span class="link-arrow small">{copy.visit}</span>
+        </a>
+        <a class="card link-card" href={links.github}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" /></svg>
+          <span class="h4">GitHub</span><span class="small muted">{copy.linkNotes[1]}</span><span class="link-arrow small">{copy.visit}</span>
+        </a>
+        <a class="card link-card" href={links.scholar}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" /></svg>
+          <span class="h4">Google Scholar</span><span class="small muted">{copy.linkNotes[2]}</span><span class="link-arrow small">{copy.visit}</span>
+        </a>
+        <a class="card link-card" href={links.orcid}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="11" r="2.5" /><path d="M5.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3M15 9h3M15 13h3" /></svg>
+          <span class="h4">ORCID</span><span class="small muted">{copy.linkNotes[3]}</span><span class="link-arrow small">{copy.visit}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .about-hero .portrait { display: block; width: 200px; height: 200px; margin: 0 auto 32px; border-radius: 50%; object-fit: cover; }
+  .about-hero .eyebrow { margin-bottom: 8px; }
+  .path-title { max-width: 760px; margin: 0 0 48px; }
+  .chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .chapter { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; padding: 32px 0; border-top: 1px solid var(--line); }
+  .chapter:last-child { border-bottom: 1px solid var(--line); }
+  .chapter-when { display: flex; flex-direction: column; gap: 4px; }
+  .chapter-year { font-weight: 600; font-size: 21px; }
+  .chapter h3 { margin: 0 0 8px; }
+  .chapter p { margin: 0; line-height: 1.6; color: var(--ink-mid); }
+  .focus-title { margin-bottom: 48px; }
+  .focus-wide { max-width: 760px; }
+  .community-text { max-width: 760px; margin: 24px auto 0; }
+  .links-title { margin-bottom: 32px; }
+  .link-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .link-card { display: flex; flex-direction: column; gap: 8px; padding: 28px 24px; border-radius: var(--radius); color: var(--ink); }
+  .link-card:hover { text-decoration: none; }
+  .link-card:hover .link-arrow { text-decoration: underline; }
+  .link-card .link-arrow { margin-top: auto; padding-top: 8px; }
+  @media (max-width: 1068px) { .link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 734px) {
+    .about-hero .portrait { width: 144px; height: 144px; margin-bottom: 24px; }
+    .path-title, .focus-title { margin-bottom: 32px; }
+    .chapter { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; }
+    .link-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .link-card { padding: 20px 16px; }
+  }
+</style>

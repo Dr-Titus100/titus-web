@@ -32,6 +32,10 @@ const pages = [
   "admin/comments/",
 ];
 
+// The pages that also exist in Spanish and French.
+const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/"];
+pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
+
 function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -878,4 +882,38 @@ test("the worked study on Plan a study runs every step on the sample posts", asy
   await page.locator("#st-fill").click();
   await expect(page.locator("#plan-commands")).toContainText("--since 2026-03-01 --until 2026-04-30");
   await expect(page.locator("#plan-commands")).toContainText("--counter '#NoBikeLanes'");
+});
+
+test("the translated pages set their language, link to the other languages and switch between them", async ({ page, isMobile }) => {
+  for (const [prefix, lang, h1] of [["", "en", /Titus/], ["es/", "es", /Titus/], ["fr/", "fr", /Titus/]] as const) {
+    await page.goto(prefix + "about/");
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.locator("h1")).toHaveText(h1);
+    for (const l of ["en", "es", "fr"]) {
+      await expect(page.locator(`head link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l === "en" ? "" : l + "/"}about/$`));
+    }
+    await expect(page.locator(".nav-lang [aria-current=true]")).toHaveText(lang.toUpperCase());
+  }
+  await page.goto("about/");
+  if (isMobile) await page.locator(".nav-toggle").click();
+  await page.locator(".nav-lang a[hreflang=es]").click();
+  await expect(page).toHaveURL(/\/es\/about\/$/);
+  await expect(page.locator("label[for=cf-name]")).toHaveText("Tu nombre");
+  if (isMobile) await page.locator(".nav-toggle").click();
+  await page.locator(".nav-lang a[hreflang=fr]").click();
+  await expect(page).toHaveURL(/\/fr\/about\/$/);
+  await expect(page.locator("footer")).toContainText("Confidentialité");
+});
+
+test("pages that are only in English have no language switcher", async ({ page }) => {
+  await page.goto("blog/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".nav-lang")).toHaveCount(0);
+  await expect(page.locator("head link[rel=alternate][hreflang]")).toHaveCount(0);
+});
+
+test("links on a Spanish page stay in Spanish where a translation exists", async ({ page }) => {
+  await page.goto("es/");
+  await expect(page.locator("footer a", { hasText: /^Privacidad$/ }).last()).toHaveAttribute("href", /\/es\/privacy\/$/);
+  await expect(page.locator("footer a[href$='/blog/']").first()).toBeAttached();
 });

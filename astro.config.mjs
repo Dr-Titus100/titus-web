@@ -11,5 +11,6 @@ export default defineConfig({
   base,
   trailingSlash: "always",
   // The comment moderation page stays out of the sitemap.
-  integrations: [sitemap({ filter: (page) => !page.includes("/admin/") })],
+  // Spanish and French pages live under /es/ and /fr/, and the sitemap links each page to its other languages.
+  integrations: [sitemap({ filter: (page) => !page.includes("/admin/"), i18n: { defaultLocale: "en", locales: { en: "en", es: "es", fr: "fr" } } })],
 });
