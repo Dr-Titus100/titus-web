@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { u } from "../lib/url";
+import { providersIn } from "../i18n/providers";
 import { providers } from "../data/providers";
 import { commentsTurnstileKey } from "../data/profile";
 import { inLang, type Lang } from "../i18n/routes";
@@ -13,20 +14,9 @@ const copy = {
   es: { title: "Privacidad", description: "Qué hace este sitio web con tu texto, tus claves de API y tus mensajes, y qué guarda en tu navegador.", updated: "Última actualización:" },
   fr: { title: "Confidentialité", description: "Ce que ce site fait de votre texte, de vos clés d'API et de vos messages, et ce qu'il garde dans votre navigateur.", updated: "Dernière mise à jour :" },
 }[lang];
-// What each AI provider does with a request, in Spanish and French. English comes from providers.ts.
-const notes: Record<string, Record<string, string>> = {
-  es: {
-    gemini: "En el nivel gratuito de Google, Google puede usar tu texto para mejorar sus productos, y personas de Google pueden leerlo. Con una clave de pago, no lo hace. Usa una clave de pago para cualquier texto privado.",
-    anthropic: "Anthropic no entrena sus modelos con las solicitudes a la API por defecto. Cada solicitud se cobra en tu cuenta.",
-    openai: "OpenAI no entrena sus modelos con las solicitudes a la API por defecto. Cada solicitud se cobra en tu cuenta.",
-  },
-  fr: {
-    gemini: "Avec l'offre gratuite de Google, Google peut utiliser votre texte pour améliorer ses produits, et des employés de Google peuvent le lire. Avec une clé payante, ce n'est pas le cas. Utilisez une clé payante pour tout texte privé.",
-    anthropic: "Par défaut, Anthropic n'entraîne pas ses modèles sur les requêtes faites à l'API. Chaque requête est facturée sur votre compte.",
-    openai: "Par défaut, OpenAI n'entraîne pas ses modèles sur les requêtes faites à l'API. Chaque requête est facturée sur votre compte.",
-  },
-};
-const note = (id: string, en: string) => (lang === "en" ? en : notes[lang][id]);
+// What each AI provider does with a request, in the page's language.
+const local = providersIn(lang);
+const note = (id: string, en: string) => (lang === "en" ? en : local[id as keyof typeof local].dataNote);
 // SITE_HOST=cloudflare is set in Cloudflare's build settings. Builds for GitHub Pages leave it unset.
 const onCloudflare = process.env.SITE_HOST === "cloudflare";
 ---

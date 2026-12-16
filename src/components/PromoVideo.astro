@@ -3,12 +3,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { u } from "../lib/url";
+import { langOf } from "../i18n/routes";
 
 // Defaults are the titus-humanizer live demo. Another page passes its own file name (without .mp4),
 // label and length. Each video needs NAME.mp4, NAME-720p.mp4 and NAME-poster.jpg in public/media.
 // A NAME.en.vtt file is optional and adds the transcript panel.
 interface Props { name?: string; label?: string; length?: string; meta?: string }
-const { name = "titus-humanizer-live-demo", label = "titus-humanizer live demo video", length = "5 minutes 8 seconds", meta } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const words = {
+  en: { label: "titus-humanizer live demo video", play: "Play the video", captions: "with captions", subtitles: "with captions", noPlay: "Your browser can't play this video.", download: "Download it", instead: "instead.", read: "Read the transcript", close: "Close the transcript", min: "minutes", sec: "seconds", and: "" },
+  es: { label: "Video de demostración de titus-humanizer", play: "Reproducir el video", captions: "con subtítulos en inglés", subtitles: "con subtítulos en inglés y en español", noPlay: "Tu navegador no puede reproducir este video.", download: "Descárgalo", instead: "en su lugar.", read: "Leer la transcripción", close: "Cerrar la transcripción", min: "minutos", sec: "segundos", and: "y " },
+  fr: { label: "Vidéo de démonstration de titus-humanizer", play: "Lire la vidéo", captions: "avec sous-titres en anglais", subtitles: "avec sous-titres en anglais et en français", noPlay: "Votre navigateur ne peut pas lire cette vidéo.", download: "Téléchargez-la", instead: "à la place.", read: "Lire la transcription", close: "Fermer la transcription", min: "minutes", sec: "secondes", and: "et " },
+}[lang];
+const { name = "titus-humanizer-live-demo", label = words.label, meta } = Astro.props;
+// The length comes in English, as in "5 minutes 8 seconds", and reads in the page's language.
+const length = (Astro.props.length ?? "5 minutes 8 seconds").replace(/(\d+) minutes? (\d+) seconds?/, (_, m, sec) => `${m} ${words.min} ${words.and}${sec} ${words.sec}`);
 
 // Phones and small windows get the 720p file (about 6.6 MB). Wider screens get the 1080p file (about 11.6 MB).
 // The captions are burned into the video itself, so they show in every player with nothing to switch on.
@@ -21,7 +30,12 @@ const stamp = (file: string) => {
   return fs.existsSync(f) ? `?v=${createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 10)}` : "";
 };
 const media = (file: string) => u(`/media/${file}`) + stamp(file);
-const vttPath = path.join(process.cwd(), `public/media/${name}.en.vtt`);
+// A Spanish or French page uses NAME.es.vtt or NAME.fr.vtt when there is one. It turns on as subtitles,
+// placed at the top of the picture so they don't cover the English captions burned into the video,
+// and the transcript panel reads from it. Without one, the page shows the English transcript.
+const own = lang !== "en" && fs.existsSync(path.join(process.cwd(), `public/media/${name}.${lang}.vtt`));
+const vttLang = own ? lang : "en";
+const vttPath = path.join(process.cwd(), `public/media/${name}.${vttLang}.vtt`);
 const vtt = fs.existsSync(vttPath) ? fs.readFileSync(vttPath, "utf8") : "";
 // A NOTE block in the file starts a new section of the transcript, titled with the NOTE's text.
 // Cue text after it joins into one paragraph.
@@ -42,16 +56,17 @@ for (const block of vtt.split(/\r?\n\r?\n/)) {
     <video controls playsinline preload="none" poster={media(`${name}-poster.jpg`)} aria-label={label}>
       <source src={media(`${name}-720p.mp4`)} type="video/mp4" media="(max-width: 900px)" />
       <source src={media(`${name}.mp4`)} type="video/mp4" />
-      Your browser can't play this video. <a href={u(`/media/${name}.mp4`)}>Download it</a> instead.
+      {own && <track kind="subtitles" srclang={lang} label={lang === "es" ? "Español" : "Français"} src={media(`${name}.${lang}.vtt`)} default />}
+      {words.noPlay} <a href={u(`/media/${name}.mp4`)}>{words.download}</a> {words.instead}
     </video>
-    <button class="video-play" type="button" hidden aria-label={`Play the video, ${length}`}>
+    <button class="video-play" type="button" hidden aria-label={`${words.play}, ${length}`}>
       <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
     </button>
   </div>
-  <p class="small muted center video-meta">{meta ?? `${length}, with captions`}</p>
+  <p class="small muted center video-meta">{meta ?? `${length}, ${own ? words.subtitles : words.captions}`}</p>
   {transcript.length > 0 && (
-    <details class="transcript" id="transcript">
-      <summary class="btn" data-open-label="Close the transcript" data-closed-label="Read the transcript">Read the transcript</summary>
+    <details class="transcript" id="transcript" lang={vttLang}>
+      <summary class="btn" lang={lang} data-open-label={words.close} data-closed-label={words.read}>{words.read}</summary>
       <div class="transcript-body">
         {transcript.filter((t) => t.text).map((t) => (<>{t.title && <h3 class="transcript-h">{t.title}</h3>}<p>{t.text}</p></>))}
       </div>

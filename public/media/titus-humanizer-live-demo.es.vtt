@@ -1,0 +1,248 @@
+WEBVTT
+
+NOTE Introducción
+
+00:00:00.600 --> 00:00:01.730 line:8%
+Hola, soy Titus.
+
+00:00:01.770 --> 00:00:08.410 line:8%
+Esto es titus-humanizer, una skill de edición que creé para Claude y ChatGPT.
+
+00:00:08.450 --> 00:00:13.810 line:8%
+Edita el texto para que parezca escrito por una persona cuidadosa y directa,
+
+00:00:13.850 --> 00:00:16.930 line:8%
+y conserva cada dato, cada número y cada nombre.
+
+00:00:16.970 --> 00:00:19.770 line:8%
+Te enseño cómo funciona.
+
+NOTE Marcar y corregir
+
+00:00:20.520 --> 00:00:25.770 line:8%
+Pego en Claude una frase típica escrita por IA y le pido que la humanice.
+
+00:00:25.810 --> 00:00:31.050 line:8%
+La skill marca la frase de arranque hecha, el esquema "no es X, es Y",
+
+00:00:31.090 --> 00:00:35.380 line:8%
+la raya y la coletilla añadida al final.
+
+00:00:35.420 --> 00:00:39.220 line:8%
+Luego escribe la versión sencilla, sin añadir nada.
+
+NOTE Ediciones ligeras
+
+00:00:39.970 --> 00:00:43.080 line:8%
+Por defecto, edita poco.
+
+00:00:43.120 --> 00:00:47.860 line:8%
+Conserva cada frase que ya funciona, junto con mis palabras,
+
+00:00:47.900 --> 00:00:53.050 line:8%
+mis matices y mis opiniones, y solo cambia lo que rompe una regla.
+
+00:00:53.090 --> 00:00:58.560 line:8%
+En esta nota de laboratorio cambió tres expresiones y dejó el resto igual.
+
+00:00:58.600 --> 00:01:02.810 line:8%
+Cuando el borrador lo escribió un modelo, pido una reescritura completa.
+
+00:01:02.850 --> 00:01:06.130 line:8%
+Después del informe, me hace dos o tres preguntas
+
+00:01:06.170 --> 00:01:08.470 line:8%
+sobre detalles que solo yo conozco.
+
+NOTE El informe
+
+00:01:09.220 --> 00:01:14.530 line:8%
+Cada edición termina con un informe y una puntuación de hábitos de IA de 0 a 1.
+
+00:01:14.570 --> 00:01:19.130 line:8%
+Aquí está el script con un correo de ejemplo del conjunto de pruebas.
+
+00:01:19.170 --> 00:01:23.780 line:8%
+Baja de 0,80 a 0,01, sin patrones restantes.
+
+00:01:23.820 --> 00:01:28.870 line:8%
+El informe también revisa el ritmo de las frases y muestra cuánto de mi texto conservó.
+
+00:01:28.910 --> 00:01:31.250 line:8%
+La puntuación cuenta hábitos de escritura.
+
+00:01:31.290 --> 00:01:33.670 line:8%
+No es un detector de IA.
+
+NOTE Cómo funciona
+
+00:01:34.420 --> 00:01:36.490 line:8%
+Funciona en cuatro pasos.
+
+00:01:36.530 --> 00:01:39.010 line:8%
+Primero, elimina los caracteres ocultos,
+
+00:01:39.050 --> 00:01:42.720 line:8%
+como los espacios de ancho cero y las letras que se parecen a otras.
+
+00:01:42.760 --> 00:01:48.030 line:8%
+Luego aplica seis reglas estrictas: nada de rayas ni de punto y coma,
+
+00:01:48.070 --> 00:01:53.710 line:8%
+nada de "no es X, es Y", nada de eslóganes ni de frases de chatbot.
+
+00:01:53.750 --> 00:01:56.740 line:8%
+Corrige la redacción en cinco categorías:
+
+00:01:56.780 --> 00:02:01.580 line:8%
+torpe, recargada, vaga, innecesaria e ilógica.
+
+00:02:01.620 --> 00:02:04.380 line:8%
+Y recorta los patrones propios de los relatos.
+
+NOTE Relatos
+
+00:02:05.130 --> 00:02:07.950 line:8%
+En los relatos, la IA suele decir la moraleja,
+
+00:02:07.990 --> 00:02:14.140 line:8%
+hacer que el tiempo acompañe el ánimo y mostrar el miedo con una pila de sensaciones corporales.
+
+00:02:14.180 --> 00:02:19.060 line:8%
+La skill recorta eso y conserva los nombres reales y los detalles curiosos de quien escribe.
+
+NOTE Modos
+
+00:02:19.810 --> 00:02:22.000 line:8%
+También puedo pedir un modo.
+
+00:02:22.040 --> 00:02:23.750 line:8%
+Review me da la puntuación,
+
+00:02:23.790 --> 00:02:28.690 line:8%
+y luego cita cada problema con su categoría y una versión más sencilla.
+
+00:02:28.730 --> 00:02:32.420 line:8%
+Short and simple usa palabras pequeñas y frases cortas.
+
+00:02:32.460 --> 00:02:36.080 line:8%
+Feedback solo cita cada problema y me hace una pregunta,
+
+00:02:36.120 --> 00:02:38.110 line:8%
+para que yo lo arregle.
+
+00:02:38.150 --> 00:02:41.290 line:8%
+La comprobación de rareza mide las palabras menos comunes,
+
+00:02:41.330 --> 00:02:45.680 line:8%
+y el refuerzo de palabras raras cambia palabras vagas por palabras exactas.
+
+00:02:45.720 --> 00:02:50.090 line:8%
+Paraphrase reformula un texto con palabras nuevas y en otro orden.
+
+00:02:50.130 --> 00:02:55.440 line:8%
+Y la longitud objetivo ajusta un texto a una longitud exacta o por debajo de un límite,
+
+00:02:55.480 --> 00:02:58.510 line:8%
+en caracteres, palabras o páginas.
+
+NOTE Paráfrasis y longitud
+
+00:02:59.260 --> 00:03:03.410 line:8%
+Aquí, un resumen de encuesta se reformula conservando cada número,
+
+00:03:03.450 --> 00:03:06.460 line:8%
+y luego se recorta a exactamente 300 caracteres.
+
+NOTE Archivos
+
+00:03:07.210 --> 00:03:12.210 line:8%
+Funciona con correos, informes, presentaciones, currículums, artículos,
+
+00:03:12.250 --> 00:03:17.880 line:8%
+cartas de presentación, declaraciones personales, entradas de blog y ficción.
+
+00:03:17.920 --> 00:03:25.750 line:8%
+Cada modo funciona con texto pegado o con un archivo PDF, Word, Markdown o LaTeX.
+
+00:03:25.790 --> 00:03:30.080 line:8%
+Recibo el mismo tipo de archivo, con su formato intacto.
+
+00:03:30.120 --> 00:03:33.950 line:8%
+Un PDF vuelve como archivo de Word o Markdown.
+
+NOTE Pruébalo en línea
+
+00:03:34.700 --> 00:03:39.690 line:8%
+Para probarlo sin instalar nada, usa el Checker gratuito de mi sitio web.
+
+00:03:39.730 --> 00:03:42.000 line:8%
+Puntúa el texto en tu navegador,
+
+00:03:42.040 --> 00:03:47.850 line:8%
+y la página Rewrite funciona con tu propia clave de Gemini, Claude u OpenAI.
+
+NOTE La instalación más fácil
+
+00:03:48.600 --> 00:03:52.980 line:8%
+La forma más sencilla de instalarlo es copiar el enlace del repositorio
+
+00:03:53.020 --> 00:03:55.920 line:8%
+en Claude, Claude Code, ChatGPT o Codex
+
+00:03:55.960 --> 00:03:59.350 line:8%
+y pedirle que te ayude a instalar la skill.
+
+00:03:59.390 --> 00:04:01.500 line:8%
+Se encarga de la instalación,
+
+00:04:01.540 --> 00:04:05.070 line:8%
+o te guía en cualquier paso que no pueda hacer solo.
+
+NOTE Instalar en las aplicaciones
+
+00:04:05.820 --> 00:04:11.470 line:8%
+Para instalarlo yo mismo, descargo titus-humanizer.zip de la página Releases.
+
+00:04:11.510 --> 00:04:18.080 line:8%
+En Claude, abro Settings, luego Capabilities, y activo Create and edit files.
+
+00:04:18.120 --> 00:04:22.140 line:8%
+Luego abro Plugins, después Skills, elijo Upload a skill,
+
+00:04:22.180 --> 00:04:25.370 line:8%
+selecciono el zip y activo la skill.
+
+00:04:25.410 --> 00:04:29.170 line:8%
+En ChatGPT, selecciono Plugins en el panel izquierdo,
+
+00:04:29.210 --> 00:04:33.400 line:8%
+hago clic en Skills, luego en Add y después en Upload from your computer,
+
+00:04:33.440 --> 00:04:37.330 line:8%
+y elijo el mismo zip sin descomprimirlo.
+
+NOTE Claude Code y Codex
+
+00:04:38.080 --> 00:04:41.610 line:8%
+En Claude Code, añado el repositorio como marketplace de plugins
+
+00:04:41.650 --> 00:04:43.530 line:8%
+e instalo el plugin.
+
+00:04:43.570 --> 00:04:48.120 line:8%
+Codex funciona igual, con su propio comando de marketplace de plugins.
+
+00:04:48.160 --> 00:04:51.360 line:8%
+Si tu plan no tiene skills, crea un Custom GPT
+
+00:04:51.400 --> 00:04:54.820 line:8%
+con las instrucciones del repositorio.
+
+NOTE Consíguelo
+
+00:04:55.570 --> 00:04:59.030 line:8%
+titus-humanizer es gratuito con la licencia MIT.
+
+00:04:59.070 --> 00:05:03.250 line:8%
+Consíguelo en GitHub y cuéntame qué tal te funciona.

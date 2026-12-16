@@ -33,7 +33,8 @@ const pages = [
 ];
 
 // The pages that also exist in Spanish and French.
-const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/"];
+const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/",
+  "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/"];
 pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
 
 function collectErrors(page: Page) {
@@ -128,6 +129,44 @@ test("Rewrite switches provider and remembers the choice", async ({ page }) => {
   await page.reload();
   await expect(page.locator('#providers [data-p="anthropic"]')).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
+});
+
+test("the Spanish Checker scores the sample and speaks Spanish around the English patterns", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = collectErrors(page);
+  await page.goto("es/tools/titus-humanizer/checker/");
+  await expect(page.locator("#run")).toHaveText("Revisar el texto");
+  await page.click("#sample");
+  await expect(page.locator("#results")).toBeVisible({ timeout: 150_000 });
+  await expect(page.locator("#ring")).toContainText(/0,\d\d/);
+  await expect(page.locator("#ring .ring-tier")).toHaveText(/Alta|Media|Baja/);
+  await expect(page.locator("#count")).toHaveText(/palabras$/);
+  await expect(page.locator("#patterns")).toHaveAttribute("lang", "en");
+  expect(errors).toEqual([]);
+});
+
+test("the French Rewrite page names the provider and explains key storage in French", async ({ page }) => {
+  await page.goto("fr/tools/titus-humanizer/rewrite/");
+  await page.click('#providers [data-p="openai"]');
+  await expect(page.locator("#prov-policy")).toHaveText("Lire la politique de confidentialité d'OpenAI");
+  await expect(page.locator("#key-where")).toContainText("mémoire de cette page");
+  await page.click("#go");
+  await expect(page.locator("#toast")).toHaveText("Collez d'abord votre clé d'API");
+});
+
+test("the video has Spanish subtitles only on the Spanish page, and the transcript follows the page", async ({ page }) => {
+  await page.goto("tools/titus-humanizer/");
+  await expect(page.locator("video track")).toHaveCount(0);
+  await expect(page.locator("#transcript summary")).toHaveText("Read the transcript");
+  await page.goto("es/tools/titus-humanizer/");
+  await expect(page.locator("video track")).toHaveAttribute("srclang", "es");
+  await expect(page.locator("#transcript")).toHaveAttribute("lang", "es");
+  await expect(page.locator("#transcript .transcript-body")).toContainText("Hola, soy Titus.");
+  const vtt = await page.request.get(await page.locator("video track").getAttribute("src") as string);
+  expect(vtt.status()).toBe(200);
+  await page.goto("fr/tools/titus-humanizer/");
+  await expect(page.locator("video track")).toHaveAttribute("srclang", "fr");
+  await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Présentation");
 });
 
 // The comments section is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers

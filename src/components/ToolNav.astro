@@ -1,7 +1,15 @@
 ---
 // The tabs under the top menu for a tool or game with several pages, such as the Humanizer.
 import { u } from "../lib/url";
+import { inLang, langOf } from "../i18n/routes";
 interface Props { current: string; tool?: keyof typeof tools }
+const lang = langOf(Astro.url.pathname);
+// The tab names in Spanish and French, by tool and tab. A tab with no entry keeps its English name.
+const names: Record<string, Record<string, Record<string, string>>> = {
+  es: { humanizer: { overview: "Resumen", "any-chatbot": "Cualquier chatbot", install: "Instalar" } },
+  fr: { humanizer: { overview: "Présentation", "any-chatbot": "Tout chatbot", install: "Installer" } },
+};
+const menuLabel = { en: (t: string) => `Open the ${t} menu`, es: (t: string) => `Abrir el menú de ${t}`, fr: (t: string) => `Ouvrir le menu ${t}` }[lang];
 const tools = {
   humanizer: {
     title: "Humanizer",
@@ -40,17 +48,18 @@ const tools = {
 };
 const { current, tool = "humanizer" } = Astro.props;
 const { title, home, items } = tools[tool];
+const label = (key: string, en: string) => names[lang]?.[tool]?.[key] ?? en;
 ---
-<nav class="subnav" aria-label={title} data-home={home}>
+<nav class="subnav" aria-label={title} data-home={inLang(lang, home)}>
   <div class="wrap wrap-text subnav-inner">
-    <a class="subnav-title" href={u(home)}>{title}</a>
+    <a class="subnav-title" href={u(inLang(lang, home))}>{title}</a>
     <div class="subnav-right">
-      <button class="subnav-toggle" type="button" aria-expanded="false" aria-controls="subnav-links" aria-label={`Open the ${title} menu`}>
+      <button class="subnav-toggle" type="button" aria-expanded="false" aria-controls="subnav-links" aria-label={menuLabel(title)}>
         <svg width="14" height="8" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
       <ul class="subnav-links" id="subnav-links">
         {items.map((i) => (
-          <li><a href={u(i.href)} aria-current={current === i.key ? "page" : undefined}>{i.label}</a></li>
+          <li><a href={u(inLang(lang, i.href))} aria-current={current === i.key ? "page" : undefined}>{label(i.key, i.label)}</a></li>
         ))}
       </ul>
     </div>
