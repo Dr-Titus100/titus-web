@@ -787,9 +787,11 @@ test("the home page shows each tool as a card with its GIF, and the Tools page u
   await expect(cards.locator("h3")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake"]);
   await expect(cards.locator("img").first()).toHaveAttribute("src", /\/media\/tools\/titus-humanizer\.gif$/);
   await page.goto("tools/");
-  for (const n of ["titus-humanizer", "titus-scraper", "sankofa-snake"]) {
+  for (const n of ["titus-humanizer", "titus-scraper-2026-12", "sankofa-snake"]) {
     await expect(page.locator(`.tool-shot img[src$="/media/tools/${n}.gif"]`)).toHaveCount(1);
   }
+  await page.goto("");
+  await expect(page.locator(".home-tool img").nth(1)).toHaveAttribute("src", /\/media\/tools\/titus-scraper-2026-12\.gif$/);
 });
 
 test("the Scraper's Codex tab has the plugin commands", async ({ page }) => {

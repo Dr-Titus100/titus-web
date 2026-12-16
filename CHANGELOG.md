@@ -4,6 +4,9 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The Experience page shows Titus's Gold level in Mercor's 2026 review: top 8% of paid experts, top 9% in Data Analysis and top 10% in the United States, with more than 100 hours of work.
+- The About page intro says the tools help people check and remove an AI or robotic tone from their text.
+- The titus-scraper GIF has a new file name, so browsers that saved the old GIF load the new one on the home page and the Tools page.
 - The Scraper Overview has Titus's new promo video (5 minutes 46 seconds) and its transcript, and the Terminal tab has the new live demo (6 minutes 30 seconds) and its transcript. Both come in 1080p and 720p with new posters.
 - The titus-scraper card on the Tools page and the home page shows the new promo GIF.
 - The footer on every page has a faded, blurred photo of Titus at his doctoral graduation behind its text, with a wash of the footer colour over it so the links stay readable in light and dark mode.

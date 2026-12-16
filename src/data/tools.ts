@@ -43,7 +43,7 @@ export const tools = [
     cta: "Try it in your browser",
     more: { label: "Learn more", href: "/tools/titus-scraper/" },
     image: {
-      gif: "/media/tools/titus-scraper.gif",
+      gif: "/media/tools/titus-scraper-2026-12.gif",
       alt: "Highlights from the titus-scraper tour: several spellings of one hashtag merged into one topic, the report's key figures, the source registry, the steps from protocol to report, the word network and a comparison of two topics",
       width: 800,
       height: 450,
