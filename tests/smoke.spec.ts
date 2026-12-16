@@ -731,10 +731,10 @@ test("the Sources tab labels each outlet and shows the permission table", async 
 test("the footer has a column for each tool and the game", async ({ page }) => {
   await page.goto("");
   const cols = page.locator(".footer-col summary");
-  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Elsewhere", "Socials"]);
+  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Professional profiles", "Social media"]);
   const game = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Sankofa Snake" }) });
   await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
-  const socials = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Socials" }) }).locator("a");
+  const socials = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Social media" }) }).locator("a");
   await expect(socials).toHaveText([/^Facebook/, /^TikTok/, /^Instagram/]);
   expect(await socials.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual([
     "https://www.facebook.com/nden.titus",
