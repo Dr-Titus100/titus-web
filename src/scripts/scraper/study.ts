@@ -6,10 +6,14 @@ import { Query, splitList, type MatchType } from "./query";
 import { topTerms, wilson } from "./analyze";
 import { parseLexicon, compound, label, type Lexicon } from "./vader";
 import { samplePosts, sampleQuery } from "../../data/scraper/sample";
+import { msgs } from "../../i18n/scraper/msgs";
+
+const m = msgs();
+const S = m.study;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const OPENED = "2026-04-06";
-const pct = (x: number) => (Number.isFinite(x) ? `${Math.round(x * 100)}%` : "n/a");
+const pct = m.pct;
 
 let lexicon: Promise<Lexicon> | null = null;
 const loadLexicon = () => (lexicon ??= import("../../data/scraper/vader-lexicon.txt?raw").then((m) => parseLexicon(m.default)));
@@ -23,6 +27,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: 
   if (cls) e.className = cls;
   return e;
 };
+
+// The sample posts are English, so their cells say so on the Spanish and French pages.
+const enTd = (t: string) => { const e = el("td", t); if (m.lang !== "en") e.lang = "en"; return e; };
 
 function query(): Query {
   return new Query({
@@ -58,7 +65,6 @@ const share = (rows: Row[], tone: string): Share => {
   const [p, lo, hi] = wilson(k, rows.length);
   return { n: rows.length, k, p, lo, hi };
 };
-const ci = (s: Share) => `${pct(s.p)} (${s.k} of ${s.n}, 95% interval ${pct(s.lo)} to ${pct(s.hi)})`;
 const overlap = (a: Share, b: Share) => a.lo <= b.hi && b.lo <= a.hi;
 
 // A bar from 0 to 100% with the share and its interval drawn on it.
@@ -72,7 +78,7 @@ function intervalBar(name: string, s: Share, cls: string) {
   whisker.style.left = `${(s.lo || 0) * 100}%`;
   whisker.style.width = `${((s.hi || 0) - (s.lo || 0)) * 100}%`;
   track.append(fill, whisker);
-  row.append(track, el("span", s.n ? `${pct(s.p)} (${s.k}/${s.n})` : "no posts", "st-bar-val"));
+  row.append(track, el("span", s.n ? `${pct(s.p)} (${s.k}/${s.n})` : S.noPosts, "st-bar-val"));
   return row;
 }
 
@@ -97,7 +103,7 @@ function showDictionary(q: Query) {
     const tr = el("tr");
     const c = el("td");
     c.append(el("code", v.variant));
-    tr.append(c, el("td", v.type), el("td", v.role));
+    tr.append(c, el("td", m.w(v.type)), el("td", m.w(v.role)));
     return tr;
   }));
 }
@@ -105,27 +111,27 @@ function showDictionary(q: Query) {
 function testPost() {
   const text = $<HTMLInputElement>("st-test").value;
   const out = $("st-test-out");
-  if (!text.trim()) { out.textContent = "Type a post, or pick one of the examples."; return; }
+  if (!text.trim()) { out.textContent = S.typePost; return; }
   const q = query();
   const low = text.toLowerCase();
   const hit = q.q.exclude.find((x) => low.includes(x.toLowerCase()));
-  if (hit) { out.textContent = `Dropped as a false match, because it contains "${hit}" from the false-match list.`; return; }
-  const m = q.match(text);
-  out.textContent = m.type === "hashtag" ? `Kept. It uses the hashtag ${m.rule}.`
-    : m.type === "phrase" ? `Kept. It uses the phrase "${m.rule}".`
-    : m.type === "counter" ? `Kept as a counter post, through ${m.rule}. The tool keeps these apart from the main posts.`
-    : "Not collected. Nothing in the dictionary matches it.";
+  if (hit) { out.textContent = S.dropped(hit); return; }
+  const hm = q.match(text);
+  out.textContent = hm.type === "hashtag" ? S.keptTag(hm.rule)
+    : hm.type === "phrase" ? S.keptPhrase(hm.rule)
+    : hm.type === "counter" ? S.keptCounter(hm.rule)
+    : S.notCollected;
 }
 
 function showFunnel() {
   const count = (s: Status) => rows.filter((r) => r.status === s).length;
   const kept = rows.filter((r) => r.status === "kept");
   const steps: [string, number][] = [
-    ["Posts the search returned", rows.length],
-    ["Exact duplicates merged", -count("duplicate")],
-    ["False matches removed", -count("false match")],
-    ["Posts that match nothing removed", -count("no match")],
-    ["Posts kept for analysis", kept.length],
+    [S.funnel[0], rows.length],
+    [S.funnel[1], -count("duplicate")],
+    [S.funnel[2], -count("false match")],
+    [S.funnel[3], -count("no match")],
+    [S.funnel[4], kept.length],
   ];
   $("st-funnel").replaceChildren(...steps.map(([k, v], i) => {
     const li = el("li");
@@ -133,12 +139,12 @@ function showFunnel() {
     return li;
   }));
   const types = (t: MatchType) => kept.filter((r) => r.type === t).length;
-  $("st-types").textContent = `Of the ${kept.length} kept posts, ${types("hashtag")} matched a hashtag, ${types("phrase")} matched a phrase and ${types("counter")} matched a counter-tag.`;
+  $("st-types").textContent = S.types(kept.length, types("hashtag"), types("phrase"), types("counter"));
   const body = $("st-posts");
   body.replaceChildren(...rows.map((r) => {
     const tr = el("tr");
     if (r.status !== "kept") tr.className = "st-dropped";
-    tr.append(el("td", String(r.n), "num"), el("td", r.date), el("td", r.platform), el("td", r.text), el("td", r.status === "kept" ? `kept (${r.type})` : r.status));
+    tr.append(el("td", String(r.n), "num"), el("td", r.date), el("td", r.platform), enTd(r.text), el("td", r.status === "kept" ? S.keptAs(m.w(r.type)) : m.w(r.status)));
     return tr;
   }));
 }
@@ -149,8 +155,8 @@ function showTone() {
   body.replaceChildren(...kept.map((r) => {
     const tr = el("tr");
     const sel = el("select");
-    sel.setAttribute("aria-label", `Your label for post ${r.n}`);
-    for (const [v, t] of [["", "Choose"], ["positive", "positive"], ["neutral", "neutral"], ["negative", "negative"]]) {
+    sel.setAttribute("aria-label", S.yourLabel(r.n));
+    for (const [v, t] of [["", S.choose], ["positive", m.w("positive")], ["neutral", m.w("neutral")], ["negative", m.w("negative")]]) {
       const o = el("option", t);
       o.value = v;
       sel.append(o);
@@ -159,7 +165,7 @@ function showTone() {
     sel.addEventListener("change", () => { if (sel.value) mine.set(r.n, sel.value); else mine.delete(r.n); agreement(); });
     const you = el("td");
     you.append(sel);
-    tr.append(el("td", String(r.n), "num"), el("td", r.text), el("td", r.score.toFixed(2), "num"), el("td", r.tone, `st-${r.tone}`), you);
+    tr.append(el("td", String(r.n), "num"), enTd(r.text), el("td", m.dec(r.score), "num"), el("td", m.w(r.tone), `st-${r.tone}`), you);
     return tr;
   }));
   agreement();
@@ -168,10 +174,10 @@ function showTone() {
 function agreement() {
   const kept = rows.filter((r) => r.status === "kept" && mine.has(r.n));
   const out = $("st-agree");
-  if (!kept.length) { out.textContent = "Label a few posts yourself to see how often VADER agrees with you."; return; }
+  if (!kept.length) { out.textContent = S.labelFew; return; }
   const same = kept.filter((r) => mine.get(r.n) === r.tone);
   const miss = kept.filter((r) => mine.get(r.n) !== r.tone).map((r) => r.n);
-  out.textContent = `You labelled ${kept.length} ${kept.length === 1 ? "post" : "posts"}. VADER agrees with you on ${same.length} of them (${pct(same.length / kept.length)}).${miss.length ? ` It disagrees on post ${miss.join(", ")}.` : ""}`;
+  out.textContent = S.agree(kept.length, same.length, pct(same.length / kept.length), miss);
 }
 
 function groups() {
@@ -187,20 +193,17 @@ function showTests() {
   const g = groups();
   const posMain = share(g.main, "positive");
   const negMain = share(g.main, "negative");
-  $("st-h1").replaceChildren(intervalBar("Positive", posMain, "pos"), intervalBar("Negative", negMain, "neg"));
-  $("st-h1-out").textContent = `Main posts: positive ${ci(posMain)}, negative ${ci(negMain)}. ${
-    overlap(posMain, negMain) ? "The intervals overlap, so this sample can't separate the two shares." : posMain.p > negMain.p ? "The intervals don't overlap, so the data support the hypothesis." : "The intervals don't overlap, and negative posts are the larger share, so the data go against the hypothesis."}`;
+  $("st-h1").replaceChildren(intervalBar(S.positive, posMain, "pos"), intervalBar(S.negative, negMain, "neg"));
+  $("st-h1-out").textContent = S.h1(posMain, negMain, overlap(posMain, negMain));
 
   const posBefore = share(g.before, "positive");
   const posAfter = share(g.after, "positive");
-  $("st-h2").replaceChildren(intervalBar("Before 6 April", posBefore, "pos"), intervalBar("From 6 April", posAfter, "pos"));
-  $("st-h2-out").textContent = `Positive posts before the first lane opened: ${ci(posBefore)}. From the opening on: ${ci(posAfter)}. ${
-    overlap(posBefore, posAfter) ? "The intervals overlap, so this sample can't tell the two periods apart." : posAfter.p > posBefore.p ? "The intervals don't overlap, so tone rose after the opening." : "The intervals don't overlap, and tone fell after the opening."}`;
+  $("st-h2").replaceChildren(intervalBar(S.before, posBefore, "pos"), intervalBar(S.after, posAfter, "pos"));
+  $("st-h2-out").textContent = S.h2(posBefore, posAfter, overlap(posBefore, posAfter));
 
   const posCounter = share(g.counter, "positive");
-  $("st-h3").replaceChildren(intervalBar("Main posts", posMain, "pos"), intervalBar("Counter posts", posCounter, "pos"));
-  $("st-h3-out").textContent = `Positive share in main posts: ${ci(posMain)}. In #NoBikeLanes posts: ${ci(posCounter)}. ${
-    overlap(posMain, posCounter) ? "The intervals overlap." : "The intervals don't overlap, so the two camps differ in tone."}`;
+  $("st-h3").replaceChildren(intervalBar(S.main, posMain, "pos"), intervalBar(S.counter, posCounter, "pos"));
+  $("st-h3-out").textContent = S.h3(posMain, posCounter, overlap(posMain, posCounter));
 }
 
 function showWords(q: Query) {
@@ -220,23 +223,18 @@ function showWords(q: Query) {
 function showFindings() {
   const g = groups();
   const stop = query().stopwords();
-  const words = (rs: Row[]) => {
-    const w = topTerms(rs.map((r) => r.text), stop, 4).map(([t]) => `"${t}"`);
-    return w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}` : w[0] ?? "none";
-  };
+  const words = (rs: Row[]) => S.words(topTerms(rs.map((r) => r.text), stop, 4).map(([t]) => t));
   const posMain = share(g.main, "positive");
   const negMain = share(g.main, "negative");
   const posBefore = share(g.before, "positive");
   const posAfter = share(g.after, "positive");
   const posCounter = share(g.counter, "positive");
   const removed = rows.length - g.kept.length;
-  const text = [
-    `We searched Bluesky, Mastodon and news sites for #CityBikeLanes, its aliases and the counter-tag #NoBikeLanes from 1 March to 30 April 2026. The search returned ${rows.length} posts. Cleaning removed ${removed}, which left ${g.kept.length}: ${g.main.length} main posts and ${g.counter.length} counter posts.`,
-    `In the main posts, ${pct(posMain.p)} were positive (95% interval ${pct(posMain.lo)} to ${pct(posMain.hi)}) and ${pct(negMain.p)} were negative (${pct(negMain.lo)} to ${pct(negMain.hi)}). ${overlap(posMain, negMain) ? "The intervals overlap, so the first hypothesis isn't supported at this sample size." : posMain.p > negMain.p ? "The intervals don't overlap, which supports the first hypothesis." : "The negative share is larger, which goes against the first hypothesis."}`,
-    `The positive share was ${pct(posBefore.p)} before the first section opened on 6 April and ${pct(posAfter.p)} from that day on. ${overlap(posBefore, posAfter) ? "The intervals overlap, so the second hypothesis needs more posts before anyone can call it." : posAfter.p > posBefore.p ? "The intervals don't overlap, which supports the second hypothesis." : "The share fell, which goes against the second hypothesis."}`,
-    `Counter posts were positive ${pct(posCounter.p)} of the time. Before the opening, the most common words were ${words(g.before)}. From the opening on, they were ${words(g.after)}.`,
-    `Limits: the posts are made up for this lesson, the sample is small, VADER scores single words and misses sarcasm, and posts on social media don't stand for everyone in the city.`,
-  ];
+  const text = S.findings({
+    total: rows.length, removed, kept: g.kept.length, main: g.main.length, counter: g.counter.length,
+    posMain, negMain, posBefore, posAfter, posCounter,
+    ov1: overlap(posMain, negMain), ov2: overlap(posBefore, posAfter), wBefore: words(g.before), wAfter: words(g.after),
+  });
   $("st-findings").replaceChildren(...text.map((t) => el("p", t)));
 }
 
@@ -248,30 +246,31 @@ function fillPlanner() {
   set("p-alias", $<HTMLInputElement>("st-alias").value);
   set("p-counter", $<HTMLInputElement>("st-counter").value);
   set("p-exclude", $<HTMLInputElement>("st-exclude").value);
-  set("p-target", "the Harbour Road bike lanes");
+  set("p-target", S.target);
   set("p-since", "2026-03-01");
   set("p-until", "2026-04-30");
   const on = new Set(["bluesky", "mastodon", "gdelt"]);
   document.querySelectorAll<HTMLInputElement>('input[name="p-platform"]').forEach((c) => (c.checked = on.has(c.value)));
   $<HTMLSelectElement>("p-ethics").value = "exempt";
   $("p-value").dispatchEvent(new Event("input", { bubbles: true }));
-  $("st-filled").textContent = "The planner at the top of the page now holds this study. Its commands are in the Commands card.";
+  $("st-filled").textContent = S.filled;
 }
 
 function hypothesis() {
   const who = $<HTMLSelectElement>("st-who").value;
   const measure = $<HTMLSelectElement>("st-measure").value;
   const compare = $<HTMLSelectElement>("st-compare").value;
-  $("st-hyp").textContent = `Among ${who}, ${measure} ${compare}.`;
-  $("st-null").textContent = `The null hypothesis says there is no difference: among ${who}, ${measure} is the same ${compare.startsWith("is larger after") ? "before and after the opening" : compare.startsWith("is larger than in") ? "as in counter-tag posts" : "as the share of negative posts"}.`;
+  const ci2 = $<HTMLSelectElement>("st-compare").selectedIndex;
+  $("st-hyp").textContent = S.hyp(who, measure, compare);
+  $("st-null").textContent = S.nul(who, measure, [0, 1, 2][ci2] ?? 0);
 }
 
 function ethics() {
   const boxes = [...document.querySelectorAll<HTMLInputElement>("#st-ethics input[type=checkbox]")];
   const done = boxes.filter((b) => b.checked).length;
   $("st-ethics-out").textContent = done === boxes.length
-    ? "Every check is done. The study is ready to collect."
-    : `${boxes.length - done} of ${boxes.length} checks still to do before you collect anything.`;
+    ? S.allDone
+    : S.left(boxes.length - done, boxes.length);
 }
 
 export function initStudy() {

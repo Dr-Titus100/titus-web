@@ -1,0 +1,172 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import PromoVideo from "../../components/PromoVideo.astro";
+import { u } from "../../lib/url";
+import skills from "../../data/skills.generated.json";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/overview.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const skill = skills["titus-scraper"];
+const app = {
+  "@type": "SoftwareApplication",
+  name: "titus-scraper",
+  description: R("appDescription"),
+  inLanguage: lang,
+  url: new URL(L("/tools/titus-scraper/"), Astro.site).href,
+  applicationCategory: "ResearchApplication",
+  operatingSystem: "Claude, ChatGPT, Claude Code, Codex, Python 3.10 or newer",
+  softwareVersion: skill.version.replace(/^v/, ""),
+  license: "https://opensource.org/licenses/MIT",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Titus Nyarko Nde", url: new URL(u("/about/"), Astro.site).href },
+  sameAs: [skill.repoUrl],
+};
+const figures = A<string[][]>("figures");
+const analyses = A<string[][]>("analyses");
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title="Scraper" current="scraper" image="/og/titus-scraper.png" jsonLd={app} imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="overview" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="display" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={L("/tools/titus-scraper/try/")} set:html={R("k4")}></a>
+        <a class="btn" href={L("/tools/titus-scraper/plan/")} set:html={R("k5")}></a>
+        <a class="btn" href="#video" set:html={R("k6")}></a>
+        <a class="btn" href={L("/tools/titus-scraper/install/")} set:html={R("k7")}></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" set:html={R("k8")}></p>
+        <h2 class="h2" set:html={R("k9")}></h2>
+      </div>
+      <PromoVideo name="titus-scraper-promo" label={R("videoLabel")} length="5 minutes 46 seconds" />
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k10")}></h2>
+        <p class="lead" set:html={R("k11")}></p>
+      </div>
+      <div class="grid grid-2 how">
+        <div class="card reveal"><span class="how-n">1</span><h3 class="h3" set:html={R("k12")}></h3><p class="muted" set:html={R("k13")}></p></div>
+        <div class="card reveal" style="--d: 0.06s"><span class="how-n">2</span><h3 class="h3" set:html={R("k14")}></h3><p class="muted" set:html={R("k15")}></p></div>
+        <div class="card reveal"><span class="how-n">3</span><h3 class="h3" set:html={R("k16")}></h3><p class="muted" set:html={R("k17")}></p></div>
+        <div class="card reveal" style="--d: 0.06s"><span class="how-n">4</span><h3 class="h3" set:html={R("k18")}></h3><p class="muted" set:html={R("k19")}></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k20")}></h2>
+        <p class="lead" set:html={R("k21")}></p>
+      </div>
+      <div class="grid grid-2">
+        <a class="card tile tile-tall reveal" href={L("/tools/titus-scraper/try/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="12" cy="17" r="2.5" /><path d="M8.3 8.2l2.4 6.6M15.8 7.6l-2.6 7.2M8.5 7l7-0.8" /></svg>
+          <h3 class="h3" set:html={R("k22")}></h3>
+          <p set:html={R("k23")}></p>
+          <span class="link-arrow" set:html={R("k24")}></span>
+        </a>
+        <a class="card tile tile-tall reveal" style="--d: 0.06s" href={L("/tools/titus-scraper/plan/")}>
+          <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+          <h3 class="h3" set:html={R("k25")}></h3>
+          <p set:html={R("k26")}></p>
+          <span class="link-arrow" set:html={R("k27")}></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k28")}></h2>
+        <p class="lead" set:html={R("k29")}></p>
+      </div>
+      <div class="grid grid-3">
+        {analyses.map(([t, d], i) => <div class="card reveal" style={`--d: ${(i % 3) * 0.06}s`}><h3 class="h3">{t}</h3><p class="muted">{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k30")}></h2>
+        <p class="lead" set:html={R("k31")}></p>
+      </div>
+      <h3 class="h3" set:html={R("k32")}></h3>
+      <ol class="figure-list">
+        {figures.map(([t, d]) => <li><strong>{t}.</strong> {d}</li>)}
+      </ol>
+      <p class="muted" set:html={R("k33")}></p>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k34")}></h2>
+        <p class="lead" set:html={R("k35")}></p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card reveal"><h3 class="h3" set:html={R("k36")}></h3><p class="muted" set:html={R("k37")}></p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3" set:html={R("k38")}></h3><p class="muted" set:html={R("k39")}></p></div>
+        <div class="card reveal" style="--d: 0.12s"><h3 class="h3" set:html={R("k40")}></h3><p class="muted" set:html={R("k41")}></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k42")}></h2>
+        <p class="lead" set:html={R("k43")}></p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card reveal"><h3 class="h3" set:html={R("k44")}></h3><p class="muted" set:html={R("k45")}></p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3" set:html={R("k46")}></h3><p class="muted" set:html={R("k47")}></p></div>
+        <div class="card reveal"><h3 class="h3" set:html={R("k48")}></h3><p class="muted" set:html={R("k49")}></p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3" set:html={R("k50")}></h3><p class="muted" set:html={R("k51")}></p></div>
+        <div class="card reveal"><h3 class="h3" set:html={R("k52")}></h3><p class="muted" set:html={R("k53")}></p></div>
+        <div class="card reveal" style="--d: 0.06s"><h3 class="h3" set:html={R("k54")}></h3><p class="muted" set:html={R("k55")}></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k56")}></h2>
+      </div>
+      <p class="muted" set:html={R("k57")}></p>
+      <p class="muted" set:html={R("k58")}></p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap center">
+      <p class="small muted" set:html={R("k59")}></p>
+    </div>
+  </section>
+</Base>

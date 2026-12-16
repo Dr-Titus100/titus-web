@@ -4,6 +4,9 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-16
 
+- The seven Scraper pages (Overview, How to use, Terminal, Plan a study, Try it, Sources and Install) are also in Spanish and French. Each says the tool analyses English posts and news. Commands, code, the sample posts and the text from the tool's policy files stay in English.
+- Try it and Plan a study write their results, checks, worked study and request for Claude in the page's language. Spanish and French pages write decimals with a comma.
+- The Scraper tour and the live demo have Spanish and French subtitles, which turn on only on those pages, and the transcripts follow the page's language.
 - The five Humanizer pages (Overview, Checker, Rewrite, Any chatbot and Install) are also in Spanish and French. Each says the score works on English text. The pattern names, the examples, the sample text and the scoring script's report stay in English.
 - The Humanizer demo video has Spanish and French subtitles. They turn on only on the Spanish or French page and sit at the top of the picture, clear of the English captions in the video. The transcript under the video follows the page's language.
 - The Checker and Rewrite messages, the score ring, the demo labels and the tool tabs follow the page's language. Spanish and French pages write the score with a comma, as in 0,80.

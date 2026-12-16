@@ -12,6 +12,8 @@ export const translated = new Set([
   "/", "/about/", "/experience/", "/tools/", "/privacy/", "/terms/", "/site-map/",
   "/tools/titus-humanizer/", "/tools/titus-humanizer/checker/", "/tools/titus-humanizer/rewrite/",
   "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/",
+  "/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/",
+  "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/",
 ]);
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");

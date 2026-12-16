@@ -1,0 +1,257 @@
+WEBVTT
+
+NOTE Introducción
+
+00:00:00.600 --> 00:00:07.480 line:8%
+Te presento titus-scraper, una skill para Claude y ChatGPT, y una herramienta de línea de comandos para cualquiera.
+
+00:00:07.520 --> 00:00:11.090 line:8%
+Estudia un hashtag, un tema o una cuenta pública
+
+00:00:11.130 --> 00:00:13.740 line:8%
+en publicaciones sociales y noticias públicas,
+
+00:00:13.780 --> 00:00:17.320 line:8%
+y convierte lo que encuentra en un solo informe.
+
+NOTE Lo que le das
+
+00:00:18.270 --> 00:00:24.450 line:8%
+Dale un hashtag, una lista de grafías, una frase o una cuenta pública.
+
+00:00:24.490 --> 00:00:28.130 line:8%
+Grafías como #MAGA y #MakeAmericaGreatAgain
+
+00:00:28.170 --> 00:00:31.830 line:8%
+se unen en un solo tema, sean mayúsculas o minúsculas.
+
+00:00:31.870 --> 00:00:35.210 line:8%
+O compara de dos a cuatro temas uno junto a otro.
+
+NOTE El informe
+
+00:00:36.160 --> 00:00:39.550 line:8%
+El resultado es un PDF: una publicación de blog al estilo de una noticia
+
+00:00:39.590 --> 00:00:43.740 line:8%
+sobre lo que dijo la gente y lo que contaron las noticias.
+
+00:00:43.780 --> 00:00:49.260 line:8%
+Tiene siete figuras clave, cada hallazgo importante y las diez fuentes más relevantes.
+
+00:00:49.300 --> 00:00:53.080 line:8%
+Añade --full para incluir el informe de análisis completo.
+
+NOTE Fuentes
+
+00:00:54.030 --> 00:00:56.670 line:8%
+Lee Bluesky y Mastodon,
+
+00:00:56.710 --> 00:00:59.430 line:8%
+y YouTube y Reddit cuando tienes su aprobación.
+
+00:00:59.470 --> 00:01:03.710 line:8%
+Threads e Instagram están bloqueados, incluidas sus API.
+
+00:01:03.750 --> 00:01:07.580 line:8%
+Para las noticias, usa GDELT y la API del New York Times,
+
+00:01:07.620 --> 00:01:12.580 line:8%
+además de unos 170 medios en inglés de los países que nombres,
+
+00:01:12.620 --> 00:01:16.210 line:8%
+por sus mapas del sitio y canales públicos.
+
+00:01:16.250 --> 00:01:21.130 line:8%
+También lee los canales de etiquetas de WordPress y el canal RSS de cualquier blog.
+
+NOTE Solo fuentes aprobadas
+
+00:01:21.840 --> 00:01:24.090 line:8%
+Solo lee las fuentes que apruebas
+
+00:01:24.130 --> 00:01:28.290 line:8%
+en el registro de fuentes del estudio, después de leer sus condiciones.
+
+00:01:28.330 --> 00:01:32.640 line:8%
+Cada aprobación también registra su base, en qué se apoya,
+
+00:01:32.680 --> 00:01:35.770 line:8%
+y su propósito, qué pasos cubre.
+
+00:01:35.810 --> 00:01:37.920 line:8%
+Nunca inicia sesión por nadie,
+
+00:01:37.960 --> 00:01:42.890 line:8%
+y nunca se salta un muro de pago, un límite de solicitudes o un bloqueo.
+
+00:01:42.930 --> 00:01:46.190 line:8%
+El texto de los artículos solo llega de los sitios que apruebas.
+
+00:01:46.230 --> 00:01:52.330 line:8%
+Respeta robots.txt y espera al menos 10 segundos entre solicitudes a un sitio.
+
+00:01:52.370 --> 00:01:58.330 line:8%
+Una prueba en seco muestra lo que se ejecutaría y a qué sitios se conectaría, sin enviar nada.
+
+NOTE Permisos
+
+00:01:59.280 --> 00:02:02.090 line:8%
+Una tabla de permisos decide lo que cada paso puede hacer con cada elemento:
+
+00:02:02.130 --> 00:02:10.490 line:8%
+el recuento, la estadística, los modelos locales, los embeddings, lo que leen Claude o ChatGPT,
+
+00:02:10.530 --> 00:02:13.480 line:8%
+la transcripción y la lista de fuentes del informe.
+
+00:02:13.520 --> 00:02:17.660 line:8%
+Policy-audit lista cada aprobación y lo que la tabla deja fuera,
+
+00:02:17.700 --> 00:02:19.810 line:8%
+sin enviar ninguna solicitud.
+
+NOTE Pasos
+
+00:02:20.760 --> 00:02:23.420 line:8%
+Un estudio avanza en pasos claros.
+
+00:02:23.460 --> 00:02:28.020 line:8%
+Prepara el protocolo, recoge, audita los datos, analízalos,
+
+00:02:28.060 --> 00:02:33.140 line:8%
+haz que dos personas revisen las etiquetas y después escribe el informe.
+
+00:02:33.180 --> 00:02:39.180 line:8%
+Init también registra la revisión ética del estudio, y la recogida espera hasta que esté.
+
+NOTE Análisis
+
+00:02:39.890 --> 00:02:47.330 line:8%
+Antes de que se ejecute ningún modelo, una auditoría busca en los datos vacíos, solicitudes fallidas y duplicados.
+
+00:02:47.370 --> 00:02:52.720 line:8%
+Después mide el sentimiento, la emoción y la postura con intervalos del 95%,
+
+00:02:52.760 --> 00:02:58.130 line:8%
+y encuentra los temas, las palabras distintivas y los titulares principales.
+
+00:02:58.170 --> 00:03:02.710 line:8%
+Siete figuras clave muestran las publicaciones en el tiempo, una nube de palabras ovalada,
+
+00:03:02.750 --> 00:03:07.290 line:8%
+las palabras más usadas, la red de palabras, la red de hashtags,
+
+00:03:07.330 --> 00:03:11.430 line:8%
+el tono por plataforma y el sentimiento en el tiempo.
+
+NOTE Red de palabras
+
+00:03:12.380 --> 00:03:16.170 line:8%
+En la red de palabras, las flechas muestran qué palabras siguen a cuáles,
+
+00:03:16.210 --> 00:03:18.860 line:8%
+y el grosor de la línea muestra con qué frecuencia.
+
+NOTE Comparar temas
+
+00:03:19.810 --> 00:03:24.140 line:8%
+Para comparar temas, pone uno junto a otro el volumen, el tono y la postura,
+
+00:03:24.180 --> 00:03:29.970 line:8%
+con un intervalo para cada diferencia, y muestra cuánto se solapan los temas.
+
+NOTE Validación
+
+00:03:30.920 --> 00:03:33.230 line:8%
+Dos personas etiquetan una muestra a mano.
+
+00:03:33.270 --> 00:03:35.780 line:8%
+La herramienta informa de cuánto coinciden,
+
+00:03:35.820 --> 00:03:41.760 line:8%
+compara cada modelo con ellas y corrige las proporciones según los errores del modelo.
+
+00:03:41.800 --> 00:03:47.360 line:8%
+Las pruebas de robustez recalculan las cifras principales con otras versiones razonables de los datos.
+
+NOTE Formatos del informe
+
+00:03:48.310 --> 00:03:56.250 line:8%
+El informe sale en PDF por defecto, o en Word, Markdown, página web o LaTeX.
+
+NOTE Investigación responsable
+
+00:03:57.200 --> 00:03:59.820 line:8%
+Está hecha para una investigación responsable.
+
+00:03:59.860 --> 00:04:03.780 line:8%
+Empieza por los datos agregados y no cita a usuarios comunes.
+
+00:04:03.820 --> 00:04:08.770 line:8%
+Purge atiende las solicitudes de borrado, recheck quita las publicaciones borradas antes de publicar,
+
+00:04:08.810 --> 00:04:12.760 line:8%
+y export escribe la única carpeta pensada para compartirse.
+
+NOTE La instalación más fácil
+
+00:04:13.710 --> 00:04:18.460 line:8%
+La forma más sencilla de instalarla es copiar el enlace del repositorio en Claude,
+
+00:04:18.500 --> 00:04:23.710 line:8%
+Claude Code, ChatGPT o Codex y pedirle que te ayude a instalar la skill.
+
+00:04:23.750 --> 00:04:29.330 line:8%
+Se encargará de la instalación o te guiará en cualquier paso que no pueda hacer solo.
+
+NOTE Instalar en la aplicación
+
+00:04:30.280 --> 00:04:35.840 line:8%
+Para instalarla tú, descarga titus-scraper.zip de la página Releases.
+
+00:04:35.880 --> 00:04:42.300 line:8%
+En Claude, abre Settings, después Capabilities, y activa Create and edit files.
+
+00:04:42.340 --> 00:04:46.790 line:8%
+Abre Plugins y después Skills, elige Add y después Upload
+
+00:04:46.830 --> 00:04:50.660 line:8%
+plugin, selecciona el zip y activa la skill.
+
+00:04:50.700 --> 00:04:56.130 line:8%
+En ChatGPT, elige Plugins en el panel de la izquierda, haz clic en Skills, después en Add,
+
+00:04:56.170 --> 00:05:02.200 line:8%
+después en Upload from your computer, y escoge el mismo zip sin descomprimirlo.
+
+00:05:02.240 --> 00:05:07.620 line:8%
+En estas aplicaciones, el entorno de código puede limitar los sitios web a los que llega la herramienta.
+
+00:05:07.660 --> 00:05:12.720 line:8%
+Para un estudio completo, usa Claude Code, Codex o la línea de comandos.
+
+NOTE Instalar desde la línea de comandos
+
+00:05:13.670 --> 00:05:19.070 line:8%
+En Claude Code, añade el repositorio como marketplace de plugins e instala el plugin.
+
+00:05:19.110 --> 00:05:24.220 line:8%
+En Codex, añade el repositorio como marketplace de plugins e instala el plugin,
+
+00:05:24.260 --> 00:05:28.620 line:8%
+o copia la carpeta de la skill en tu carpeta de skills de agentes.
+
+00:05:28.660 --> 00:05:32.610 line:8%
+En la línea de comandos, instala los paquetes con pip o conda,
+
+00:05:32.650 --> 00:05:36.780 line:8%
+y después ejecuta la autoprueba, que escribe un informe de ejemplo.
+
+NOTE Consíguela
+
+00:05:37.730 --> 00:05:40.720 line:8%
+titus-scraper es gratis con la licencia MIT.
+
+00:05:40.760 --> 00:05:41.930 line:8%
+Consíguela en GitHub.

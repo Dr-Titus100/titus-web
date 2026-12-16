@@ -1,0 +1,150 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/how-to-use.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+const asks = A<any>("asks");
+const fails = A<any>("fails");
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title={R("title")} current="scraper" image="/og/titus-scraper.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="how-to-use" />
+
+  <section class="hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={L("/tools/titus-scraper/plan/")} set:html={R("k4")}></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k5")}></h2>
+        <p class="lead" set:html={R("k6")}></p>
+      </div>
+      {asks.map((a, i) => (
+        <div class="copy-block">
+          <div class="copy-head"><span>{R("example")} {i + 1}</span><button class="btn btn-small" type="button" data-copy-from={`#ask-${i}`} set:html={R("k7")}></button></div>
+          <pre><code id={`ask-${i}`}>{a}</code></pre>
+        </div>
+      ))}
+      <p class="muted" set:html={R("k8")}></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k9")}></h2>
+        <p class="lead" set:html={R("k10")}></p>
+      </div>
+      <ol class="steps sc-steps">
+        <li>
+          <h3 class="h3" set:html={R("k11")}></h3>
+          <p class="muted" set:html={R("k12")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k13")}></h3>
+          <p class="muted" set:html={R("k14")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k15")}></h3>
+          <p class="muted" set:html={R("k16")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k17")}></h3>
+          <p class="muted" set:html={R("k18")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k19")}></h3>
+          <p class="muted" set:html={R("k20")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k21")}></h3>
+          <p class="muted" set:html={R("k22")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k23")}></h3>
+          <p class="muted" set:html={R("k24")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k25")}></h3>
+          <p class="muted" set:html={R("k26")}></p>
+          <p class="muted" set:html={R("k27")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k28")}></h3>
+          <p class="muted" set:html={R("k29")}></p>
+        </li>
+        <li>
+          <h3 class="h3" set:html={R("k30")}></h3>
+          <p class="muted" set:html={R("k31")}></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k32")}></h2>
+        <p class="lead" set:html={R("k33")}></p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col" set:html={R("k34")}></th><th scope="col" set:html={R("k35")}></th></tr></thead>
+          <tbody>
+            <tr><td><code>--type</code></td><td set:html={R("k36")}></td></tr>
+            <tr><td><code>--value</code></td><td set:html={R("k37")}></td></tr>
+            <tr><td><code>--alias</code></td><td set:html={R("k38")}></td></tr>
+            <tr><td><code>--counter</code></td><td set:html={R("k39")}></td></tr>
+            <tr><td><code>--exclude</code></td><td set:html={R("k40")}></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" set:html={R("k41")}></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k42")}></h2>
+      </div>
+      <p class="muted" set:html={R("k43")}></p>
+      <div class="copy-block">
+        <div class="copy-head"><span set:html={R("k44")}></span><button class="btn btn-small" type="button" data-copy-from="#cmp" set:html={R("k45")}></button></div>
+        <pre><code id="cmp">python skills/titus-scraper/scripts/titus_scraper.py compare --runs runs/blm runs/maga --labels "Black Lives Matter" "Make America Great Again" --data runs/blm-vs-maga</code></pre>
+      </div>
+      <p class="muted" set:html={R("k46")}></p>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2 class="h2" set:html={R("k47")}></h2>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th scope="col" set:html={R("k48")}></th><th scope="col" set:html={R("k49")}></th></tr></thead>
+          <tbody>{fails.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="small muted" set:html={R("k50")}></p>
+    </div>
+  </section>
+</Base>

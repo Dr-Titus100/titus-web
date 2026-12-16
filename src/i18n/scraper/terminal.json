@@ -1,0 +1,449 @@
+{
+ "en": {
+  "k1": "Terminal",
+  "k2": "Run a study from the terminal",
+  "k3": "Every step Claude runs for you, you can run yourself on the command line. This page walks through a whole study, from cloning the repository to the report you share, as in the live demo below.",
+  "k4": "Watch the demo",
+  "k5": "Build the commands for your study",
+  "k6": "Live demo",
+  "k7": "A study in the terminal, in six and a half minutes",
+  "k8": "Titus clones the repository, sets up a study of #BlackLivesMatter, approves the sources and runs each step. The figures come from the self-test's sample data.",
+  "k9": "Before you start",
+  "k10": "Python 3.10 or newer, and git. On Windows, type <code>python</code> where this page says <code>python3</code>.",
+  "k11": "An email address sites can reach you at. The tool sends it with its requests.",
+  "k12": "A decision from an ethics review, or a note of who decided the study doesn't need one. <code>collect</code> won't run without it.",
+  "k13": "Keys for the sources that need them, such as a Bluesky app password. Mastodon, GDELT, feeds and sitemaps need none.",
+  "k14": "About an hour for a first study. Most of it is reading each source's terms.",
+  "k15": "Step by step",
+  "k16": "The example studies #BlackLivesMatter on Bluesky, Mastodon, GDELT and GhanaWeb from May to November 2026. Change the query, sources and dates for your own study.",
+  "k17": "Clone the repository and install the packages",
+  "k18": "Use a virtual environment so the packages stay out of the rest of your system.",
+  "k19": "pip",
+  "k20": "Copy",
+  "k21": "With conda, run <code>conda env create -f environment.yml</code> and <code>conda activate titus-scraper</code> instead. On Windows, activate the virtual environment with <code>.venv\\Scripts\\activate</code>. The transformer models, Reddit and video transcription are optional and listed as comments in both package files.",
+  "k22": "Run the self-test",
+  "k23": "It runs every collector against canned answers and every later step on made-up data, and writes a sample report to <code>runs/selftest</code>. If it passes, the install works.",
+  "k24": "Self-test",
+  "k25": "Copy",
+  "k26": "Make a shortcut and set your contact address",
+  "k27": "The demo types <code>ts</code> in place of the full path to the script. The alias lasts until you close the terminal.",
+  "k28": "Shortcut",
+  "k29": "Copy",
+  "k30": "Set the keys and check the sources",
+  "k31": "Set a key only for the sources you use. <code>check</code> lists each source, whether it is ready and what it still needs.",
+  "k32": "Keys",
+  "k33": "Copy",
+  "k34": "The other keys are <code>YOUTUBE_API_KEY</code>, <code>GUARDIAN_API_KEY</code>, <code>NYT_API_KEY</code>, <code>REDDIT_CLIENT_ID</code>, <code>REDDIT_CLIENT_SECRET</code> and <code>REDDIT_USER_AGENT</code>, in the form <code>&lt;platform&gt;:&lt;app id&gt;:&lt;version&gt; (by /u/&lt;username&gt;)</code>. A source without its key is skipped and named in the access report. Threads and Instagram are blocked from version 2.5.1, so they take no keys.",
+  "k35": "Start the study with init",
+  "k36": "Give it the query, the sources and the ethics decision. Several spellings of one hashtag go together, whatever their case. <code>--counter</code> keeps an opposing tag apart and <code>--exclude</code> drops false matches. <code>--approve</code> writes the ready-made approvals for GDELT, Bluesky and the four default Mastodon servers, with <code>basis</code> set to <code>operator</code>.",
+  "k37": "init",
+  "k38": "Copy",
+  "k39": "init writes <code>runs/blm/protocol.md</code> and <code>runs/blm/sources.csv</code>, and names the sources still waiting for approval. A study of one account uses <code>--type user</code>, and <code>collect</code> then needs <code>--public-figure</code> with the reason the account is a public figure, organisation or outlet.",
+  "k40": "Approve the other sources",
+  "k41": "Open <code>runs/blm/sources.csv</code> in a spreadsheet or a text editor. Read the terms of each source still blank, here sitemaps and <code>site:ghanaweb.com</code>. For each one you accept, set <code>decision</code> to <code>approve</code> and fill in <code>reviewer</code>, <code>date_checked</code>, written YYYY-MM-DD, and <code>basis</code>. Write <code>operator</code> when the approval rests on your own reading of the terms, or <code>ethics</code>, <code>platform</code> or <code>licence</code> with its reference in <code>approval_ref</code>. An approval ends 365 days after that date. Reddit, YouTube, the Guardian API and the New York Times API need <code>approval_ref</code> and a basis other than <code>operator</code>. Each subdomain you read needs its own row. robots.txt is not permission.",
+  "k42": "A run folder from before version 2.7.0 has no <code>basis</code> column, so its approvals stop counting. Run <code>ts init</code> on it again to add the column, then fill it in.",
+  "k43": "GhanaWeb's terms forbid AI use, so the tool reads its headlines only and keeps them out of the reading packet. The <a href=\"@@/tools/titus-scraper/sources/#outlets@@\">Sources</a> tab shows what the tool does with each outlet.",
+  "k44": "Do a dry run",
+  "k45": "It lists each source, whether it is approved and the hosts it would contact, and sends nothing. <code>policy-audit</code> adds when each approval ends and how long its items may be kept. Fix anything marked as missing before you collect.",
+  "k46": "Dry run",
+  "k47": "Copy",
+  "k48": "Collect",
+  "k49": "Each search stops at 5,000 posts unless you set a total with <code>--max-posts</code>, which the sources share evenly. The tool follows robots.txt and waits at least 10 seconds between requests to one news site.",
+  "k50": "collect",
+  "k51": "Copy",
+  "k52": "Article text is a separate, optional step. Add <code>--fulltext DOMAIN</code> to init for each site whose pages you may read, approve its row, then run <code>ts fetch-text --data runs/blm</code>.",
+  "k53": "Audit the data",
+  "k54": "Run the audit before any model. It shows what each cleaning step removed, empty weeks, failed requests and duplicates, and warns when a few accounts wrote most of the posts. Read <code>outputs/audit.md</code> before you go on.",
+  "k55": "audit",
+  "k56": "Copy",
+  "k57": "Analyze",
+  "k58": "It measures sentiment, emotion and stance with 95% intervals, finds topics, distinctive words and the main headlines, and draws the seven key figures. <code>--lexical-only</code> skips the models.",
+  "k59": "analyze",
+  "k60": "Copy",
+  "k61": "The charts land in <code>outputs/figures/</code>. In the word network, arrows show which words follow which, and line width shows how often. In the hashtag map, thicker lines mean more posts use both tags. The models skip items from sources that forbid AI use and YouTube items, and <code>summary.json</code> says how many and why.",
+  "k62": "Check the models by hand",
+  "k63": "<code>sample</code> draws posts for two people to label on their own. <code>agree</code> reports Cohen's kappa and Krippendorff's alpha. After you settle each blank cell in <code>validation/adjudicate.csv</code> together, <code>score</code> checks the model against the people and corrects its shares for its errors.",
+  "k64": "Validation",
+  "k65": "Copy",
+  "k66": "Compare topics, if you want",
+  "k67": "Run the steps above for each topic in its own folder, with the same dates and sources. <code>compare</code> sets volume, tone and stance side by side, with an interval for each difference, and shows how much the topics overlap.",
+  "k68": "compare",
+  "k69": "Copy",
+  "k70": "Read, then write the post",
+  "k71": "<code>digest</code> writes a reading packet of headlines, posts and transcripts. Read it before the numbers, then write <code>outputs/blog.md</code> from it, <code>audit.md</code> and <code>summary.json</code>. With the skill installed, Claude writes it for you.",
+  "k72": "If digest prints HELD BACK, some news outlets have no record of what their terms say about AI. Decide whether to go ahead without them, read their terms first, or run <code>ts digest --data runs/blm --include-unknown-ai</code>. <code>--include-claude-blocked</code> and <code>--include-mastodon</code> work the same way. Use each one only when you have checked that the use is allowed.",
+  "k73": "digest",
+  "k74": "Copy",
+  "k75": "Recheck and build the report",
+  "k76": "<code>recheck</code> drops linked posts deleted since you collected them. <code>export</code> later needs one from the last 7 days. <code>report</code> builds a PDF with seven key figures and the ten most relevant sources. <code>--format</code> adds Word, Markdown, a web page or LaTeX, and <code>--full</code> adds the full analysis report.",
+  "k77": "report",
+  "k78": "Copy",
+  "k79": "Share the public folder",
+  "k80": "<code>export</code> writes <code>public/</code>: the report and aggregate tables, with counts under 10 hidden and no handles, names, links or post text. Share only that folder. <code>purge</code> honors a deletion request across the tables, packets and caches built from the posts. Rebuild the report after it. <code>purge --expired</code> deletes everything past its storage limit, so run it once a day from a scheduled job.",
+  "k81": "export",
+  "k82": "Copy",
+  "k83": "What the run folder holds",
+  "k84": "Everything for one study stays in its folder, here <code>runs/blm</code>.",
+  "k85": "File",
+  "k86": "What it holds",
+  "k87": "Items are deleted 365 days after collection unless init sets <code>--retain-days</code> or the source's <code>retention_rule</code> is shorter. YouTube items go after 30 days and Guardian items after 24 hours. When a step fails, the <a href=\"@@/tools/titus-scraper/how-to-use/@@\">How to use</a> tab lists the common errors and their fixes. Every option is in the <a href=\"%repo%\">README on GitHub</a>.",
+  "files": [
+   [
+    "protocol.md",
+    "The study's question, query, window, sources and ethics review, written by init."
+   ],
+   [
+    "sources.csv",
+    "The source registry. A source runs only when its row says approve, with a reviewer and a date."
+   ],
+   [
+    "requests.jsonl",
+    "Every request the run sent or refused, with the reason and a checksum of each answer."
+   ],
+   [
+    "manifest.jsonl and access_report.md",
+    "What each source returned, and which sources were skipped and why."
+   ],
+   [
+    "outputs/audit.md",
+    "The data check: cleaning steps, gaps, failed requests and how much a few accounts dominate."
+   ],
+   [
+    "outputs/figures/",
+    "The seven key figures and the rest of the charts, as PNG files."
+   ],
+   [
+    "outputs/summary.json",
+    "Every number the analysis produced."
+   ],
+   [
+    "outputs/reading_packet.md",
+    "Headlines, posts and transcripts to read before writing, and what was held back."
+   ],
+   [
+    "outputs/held_out.json",
+    "How many items stayed out of the reading packet, and why."
+   ],
+   [
+    "policy_proposals.csv",
+    "Changes to the outlet register that policy-refresh suggests, for you to check."
+   ],
+   [
+    "policy_audit.md",
+    "Each source's approval, the date it ends, its retention and its hosts, written by policy-audit."
+   ],
+   [
+    "outputs/report.pdf",
+    "The finished report. Other formats sit next to it."
+   ],
+   [
+    "public/",
+    "The only folder to share: the report and aggregate tables with small counts hidden."
+   ]
+  ],
+  "fullTitle": "Run titus-scraper from the terminal",
+  "title": "Run titus-scraper from the terminal",
+  "imageAlt": "The titus-scraper word network and tone chart for a set of sample posts",
+  "description": "Step-by-step instructions for running a titus-scraper study on the command line, from cloning the repository to the shared report, with a live demo video.",
+  "a1": "titus-scraper live demo video",
+  "englishNote": ""
+ },
+ "es": {
+  "fullTitle": "Ejecutar titus-scraper desde la terminal",
+  "title": "Ejecutar titus-scraper desde la terminal",
+  "imageAlt": "La red de palabras y el gráfico de tono de titus-scraper para un conjunto de publicaciones de ejemplo",
+  "description": "Instrucciones paso a paso para hacer un estudio con titus-scraper en la línea de comandos, de clonar el repositorio al informe compartido, con un video de demostración.",
+  "a1": "Video de demostración de titus-scraper",
+  "englishNote": "La herramienta analiza publicaciones y noticias en inglés. Los comandos se escriben igual en cualquier idioma.",
+  "files": [
+   [
+    "protocol.md",
+    "La pregunta del estudio, la búsqueda, el periodo, las fuentes y la revisión ética, escritos por init."
+   ],
+   [
+    "sources.csv",
+    "El registro de fuentes. Una fuente solo se ejecuta cuando su fila dice approve, con un revisor y una fecha."
+   ],
+   [
+    "requests.jsonl",
+    "Cada solicitud que el estudio envió o rechazó, con el motivo y una suma de verificación de cada respuesta."
+   ],
+   [
+    "manifest.jsonl y access_report.md",
+    "Lo que devolvió cada fuente, y qué fuentes se omitieron y por qué."
+   ],
+   [
+    "outputs/audit.md",
+    "La revisión de los datos: pasos de limpieza, vacíos, solicitudes fallidas y cuánto dominan unas pocas cuentas."
+   ],
+   [
+    "outputs/figures/",
+    "Las siete figuras clave y el resto de los gráficos, como archivos PNG."
+   ],
+   [
+    "outputs/summary.json",
+    "Todas las cifras que produjo el análisis."
+   ],
+   [
+    "outputs/reading_packet.md",
+    "Titulares, publicaciones y transcripciones para leer antes de escribir, y lo que se apartó."
+   ],
+   [
+    "outputs/held_out.json",
+    "Cuántos elementos quedaron fuera del paquete de lectura y por qué."
+   ],
+   [
+    "policy_proposals.csv",
+    "Cambios al registro de medios que propone policy-refresh, para que los revises."
+   ],
+   [
+    "policy_audit.md",
+    "La aprobación de cada fuente, la fecha en que vence, su conservación y sus servidores, escritos por policy-audit."
+   ],
+   [
+    "outputs/report.pdf",
+    "El informe terminado. Los demás formatos están a su lado."
+   ],
+   [
+    "public/",
+    "La única carpeta para compartir: el informe y las tablas agregadas, con los recuentos pequeños ocultos."
+   ]
+  ],
+  "k1": "Terminal",
+  "k2": "Haz un estudio desde la terminal",
+  "k3": "Cada paso que Claude ejecuta por ti lo puedes ejecutar tú en la línea de comandos. Esta página recorre un estudio completo, de clonar el repositorio al informe que compartes, como en la demostración de abajo.",
+  "k4": "Ver la demostración",
+  "k5": "Prepara los comandos de tu estudio",
+  "k6": "Demostración",
+  "k7": "Un estudio en la terminal, en seis minutos y medio",
+  "k8": "Titus clona el repositorio, prepara un estudio de #BlackLivesMatter, aprueba las fuentes y ejecuta cada paso. Las figuras salen de los datos de ejemplo de la autoprueba.",
+  "k9": "Antes de empezar",
+  "k10": "Python 3.10 o posterior, y git. En Windows, escribe <code>python</code> donde esta página dice <code>python3</code>.",
+  "k11": "Una dirección de correo en la que los sitios puedan contactarte. La herramienta la envía con sus solicitudes.",
+  "k12": "Una decisión de una revisión ética, o una nota de quién decidió que el estudio no la necesita. <code>collect</code> no se ejecuta sin ella.",
+  "k13": "Las claves de las fuentes que las necesitan, como una contraseña de aplicación de Bluesky. Mastodon, GDELT, los canales y los mapas del sitio no necesitan ninguna.",
+  "k14": "Más o menos una hora para un primer estudio. Casi todo se va en leer las condiciones de cada fuente.",
+  "k15": "Paso a paso",
+  "k16": "El ejemplo estudia #BlackLivesMatter en Bluesky, Mastodon, GDELT y GhanaWeb de mayo a noviembre de 2026. Cambia la búsqueda, las fuentes y las fechas para tu propio estudio.",
+  "k17": "Clona el repositorio e instala los paquetes",
+  "k18": "Usa un entorno virtual para que los paquetes no se mezclen con el resto de tu sistema.",
+  "k19": "pip",
+  "k20": "Copiar",
+  "k21": "Con conda, ejecuta en su lugar <code>conda env create -f environment.yml</code> y <code>conda activate titus-scraper</code>. En Windows, activa el entorno virtual con <code>.venv\\Scripts\\activate</code>. Los modelos transformer, Reddit y la transcripción de videos son opcionales y aparecen como comentarios en los dos archivos de paquetes.",
+  "k22": "Ejecuta la autoprueba",
+  "k23": "Ejecuta cada recolector con respuestas preparadas y cada paso posterior con datos inventados, y escribe un informe de ejemplo en <code>runs/selftest</code>. Si pasa, la instalación funciona.",
+  "k24": "Autoprueba",
+  "k25": "Copiar",
+  "k26": "Crea un atajo y fija tu dirección de contacto",
+  "k27": "La demostración escribe <code>ts</code> en lugar de la ruta completa del script. El alias dura hasta que cierras la terminal.",
+  "k28": "Atajo",
+  "k29": "Copiar",
+  "k30": "Fija las claves y revisa las fuentes",
+  "k31": "Fija una clave solo para las fuentes que uses. <code>check</code> lista cada fuente, si está lista y lo que le falta.",
+  "k32": "Claves",
+  "k33": "Copiar",
+  "k34": "Las demás claves son <code>YOUTUBE_API_KEY</code>, <code>GUARDIAN_API_KEY</code>, <code>NYT_API_KEY</code>, <code>REDDIT_CLIENT_ID</code>, <code>REDDIT_CLIENT_SECRET</code> y <code>REDDIT_USER_AGENT</code>, con la forma <code>&lt;platform&gt;:&lt;app id&gt;:&lt;version&gt; (by /u/&lt;username&gt;)</code>. Una fuente sin su clave se omite y se nombra en el informe de acceso. Threads e Instagram están bloqueados desde la versión 2.5.1, así que no llevan claves.",
+  "k35": "Empieza el estudio con init",
+  "k36": "Dale la búsqueda, las fuentes y la decisión ética. Varias grafías de un hashtag van juntas, sean mayúsculas o minúsculas. <code>--counter</code> mantiene aparte una etiqueta contraria y <code>--exclude</code> quita las coincidencias falsas. <code>--approve</code> escribe las aprobaciones ya preparadas para GDELT, Bluesky y los cuatro servidores de Mastodon por defecto, con <code>basis</code> puesto en <code>operator</code>.",
+  "k37": "init",
+  "k38": "Copiar",
+  "k39": "init escribe <code>runs/blm/protocol.md</code> y <code>runs/blm/sources.csv</code>, y nombra las fuentes que aún esperan aprobación. Un estudio de una sola cuenta usa <code>--type user</code>, y entonces <code>collect</code> necesita <code>--public-figure</code> con el motivo por el que la cuenta es una figura pública, una organización o un medio.",
+  "k40": "Aprueba las demás fuentes",
+  "k41": "Abre <code>runs/blm/sources.csv</code> en una hoja de cálculo o un editor de texto. Lee las condiciones de cada fuente que sigue en blanco, aquí los mapas del sitio y <code>site:ghanaweb.com</code>. Para cada una que aceptes, pon <code>decision</code> en <code>approve</code> y completa <code>reviewer</code>, <code>date_checked</code>, escrita AAAA-MM-DD, y <code>basis</code>. Escribe <code>operator</code> cuando la aprobación se basa en tu propia lectura de las condiciones, o <code>ethics</code>, <code>platform</code> o <code>licence</code> con su referencia en <code>approval_ref</code>. Una aprobación vence 365 días después de esa fecha. Reddit, YouTube, la API de The Guardian y la API del New York Times necesitan <code>approval_ref</code> y un basis distinto de <code>operator</code>. Cada subdominio que leas necesita su propia fila. robots.txt no es un permiso.",
+  "k42": "Una carpeta de estudio anterior a la versión 2.7.0 no tiene la columna <code>basis</code>, así que sus aprobaciones dejan de contar. Vuelve a ejecutar <code>ts init</code> en ella para añadir la columna y después complétala.",
+  "k43": "Las condiciones de GhanaWeb prohíben el uso de IA, así que la herramienta solo lee sus titulares y los deja fuera del paquete de lectura. La pestaña <a href=\"@@/tools/titus-scraper/sources/#outlets@@\">Fuentes</a> muestra lo que hace la herramienta con cada medio.",
+  "k44": "Haz una prueba en seco",
+  "k45": "Lista cada fuente, si está aprobada y los servidores a los que se conectaría, y no envía nada. <code>policy-audit</code> añade cuándo vence cada aprobación y cuánto tiempo se pueden guardar sus elementos. Corrige todo lo que aparezca como faltante antes de recoger.",
+  "k46": "Prueba en seco",
+  "k47": "Copiar",
+  "k48": "Recoge",
+  "k49": "Cada búsqueda se detiene en 5.000 publicaciones salvo que fijes un total con <code>--max-posts</code>, que las fuentes se reparten por igual. La herramienta respeta robots.txt y espera al menos 10 segundos entre solicitudes a un mismo sitio de noticias.",
+  "k50": "collect",
+  "k51": "Copiar",
+  "k52": "El texto de los artículos es un paso aparte y opcional. Añade <code>--fulltext DOMAIN</code> a init para cada sitio cuyas páginas puedas leer, aprueba su fila y después ejecuta <code>ts fetch-text --data runs/blm</code>.",
+  "k53": "Audita los datos",
+  "k54": "Ejecuta la auditoría antes de cualquier modelo. Muestra lo que quitó cada paso de limpieza, las semanas vacías, las solicitudes fallidas y los duplicados, y avisa cuando unas pocas cuentas escribieron la mayoría de las publicaciones. Lee <code>outputs/audit.md</code> antes de seguir.",
+  "k55": "audit",
+  "k56": "Copiar",
+  "k57": "Analiza",
+  "k58": "Mide el sentimiento, la emoción y la postura con intervalos del 95%, encuentra los temas, las palabras distintivas y los titulares principales, y dibuja las siete figuras clave. <code>--lexical-only</code> omite los modelos.",
+  "k59": "analyze",
+  "k60": "Copiar",
+  "k61": "Los gráficos quedan en <code>outputs/figures/</code>. En la red de palabras, las flechas muestran qué palabras siguen a cuáles y el grosor de la línea muestra con qué frecuencia. En el mapa de hashtags, las líneas más gruesas indican que más publicaciones usan las dos etiquetas. Los modelos omiten los elementos de fuentes que prohíben el uso de IA y los de YouTube, y <code>summary.json</code> dice cuántos y por qué.",
+  "k62": "Revisa los modelos a mano",
+  "k63": "<code>sample</code> elige publicaciones para que dos personas las etiqueten por separado. <code>agree</code> da la kappa de Cohen y la alfa de Krippendorff. Cuando hayan resuelto juntos cada celda en blanco de <code>validation/adjudicate.csv</code>, <code>score</code> compara el modelo con las personas y corrige sus proporciones según sus errores.",
+  "k64": "Validación",
+  "k65": "Copiar",
+  "k66": "Compara temas, si quieres",
+  "k67": "Haz los pasos anteriores para cada tema en su propia carpeta, con las mismas fechas y fuentes. <code>compare</code> pone uno junto a otro el volumen, el tono y la postura, con un intervalo para cada diferencia, y muestra cuánto se solapan los temas.",
+  "k68": "compare",
+  "k69": "Copiar",
+  "k70": "Lee y después escribe la publicación",
+  "k71": "<code>digest</code> escribe un paquete de lectura con titulares, publicaciones y transcripciones. Léelo antes que las cifras y después escribe <code>outputs/blog.md</code> a partir de él, de <code>audit.md</code> y de <code>summary.json</code>. Con la skill instalada, Claude lo escribe por ti.",
+  "k72": "Si digest muestra HELD BACK, de algunos medios no consta lo que dicen sus condiciones sobre la IA. Decide si sigues sin ellos, si lees primero sus condiciones o si ejecutas <code>ts digest --data runs/blm --include-unknown-ai</code>. <code>--include-claude-blocked</code> y <code>--include-mastodon</code> funcionan igual. Usa cada uno solo cuando hayas comprobado que el uso está permitido.",
+  "k73": "digest",
+  "k74": "Copiar",
+  "k75": "Vuelve a comprobar y crea el informe",
+  "k76": "<code>recheck</code> quita las publicaciones enlazadas que se borraron desde que las recogiste. Más adelante <code>export</code> necesita uno de los últimos 7 días. <code>report</code> crea un PDF con siete figuras clave y las diez fuentes más relevantes. <code>--format</code> añade Word, Markdown, una página web o LaTeX, y <code>--full</code> añade el informe de análisis completo.",
+  "k77": "report",
+  "k78": "Copiar",
+  "k79": "Comparte la carpeta pública",
+  "k80": "<code>export</code> escribe <code>public/</code>: el informe y las tablas agregadas, con los recuentos menores de 10 ocultos y sin usuarios, nombres, enlaces ni texto de las publicaciones. Comparte solo esa carpeta. <code>purge</code> atiende una solicitud de borrado en las tablas, los paquetes y las cachés creados a partir de las publicaciones. Vuelve a crear el informe después. <code>purge --expired</code> borra todo lo que superó su límite de conservación, así que ejecútalo una vez al día con una tarea programada.",
+  "k81": "export",
+  "k82": "Copiar",
+  "k83": "Qué contiene la carpeta del estudio",
+  "k84": "Todo lo de un estudio queda en su carpeta, aquí <code>runs/blm</code>.",
+  "k85": "Archivo",
+  "k86": "Qué contiene",
+  "k87": "Los elementos se borran 365 días después de la recogida salvo que init fije <code>--retain-days</code> o que la <code>retention_rule</code> de la fuente sea más corta. Los elementos de YouTube se borran a los 30 días y los de The Guardian a las 24 horas. Cuando falla un paso, la pestaña <a href=\"@@/tools/titus-scraper/how-to-use/@@\">Cómo usarlo</a> lista los errores comunes y sus soluciones. Todas las opciones están en el <a href=\"%repo%\">README de GitHub</a> (en inglés)."
+ },
+ "fr": {
+  "fullTitle": "Lancer titus-scraper depuis le terminal",
+  "title": "Lancer titus-scraper depuis le terminal",
+  "imageAlt": "Le réseau de mots et le graphique de tonalité de titus-scraper pour un ensemble de publications d'exemple",
+  "description": "Les instructions pas à pas pour mener une étude titus-scraper en ligne de commande, du clonage du dépôt au rapport partagé, avec une vidéo de démonstration.",
+  "a1": "Vidéo de démonstration de titus-scraper",
+  "englishNote": "L'outil analyse des publications et des articles en anglais. Les commandes s'écrivent de la même façon dans toutes les langues.",
+  "files": [
+   [
+    "protocol.md",
+    "La question de l'étude, la requête, la période, les sources et l'examen éthique, écrits par init."
+   ],
+   [
+    "sources.csv",
+    "Le registre des sources. Une source ne tourne que si sa ligne indique approve, avec un relecteur et une date."
+   ],
+   [
+    "requests.jsonl",
+    "Chaque requête que l'étude a envoyée ou refusée, avec la raison et une somme de contrôle de chaque réponse."
+   ],
+   [
+    "manifest.jsonl et access_report.md",
+    "Ce que chaque source a renvoyé, et les sources ignorées avec la raison."
+   ],
+   [
+    "outputs/audit.md",
+    "Le contrôle des données : étapes de nettoyage, manques, requêtes échouées et poids de quelques comptes."
+   ],
+   [
+    "outputs/figures/",
+    "Les sept figures clés et les autres graphiques, en fichiers PNG."
+   ],
+   [
+    "outputs/summary.json",
+    "Tous les chiffres produits par l'analyse."
+   ],
+   [
+    "outputs/reading_packet.md",
+    "Les titres, les publications et les transcriptions à lire avant d'écrire, et ce qui a été mis de côté."
+   ],
+   [
+    "outputs/held_out.json",
+    "Le nombre d'éléments restés hors du dossier de lecture, et pourquoi."
+   ],
+   [
+    "policy_proposals.csv",
+    "Les changements au registre des médias que suggère policy-refresh, à vérifier."
+   ],
+   [
+    "policy_audit.md",
+    "L'approbation de chaque source, sa date d'expiration, sa conservation et ses serveurs, écrits par policy-audit."
+   ],
+   [
+    "outputs/report.pdf",
+    "Le rapport final. Les autres formats sont à côté."
+   ],
+   [
+    "public/",
+    "Le seul dossier à partager : le rapport et les tableaux agrégés, avec les petits effectifs masqués."
+   ]
+  ],
+  "k1": "Terminal",
+  "k2": "Mener une étude depuis le terminal",
+  "k3": "Chaque étape que Claude lance pour vous, vous pouvez la lancer vous-même en ligne de commande. Cette page parcourt une étude complète, du clonage du dépôt au rapport que vous partagez, comme dans la démonstration ci-dessous.",
+  "k4": "Voir la démonstration",
+  "k5": "Préparer les commandes de votre étude",
+  "k6": "Démonstration",
+  "k7": "Une étude dans le terminal, en six minutes et demie",
+  "k8": "Titus clone le dépôt, prépare une étude de #BlackLivesMatter, approuve les sources et lance chaque étape. Les figures viennent des données d'exemple de l'autotest.",
+  "k9": "Avant de commencer",
+  "k10": "Python 3.10 ou plus récent, et git. Sous Windows, tapez <code>python</code> là où cette page indique <code>python3</code>.",
+  "k11": "Une adresse e-mail où les sites peuvent vous joindre. L'outil l'envoie avec ses requêtes.",
+  "k12": "Une décision d'examen éthique, ou une note indiquant qui a décidé que l'étude n'en a pas besoin. <code>collect</code> ne tourne pas sans elle.",
+  "k13": "Les clés des sources qui en demandent, comme un mot de passe d'application Bluesky. Mastodon, GDELT, les flux et les plans de site n'en demandent aucune.",
+  "k14": "Environ une heure pour une première étude. La plus grande partie sert à lire les conditions de chaque source.",
+  "k15": "Étape par étape",
+  "k16": "L'exemple étudie #BlackLivesMatter sur Bluesky, Mastodon, GDELT et GhanaWeb de mai à novembre 2026. Changez la requête, les sources et les dates pour votre propre étude.",
+  "k17": "Cloner le dépôt et installer les paquets",
+  "k18": "Utilisez un environnement virtuel pour que les paquets restent à l'écart du reste de votre système.",
+  "k19": "pip",
+  "k20": "Copier",
+  "k21": "Avec conda, lancez plutôt <code>conda env create -f environment.yml</code> et <code>conda activate titus-scraper</code>. Sous Windows, activez l'environnement virtuel avec <code>.venv\\Scripts\\activate</code>. Les modèles transformer, Reddit et la transcription des vidéos sont facultatifs et figurent en commentaires dans les deux fichiers de paquets.",
+  "k22": "Lancer l'autotest",
+  "k23": "Il lance chaque collecteur sur des réponses préparées et chaque étape suivante sur des données inventées, et écrit un rapport d'exemple dans <code>runs/selftest</code>. S'il réussit, l'installation fonctionne.",
+  "k24": "Autotest",
+  "k25": "Copier",
+  "k26": "Créer un raccourci et indiquer votre adresse de contact",
+  "k27": "La démonstration tape <code>ts</code> à la place du chemin complet du script. L'alias dure jusqu'à la fermeture du terminal.",
+  "k28": "Raccourci",
+  "k29": "Copier",
+  "k30": "Définir les clés et vérifier les sources",
+  "k31": "Ne définissez une clé que pour les sources que vous utilisez. <code>check</code> liste chaque source, si elle est prête et ce qui lui manque.",
+  "k32": "Clés",
+  "k33": "Copier",
+  "k34": "Les autres clés sont <code>YOUTUBE_API_KEY</code>, <code>GUARDIAN_API_KEY</code>, <code>NYT_API_KEY</code>, <code>REDDIT_CLIENT_ID</code>, <code>REDDIT_CLIENT_SECRET</code> et <code>REDDIT_USER_AGENT</code>, sous la forme <code>&lt;platform&gt;:&lt;app id&gt;:&lt;version&gt; (by /u/&lt;username&gt;)</code>. Une source sans sa clé est ignorée et nommée dans le rapport d'accès. Threads et Instagram sont bloqués depuis la version 2.5.1, ils ne prennent donc aucune clé.",
+  "k35": "Démarrer l'étude avec init",
+  "k36": "Donnez-lui la requête, les sources et la décision éthique. Plusieurs graphies d'un même hashtag vont ensemble, quelle que soit la casse. <code>--counter</code> garde à part un hashtag opposé et <code>--exclude</code> retire les fausses correspondances. <code>--approve</code> écrit les approbations toutes prêtes pour GDELT, Bluesky et les quatre serveurs Mastodon par défaut, avec <code>basis</code> réglé sur <code>operator</code>.",
+  "k37": "init",
+  "k38": "Copier",
+  "k39": "init écrit <code>runs/blm/protocol.md</code> et <code>runs/blm/sources.csv</code>, et nomme les sources qui attendent encore une approbation. L'étude d'un seul compte utilise <code>--type user</code>, et <code>collect</code> demande alors <code>--public-figure</code> avec la raison pour laquelle le compte est une personnalité publique, une organisation ou un média.",
+  "k40": "Approuver les autres sources",
+  "k41": "Ouvrez <code>runs/blm/sources.csv</code> dans un tableur ou un éditeur de texte. Lisez les conditions de chaque source encore vide, ici les plans de site et <code>site:ghanaweb.com</code>. Pour chacune que vous acceptez, réglez <code>decision</code> sur <code>approve</code> et remplissez <code>reviewer</code>, <code>date_checked</code>, au format AAAA-MM-JJ, et <code>basis</code>. Écrivez <code>operator</code> si l'approbation repose sur votre propre lecture des conditions, ou <code>ethics</code>, <code>platform</code> ou <code>licence</code> avec sa référence dans <code>approval_ref</code>. Une approbation expire 365 jours après cette date. Reddit, YouTube, l'API du Guardian et l'API du New York Times demandent <code>approval_ref</code> et un basis autre que <code>operator</code>. Chaque sous-domaine que vous lisez a besoin de sa propre ligne. robots.txt ne vaut pas permission.",
+  "k42": "Un dossier d'étude antérieur à la version 2.7.0 n'a pas de colonne <code>basis</code>, donc ses approbations ne comptent plus. Relancez <code>ts init</code> dessus pour ajouter la colonne, puis remplissez-la.",
+  "k43": "Les conditions de GhanaWeb interdisent l'usage de l'IA, donc l'outil ne lit que ses titres et les garde hors du dossier de lecture. L'onglet <a href=\"@@/tools/titus-scraper/sources/#outlets@@\">Sources</a> montre ce que fait l'outil avec chaque média.",
+  "k44": "Faire un essai à blanc",
+  "k45": "Il liste chaque source, si elle est approuvée et les serveurs qu'il contacterait, sans rien envoyer. <code>policy-audit</code> ajoute la date d'expiration de chaque approbation et la durée de conservation de ses éléments. Corrigez tout ce qui est signalé comme manquant avant de collecter.",
+  "k46": "Essai à blanc",
+  "k47": "Copier",
+  "k48": "Collecter",
+  "k49": "Chaque recherche s'arrête à 5 000 publications sauf si vous fixez un total avec <code>--max-posts</code>, que les sources se partagent à parts égales. L'outil respecte robots.txt et attend au moins 10 secondes entre deux requêtes vers un même site d'actualité.",
+  "k50": "collect",
+  "k51": "Copier",
+  "k52": "Le texte des articles est une étape à part et facultative. Ajoutez <code>--fulltext DOMAIN</code> à init pour chaque site dont vous pouvez lire les pages, approuvez sa ligne, puis lancez <code>ts fetch-text --data runs/blm</code>.",
+  "k53": "Auditer les données",
+  "k54": "Lancez l'audit avant tout modèle. Il montre ce que chaque étape de nettoyage a retiré, les semaines vides, les requêtes échouées et les doublons, et prévient quand quelques comptes ont écrit la plupart des publications. Lisez <code>outputs/audit.md</code> avant de continuer.",
+  "k55": "audit",
+  "k56": "Copier",
+  "k57": "Analyser",
+  "k58": "Il mesure le sentiment, l'émotion et la position avec des intervalles à 95 %, trouve les thèmes, les mots distinctifs et les titres principaux, et trace les sept figures clés. <code>--lexical-only</code> saute les modèles.",
+  "k59": "analyze",
+  "k60": "Copier",
+  "k61": "Les graphiques arrivent dans <code>outputs/figures/</code>. Dans le réseau de mots, les flèches montrent quels mots suivent lesquels, et l'épaisseur du trait montre la fréquence. Dans la carte des hashtags, un trait plus épais signifie que plus de publications emploient les deux hashtags. Les modèles écartent les éléments des sources qui interdisent l'usage de l'IA et les éléments YouTube, et <code>summary.json</code> indique combien et pourquoi.",
+  "k62": "Vérifier les modèles à la main",
+  "k63": "<code>sample</code> tire des publications que deux personnes étiquettent chacune de leur côté. <code>agree</code> donne le kappa de Cohen et l'alpha de Krippendorff. Une fois que vous avez tranché ensemble chaque case vide de <code>validation/adjudicate.csv</code>, <code>score</code> compare le modèle aux personnes et corrige ses parts de ses erreurs.",
+  "k64": "Validation",
+  "k65": "Copier",
+  "k66": "Comparer des sujets, si vous le voulez",
+  "k67": "Suivez les étapes ci-dessus pour chaque sujet dans son propre dossier, avec les mêmes dates et les mêmes sources. <code>compare</code> met côte à côte le volume, la tonalité et la position, avec un intervalle pour chaque écart, et montre à quel point les sujets se recoupent.",
+  "k68": "compare",
+  "k69": "Copier",
+  "k70": "Lire, puis écrire le billet",
+  "k71": "<code>digest</code> écrit un dossier de lecture avec des titres, des publications et des transcriptions. Lisez-le avant les chiffres, puis écrivez <code>outputs/blog.md</code> à partir de lui, de <code>audit.md</code> et de <code>summary.json</code>. Avec la skill installée, Claude l'écrit pour vous.",
+  "k72": "Si digest affiche HELD BACK, rien n'indique ce que disent les conditions de certains médias sur l'IA. Décidez de continuer sans eux, de lire d'abord leurs conditions ou de lancer <code>ts digest --data runs/blm --include-unknown-ai</code>. <code>--include-claude-blocked</code> et <code>--include-mastodon</code> fonctionnent de la même façon. N'utilisez chacun que si vous avez vérifié que l'usage est autorisé.",
+  "k73": "digest",
+  "k74": "Copier",
+  "k75": "Revérifier et produire le rapport",
+  "k76": "<code>recheck</code> retire les publications liées supprimées depuis la collecte. <code>export</code> en demande plus tard un des 7 derniers jours. <code>report</code> produit un PDF avec sept figures clés et les dix sources les plus pertinentes. <code>--format</code> ajoute Word, Markdown, une page web ou LaTeX, et <code>--full</code> ajoute le rapport d'analyse complet.",
+  "k77": "report",
+  "k78": "Copier",
+  "k79": "Partager le dossier public",
+  "k80": "<code>export</code> écrit <code>public/</code> : le rapport et les tableaux agrégés, avec les effectifs inférieurs à 10 masqués et sans identifiants, noms, liens ni texte des publications. Ne partagez que ce dossier. <code>purge</code> traite une demande de suppression dans les tableaux, les dossiers et les caches tirés des publications. Refaites ensuite le rapport. <code>purge --expired</code> supprime tout ce qui a dépassé sa durée de conservation, alors lancez-le une fois par jour avec une tâche planifiée.",
+  "k81": "export",
+  "k82": "Copier",
+  "k83": "Le contenu du dossier d'étude",
+  "k84": "Tout ce qui concerne une étude reste dans son dossier, ici <code>runs/blm</code>.",
+  "k85": "Fichier",
+  "k86": "Ce qu'il contient",
+  "k87": "Les éléments sont supprimés 365 jours après la collecte, sauf si init fixe <code>--retain-days</code> ou si la <code>retention_rule</code> de la source est plus courte. Les éléments YouTube partent au bout de 30 jours et ceux du Guardian au bout de 24 heures. Quand une étape échoue, l'onglet <a href=\"@@/tools/titus-scraper/how-to-use/@@\">Mode d'emploi</a> liste les erreurs courantes et leurs solutions. Toutes les options figurent dans le <a href=\"%repo%\">README sur GitHub</a> (en anglais)."
+ }
+}

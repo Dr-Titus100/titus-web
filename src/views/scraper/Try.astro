@@ -1,0 +1,187 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import "../../styles/scraper.css";
+import { inLang, type Lang } from "../../i18n/routes";
+import { texts } from "../../i18n/scraper/text";
+import all from "../../i18n/scraper/try.json";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const { R, A } = texts(all as any, lang);
+const englishNote = (all as any)[lang].englishNote;
+---
+<Base lang={lang} fullTitle={R("fullTitle")} title={R("title")} current="scraper" image="/og/titus-scraper.png" imageAlt={R("imageAlt")} description={R("description")}>
+  <ToolNav slot="subnav" tool="scraper" current="try" />
+
+  <section class="hero tool-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow" set:html={R("k1")}></p>
+      <h1 class="h1" set:html={R("k2")}></h1>
+      <p class="lead" set:html={R("k3")}></p>
+      {englishNote && <p class="english-note">{englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="tool-body" id="try">
+    <div class="wrap">
+      <div class="sc-grid">
+        <div class="card">
+          <h2 class="h3" set:html={R("k4")}></h2>
+          <div class="segmented" role="tablist" aria-label={R("a1")} id="src-tabs">
+            <button role="tab" type="button" id="tab-paste" aria-selected="true" aria-controls="src-paste" data-src="paste" set:html={R("k5")}></button>
+            <button role="tab" type="button" id="tab-csv" aria-selected="false" aria-controls="src-csv" data-src="csv" set:html={R("k6")}></button>
+          </div>
+          <div id="src-paste" role="tabpanel" aria-labelledby="tab-paste" class="field" style="margin-top: 16px">
+            <label for="posts" set:html={R("k7")}></label>
+            <textarea id="posts" spellcheck="false" placeholder={R("a2")}></textarea>
+            <p class="sc-hint" set:html={R("k8")}></p>
+          </div>
+          <div id="src-csv" role="tabpanel" aria-labelledby="tab-csv" hidden style="margin-top: 16px">
+            <div class="field">
+              <label for="file" set:html={R("k9")}></label>
+              <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" />
+              <p class="sc-hint" id="file-status" role="status" set:html={R("k10")}></p>
+            </div>
+            <div id="csv-cols" hidden>
+              <div class="sc-row">
+                <div class="field"><label for="col-text" set:html={R("k11")}></label><select id="col-text"></select></div>
+                <div class="field"><label for="col-date" set:html={R("k12")}></label><select id="col-date"></select></div>
+              </div>
+              <div class="field"><label for="col-platform" set:html={R("k13")}></label><select id="col-platform"></select></div>
+            </div>
+          </div>
+          <button class="btn btn-small" type="button" id="load-sample" set:html={R("k14")}></button>
+          <p class="sc-hint" set:html={R("k15")}></p>
+        </div>
+
+        <div class="card">
+          <h2 class="h3" set:html={R("k16")}></h2>
+          <div class="sc-row">
+            <div class="field">
+              <label for="q-kind" set:html={R("k17")}></label>
+              <select id="q-kind"><option value="hashtag" set:html={R("k18")}></option><option value="topic" set:html={R("k19")}></option></select>
+            </div>
+            <div class="field">
+              <label for="q-value" set:html={R("k20")}></label>
+              <input type="text" id="q-value" spellcheck="false" placeholder="#CityBikeLanes" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="q-alias" set:html={R("k21")}></label>
+            <input type="text" id="q-alias" spellcheck="false" placeholder={R("a3")} />
+            <p class="sc-hint" set:html={R("k22")}></p>
+          </div>
+          <div class="field">
+            <label for="q-counter" set:html={R("k23")}></label>
+            <input type="text" id="q-counter" spellcheck="false" placeholder="#NoBikeLanes" />
+            <p class="sc-hint" set:html={R("k24")}></p>
+          </div>
+          <div class="field">
+            <label for="q-exclude" set:html={R("k25")}></label>
+            <input type="text" id="q-exclude" spellcheck="false" placeholder={R("a4")} />
+            <p class="sc-hint" set:html={R("k26")}></p>
+          </div>
+          <button class="btn" type="button" id="run" set:html={R("k27")}></button>
+          <p class="sc-status" id="run-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="small muted center" style="margin-top: 24px" set:html={R("k28")}></p>
+    </div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="wrap">
+      <div class="card">
+        <h2 class="h3" set:html={R("k29")}></h2>
+        <div class="stats" id="r-summary"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only" set:html={R("a5")}></caption>
+            <thead><tr><th scope="col" set:html={R("k30")}></th><th scope="col" set:html={R("k31")}></th><th scope="col" set:html={R("k32")}></th></tr></thead>
+            <tbody id="r-dict"></tbody>
+          </table>
+        </div>
+        <p class="sc-hint" set:html={R("k33")}></p>
+      </div>
+
+      <div id="r-analysis">
+        <div class="card">
+          <h2 class="h3" set:html={R("k34")}></h2>
+          <p class="sc-hint" set:html={R("k35")}></p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption class="sr-only" set:html={R("a6")}></caption>
+              <thead><tr><th scope="col" set:html={R("k36")}></th><th scope="col" class="num" set:html={R("k37")}></th><th scope="col" class="num" set:html={R("k38")}></th><th scope="col" class="num" set:html={R("k39")}></th><th scope="col" class="num" set:html={R("k40")}></th><th scope="col" set:html={R("k41")}></th></tr></thead>
+              <tbody id="r-sent"></tbody>
+            </table>
+          </div>
+          <p class="legend" set:html={R("k42")}></p>
+          <p class="sc-hint" id="r-sent-note"></p>
+        </div>
+
+        <div class="card">
+          <h2 class="h3" set:html={R("k43")}></h2>
+          <div id="r-time">
+            <p class="sc-hint" id="r-time-bin"></p>
+            <div id="r-volume"></div>
+            <div id="r-tone-time"></div>
+          </div>
+          <p class="sc-hint" id="r-time-empty" hidden set:html={R("k44")}></p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2 class="h3" set:html={R("k45")}></h2>
+            <p class="sc-hint" set:html={R("k46")}></p>
+            <ol class="hbars" id="r-terms"></ol>
+          </div>
+          <div class="card">
+            <h2 class="h3" set:html={R("k47")}></h2>
+            <p class="sc-hint" set:html={R("k48")}></p>
+            <ol class="hbars" id="r-tags"></ol>
+            <p class="sc-hint" id="r-tags-empty" hidden set:html={R("k49")}></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px">
+          <h2 class="h3" set:html={R("k50")}></h2>
+          <div id="r-cloud"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="h3" set:html={R("k51")}></h2>
+          <p class="sc-hint" set:html={R("k52")}></p>
+          <div id="r-network"></div>
+          <p class="sc-hint" id="r-net-empty" hidden set:html={R("k53")}></p>
+          <div class="table-scroll" id="r-flows-wrap">
+            <table class="data-table">
+              <caption class="sr-only" set:html={R("a7")}></caption>
+              <thead><tr><th scope="col" set:html={R("k54")}></th><th scope="col" class="num" set:html={R("k55")}></th><th scope="col" class="num" set:html={R("k56")}></th></tr></thead>
+              <tbody id="r-flows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h3" set:html={R("k57")}></h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only" set:html={R("a8")}></caption>
+            <thead><tr><th scope="col" set:html={R("k58")}></th><th scope="col" set:html={R("k59")}></th><th scope="col" set:html={R("k60")}></th><th scope="col" class="num" set:html={R("k61")}></th></tr></thead>
+            <tbody id="r-posts"></tbody>
+          </table>
+        </div>
+        <p class="sc-hint" id="r-posts-note"></p>
+        <button class="btn btn-small" type="button" id="download" set:html={R("k62")}></button>
+        <p class="sc-hint" set:html={R("k63")}></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { initTry } from "../../scripts/scraper/try";
+  initTry();
+</script>
