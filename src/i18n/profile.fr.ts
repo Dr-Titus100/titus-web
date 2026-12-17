@@ -20,7 +20,7 @@ export const roles = [
     dates: "juil. 2026 – aujourd'hui",
     points: [
       "J'ai atteint le niveau Gold dans le bilan 2026 de Mercor. Je fais partie des 8 % d'experts rémunérés les mieux classés selon les gains de 2026, des 9 % meilleurs experts en analyse de données et des 10 % meilleurs experts des États-Unis.",
-      "J'ai évalué des textes écrits par des modèles avec des grilles détaillées de qualité rédactionnelle sur plus de 250 tâches d'évaluation de LLM et plus de 100 heures de travail, et je me suis classé parmi les meilleurs de Mercor après 53 tâches en 30 jours.",
+      "J'ai évalué des textes écrits par des modèles avec des grilles détaillées de qualité rédactionnelle sur plus de 250 tâches d'évaluation de LLM, et je me suis classé parmi les meilleurs de Mercor après 53 tâches en 30 jours.",
       "J'ai classé et corrigé des réponses de modèles selon le respect des consignes, la qualité du raisonnement et l'exactitude des faits, et j'ai rédigé des retours structurés sur les erreurs repérées, pour des données d'ajustement supervisé et de retour humain.",
       "J'ai obtenu une place dans un projet suivant sur la qualité rédactionnelle grâce à mon écriture et à la précision avec laquelle je repérais les problèmes des textes générés par IA.",
     ],

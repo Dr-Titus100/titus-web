@@ -69,7 +69,7 @@ const all = {
       ["Escritura y evaluación con IA", "Calificación con rúbricas, tareas de referencia con verificadores en Python y skills de IA como titus-humanizer, que hacen que las respuestas de los modelos sean más claras y fáciles de revisar."],
       ["Enseñar computación", "Cofundé el Center for Computational Research and Education, que organiza cada año un programa en línea de seis semanas de formación e investigación en HPC para estudiantes e investigadores jóvenes de África."],
     ],
-    humanizerLink: "Conocer titus-humanizer (en inglés)",
+    humanizerLink: "Conocer titus-humanizer",
     communityTitle: "Fuera del laboratorio",
     community: "En Boise State presidí la sección estudiantil de SIAM, fui vicepresidente de la International Students Association, acompañé como mentor a estudiantes internacionales recién llegados y colaboré como voluntario en noches de ciencia para escuelas primarias y familias refugiadas. En diciembre de 2025 la universidad me otorgó el Bronco Spirit Award a la excelencia académica y el liderazgo.",
     contactEyebrow: "Contacto", contactTitle: "Escríbeme",
@@ -96,7 +96,7 @@ const all = {
       ["Écriture et évaluation avec l'IA", "Notation par grilles, tâches de référence avec des vérificateurs Python, et skills d'IA comme titus-humanizer, qui rendent les réponses des modèles plus claires et plus faciles à vérifier."],
       ["Enseigner l'informatique", "J'ai cofondé le Center for Computational Research and Education, qui organise chaque année un programme en ligne de six semaines de formation et de recherche en HPC pour des étudiants et de jeunes chercheurs en Afrique."],
     ],
-    humanizerLink: "Découvrir titus-humanizer (en anglais)",
+    humanizerLink: "Découvrir titus-humanizer",
     communityTitle: "En dehors du labo",
     community: "À Boise State, j'ai présidé la section étudiante de la SIAM, j'ai été vice-président de l'International Students Association, j'ai accompagné de nouveaux étudiants internationaux comme mentor et j'ai été bénévole lors de soirées scientifiques pour des écoles primaires et des familles réfugiées. En décembre 2025, l'université m'a remis le Bronco Spirit Award pour l'excellence universitaire et le leadership.",
     contactEyebrow: "Contact", contactTitle: "M'écrire",
@@ -155,7 +155,7 @@ const chapters = copy.chapters.map(([when, where, title, text]) => ({ when, wher
         <div class="card tile reveal">
           <h3 class="h-tile">{copy.focus[1][0]}</h3>
           <p>{copy.focus[1][1]}</p>
-          <a class="link-arrow" href={u("/tools/titus-humanizer/")}>{copy.humanizerLink}</a>
+          <a class="link-arrow" href={L("/tools/titus-humanizer/")}>{copy.humanizerLink}</a>
         </div>
         <div class="card tile reveal" style="--d: 0.06s">
           <h3 class="h-tile">{copy.focus[2][0]}</h3>
