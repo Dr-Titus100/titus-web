@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-17
 
+- The home and About pages show a round crop of Titus's photo as the browser-tab icon, in all three languages. The other pages keep the "T" logo.
 - The footer column headings (Humanizer, Scraper, Sankofa Snake, Work and writing, About Titus, Professional profiles and Social media) are bold, in all three languages.
 - The Mercor entry on the Experience page no longer mentions more than 100 hours of work, in all three languages.
 - Links on the Spanish and French Tools, About, Experience and Privacy pages now go to the Spanish and French tool and game pages. They still went to the English pages from before those pages had translations. The Privacy page also uses the translated tab names for the game.
