@@ -108,7 +108,7 @@ const all = {
 const copy = all[lang];
 const chapters = copy.chapters.map(([when, where, title, text]) => ({ when, where, title, text }));
 ---
-<Base title={copy.title} current="about" image="/og/about.png" imageAlt="Titus Nyarko Nde" type="profile" jsonLd={{ ...person, jobTitle: copy.jobTitle }} description={copy.description} lang={lang}>
+<Base title={copy.title} current="about" image="/og/about.png" imageAlt="Titus Nyarko Nde" type="profile" jsonLd={{ ...person, jobTitle: copy.jobTitle }} description={copy.description} lang={lang} photoIcon>
   <section class="hero about-hero">
     <div class="wrap wrap-text">
       <img class="portrait portrait-ring" src={u("/images/titus.jpg")} alt="Titus Nyarko Nde" width="200" height="200" />

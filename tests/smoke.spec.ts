@@ -1172,3 +1172,19 @@ test("comments on a Spanish post speak Spanish and share the English post's thre
   expect(posted).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("the home and About pages use Titus's photo as the tab icon, and other pages keep the logo", async ({ page, request }) => {
+  for (const path of ["", "about/", "es/", "fr/about/"]) {
+    await page.goto(path);
+    const icons = page.locator('head link[rel="icon"]');
+    await expect(icons).toHaveCount(2);
+    for (const href of await icons.evaluateAll((els) => els.map((e) => (e as HTMLLinkElement).href))) {
+      expect(href).toContain("/images/titus-icon-");
+      expect((await request.get(href)).status()).toBe(200);
+    }
+    const touch = await page.locator('head link[rel="apple-touch-icon"]').getAttribute("href");
+    expect(touch).toContain("/images/titus-apple-touch-icon.png");
+  }
+  await page.goto("blog/");
+  await expect(page.locator('head link[rel="icon"][href$="favicon.svg"]')).toHaveCount(1);
+});
