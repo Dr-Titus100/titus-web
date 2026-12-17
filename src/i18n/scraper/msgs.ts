@@ -11,7 +11,7 @@ export const pageLang = (): Lang => {
 const locale = { en: "en-US", es: "es-ES", fr: "fr-FR" };
 
 function base(lang: Lang) {
-  const nf = (n: number) => n.toLocaleString(locale[lang]);
+  const nf = (n: number) => n.toLocaleString(locale[lang]).replace(/\u202f|\u00a0/g, " ");
   const pct = (x: number) => (Number.isFinite(x) ? (lang === "fr" ? `${Math.round(x * 100)} %` : `${Math.round(x * 100)}%`) : lang === "en" ? "n/a" : "n. d.");
   const dec = (x: number, d = 2) => (lang === "en" ? x.toFixed(d) : x.toFixed(d).replace(".", ","));
   const and = { en: "and", es: "y", fr: "et" }[lang];

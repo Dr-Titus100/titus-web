@@ -20,7 +20,7 @@ export const roles = [
     dates: "jul. 2026 – actualidad",
     points: [
       "Alcancé el nivel Gold en el balance de 2026 de Mercor. Quedé en el 8 % superior de los expertos pagados por ingresos de 2026, en el 9 % superior de los expertos en análisis de datos y en el 10 % superior de los expertos de Estados Unidos.",
-      "Evalué textos escritos por modelos con rúbricas detalladas de calidad de redacción en más de 250 tareas de evaluación de LLM y más de 100 horas de trabajo, y quedé entre los mejores de Mercor tras completar 53 tareas en 30 días.",
+      "Evalué textos escritos por modelos con rúbricas detalladas de calidad de redacción en más de 250 tareas de evaluación de LLM, y quedé entre los mejores de Mercor tras completar 53 tareas en 30 días.",
       "Clasifiqué y edité respuestas de modelos según el cumplimiento de instrucciones, la calidad del razonamiento y la exactitud de los datos, y escribí comentarios estructurados sobre los fallos que encontré, para datos de ajuste fino supervisado y de retroalimentación humana.",
       "Me gané un puesto en un proyecto posterior de calidad de redacción por mi forma de escribir y por la precisión con la que detectaba problemas en textos generados por IA.",
     ],

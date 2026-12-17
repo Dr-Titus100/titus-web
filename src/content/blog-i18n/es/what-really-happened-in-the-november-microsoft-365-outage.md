@@ -110,21 +110,21 @@ El primer aviso a los clientes salió unos 20 minutos después de que empezara e
 
 ## Fuentes
 
-- Microsoft, preliminary post-incident review for EX1550543 and MO1550821, dated November 15, 2026, as reproduced by [Office Watch](https://office-watch.com/2026/microsoft-365-outage-explained/).
-- Microsoft, final post-incident review, dated November 20, 2026, as summarised by [TechBag](https://www.thetechbag.com/blog/microsoft-365-final-report-teams-traffic-newer-servers) and [Xcelocloud](https://www.xcelocloud.com/resources/microsoft-365-outage-final-report).
-- [Microsoft service health record EX1550543](https://www.cloudadminhub.com/microsoft-365-service-health/ex1550543/), Cloud Admin Hub.
+- Microsoft, revisión preliminar posterior al incidente de EX1550543 y MO1550821, con fecha del 15 de noviembre de 2026, tal como la reproduce [Office Watch](https://office-watch.com/2026/microsoft-365-outage-explained/).
+- Microsoft, revisión final posterior al incidente, con fecha del 20 de noviembre de 2026, tal como la resumen [TechBag](https://www.thetechbag.com/blog/microsoft-365-final-report-teams-traffic-newer-servers) y [Xcelocloud](https://www.xcelocloud.com/resources/microsoft-365-outage-final-report).
+- [Registro de estado del servicio de Microsoft EX1550543](https://www.cloudadminhub.com/microsoft-365-service-health/ex1550543/), Cloud Admin Hub.
 - [ABC News](https://abcnews.com/US/outlook-outage-cause-microsoft-reason-teams-down/story?id=138174626), "Microsoft identifies issues leading to global Outlook outage."
-- [TechRadar live coverage](https://www.techradar.com/news/live/outlook-outage-nov-2026), November 12 to 13, 2026.
+- [Cobertura en directo de TechRadar](https://www.techradar.com/news/live/outlook-outage-nov-2026), del 12 al 13 de noviembre de 2026.
 - [AscenWork](https://www.ascenwork.com/blogs/microsoft-365-outage-november-2026-explained/), "Microsoft 365 outage November 2026 explained."
 - [ACS Information Age](https://ia.acs.org.au/article/2026/microsoft-says-months-old-bug-caused-global-outage.html), "Microsoft says months-old bug caused global outage."
-- [Office 365 for IT Pros](https://office365itpros.com/2026/11/16/exchange-online-outage-nov26/), on the outage and service credits.
+- [Office 365 for IT Pros](https://office365itpros.com/2026/11/16/exchange-online-outage-nov26/), sobre el apagón y los créditos de servicio.
 - [Al Jazeera](https://aljazeera.com/news/2026/11/13/microsoft-hit-by-global-outages-what-happened-and-why), "Microsoft hit by global outages: What happened and why?"
-- [Wikipedia, 2026 Microsoft outage](https://en.wikipedia.org/wiki/2026_Microsoft_outage), for the NHS, US House, school and Richemont reports and the Anderson Economic Group estimate.
-- [ForkLog](https://www.forklog.com/en/global-microsoft-365-outage-affects-governments-businesses-and-ai-firms/) and [IBTimes Singapore](https://www.ibtimes.sg/A000P1W), on governments, airlines, Taiwan's finance firms and AI tools.
-- [Streamline](https://streamlinefeed.co.ke/news/microsoft-outlook-outage-disrupts-hospitals-and-rail-worldwide), on Canadian hospitals and VIA Rail.
-- [SecurityWeek](https://securityweek.com/microsoft-rules-out-cyberattack-in-outage-warns-of-phishing-campaign), on Microsoft's statement and the phishing campaign.
-- [Fortra](https://www.fortra.com/blog/threat-actors-exploit-microsoft-365-outage-credential-phishing-campaign), on the phishing emails.
-- [TechTarget](https://www.techtarget.com/news/microsoft-outage-puts-security-monitoring-recovery-under-review/874793/) and [Infosecurity Magazine](https://www.infosecurity-magazine.com/news/microsoft-365-outage-security/), on security monitoring and workarounds.
-- [FourWeekMBA](https://fourweekmba.com/ai-microsoft-365-outage-explained-cause-cost-and-7-numbers/), for the Kovrr and CyberCube estimates as reported by Reuters and CyberCube.
+- [Wikipedia, 2026 Microsoft outage](https://en.wikipedia.org/wiki/2026_Microsoft_outage), para los informes del NHS, la Cámara de Representantes de EE. UU., las escuelas y Richemont, y la estimación de Anderson Economic Group.
+- [ForkLog](https://www.forklog.com/en/global-microsoft-365-outage-affects-governments-businesses-and-ai-firms/) e [IBTimes Singapore](https://www.ibtimes.sg/A000P1W), sobre gobiernos, aerolíneas, las empresas financieras de Taiwán y las herramientas de IA.
+- [Streamline](https://streamlinefeed.co.ke/news/microsoft-outlook-outage-disrupts-hospitals-and-rail-worldwide), sobre los hospitales canadienses y VIA Rail.
+- [SecurityWeek](https://securityweek.com/microsoft-rules-out-cyberattack-in-outage-warns-of-phishing-campaign), sobre el comunicado de Microsoft y la campaña de phishing.
+- [Fortra](https://www.fortra.com/blog/threat-actors-exploit-microsoft-365-outage-credential-phishing-campaign), sobre los correos de phishing.
+- [TechTarget](https://www.techtarget.com/news/microsoft-outage-puts-security-monitoring-recovery-under-review/874793/) e [Infosecurity Magazine](https://www.infosecurity-magazine.com/news/microsoft-365-outage-security/), sobre la vigilancia de seguridad y las soluciones provisionales.
+- [FourWeekMBA](https://fourweekmba.com/ai-microsoft-365-outage-explained-cause-cost-and-7-numbers/), para las estimaciones de Kovrr y CyberCube según las publicaron Reuters y CyberCube.
 
 Las fuentes de arriba están en inglés.

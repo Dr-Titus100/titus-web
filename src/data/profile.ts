@@ -44,7 +44,7 @@ export const roles: Role[] = [
     tag: "ai",
     points: [
       "Reached Gold level in Mercor's 2026 review. I placed in the top 8% of paid experts by 2026 earnings, the top 9% of Data Analysis experts and the top 10% of experts in the United States.",
-      "Graded model-written text against detailed writing-quality rubrics across more than 250 LLM evaluation tasks and more than 100 hours of work, and ranked among Mercor's top performers after completing 53 tasks in 30 days.",
+      "Graded model-written text against detailed writing-quality rubrics across more than 250 LLM evaluation tasks, and ranked among Mercor's top performers after completing 53 tasks in 30 days.",
       "Ranked and edited model responses for instruction following, reasoning quality and factual accuracy, and wrote structured feedback on the failure patterns I found, for supervised fine-tuning and human-feedback data.",
       "Earned a place on a follow-on writing-quality project because of my writing and how accurately I caught problems in AI-generated text.",
     ],

@@ -117,10 +117,10 @@ const all = {
     lead: "Copiez le règlement de titus-humanizer, collez-le dans Gemini, Copilot ou un autre assistant, et demandez-lui d'humaniser votre texte. C'est gratuit, et vous n'avez pas besoin de compte ici.",
     englishNote: "Le règlement est en anglais, tout comme les phrases à envoyer au chatbot, par exemple \"Humanize this\". Les règles sont conçues pour du texte en anglais.",
     recommended: "Recommandé", fullH: "Règlement complet",
-    fullP: `Le règlement complet, environ ${fullWords.toLocaleString("fr-FR")} mots. Il donne les meilleurs résultats dans les assistants qui acceptent de longs messages, comme Gemini et Perplexity. Il demande à l'assistant de garder chaque citation, chaque bloc cité et chaque ligne de dialogue tels quels, et de ne réécrire que le texte autour.`,
+    fullP: `Le règlement complet, environ ${fullWords.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} mots. Il donne les meilleurs résultats dans les assistants qui acceptent de longs messages, comme Gemini et Perplexity. Il demande à l'assistant de garder chaque citation, chaque bloc cité et chaque ligne de dialogue tels quels, et de ne réécrire que le texte autour.`,
     copyFull: "Copier le règlement complet", fullCopied: "Règlement complet copié", download: "Télécharger",
     shortEyebrow: "Pour les limites courtes", shortH: "Version courte",
-    shortP: `Un résumé des règles, environ ${shortWords.toLocaleString("fr-FR")} mots, soit environ ${shortChars.toLocaleString("fr-FR")} caractères. Utilisez-la quand un assistant dit que votre message est trop long, comme Copilot le fait souvent. Elle contient la même règle pour les citations, qui reviennent donc inchangées.`,
+    shortP: `Un résumé des règles, environ ${shortWords.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} mots, soit environ ${shortChars.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} caractères. Utilisez-la quand un assistant dit que votre message est trop long, comme Copilot le fait souvent. Elle contient la même règle pour les citations, qui reviennent donc inchangées.`,
     copyShort: "Copier la version courte", shortCopied: "Version courte copiée",
     stepsTitle: "Étape par étape", stepsLead: "Choisissez votre assistant.", assistant: "Assistant",
     guides: [
