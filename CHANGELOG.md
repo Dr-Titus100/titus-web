@@ -2,6 +2,10 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-23
+
+- On phones, buttons no longer stay filled in after a tap. The "Read the transcript" button under each video now goes back to its outline when the transcript closes, as it does on a laptop. The filled look now shows on hover only where there is a mouse or trackpad, and on keyboard focus everywhere.
+
 ## 2026-12-17
 
 - Every page shows a round crop of Titus's photo as the browser-tab icon in place of the "T" logo. The home-screen and web app icons use the photo too. `scripts/make-icons.mjs` now makes all the icons from `public/images/titus.jpg`.
