@@ -200,9 +200,14 @@ a:hover { text-decoration: underline; }
   background: transparent; color: var(--link); box-shadow: inset 0 0 0 1px var(--link);
   transition: background 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
-.btn:hover, .btn:focus-visible { text-decoration: none; background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+/* The filled look shows on keyboard focus, and on hover only where there is a real pointer. A phone keeps
+   :hover on whatever was tapped last, so a button there would stay filled after a tap. */
+.btn:focus-visible { text-decoration: none; background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+@media (hover: hover) {
+  .btn:hover { text-decoration: none; background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+  .btn[disabled]:hover { background: transparent; color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+}
 .btn[disabled] { opacity: 0.42; cursor: not-allowed; }
-.btn[disabled]:hover { background: transparent; color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
 .btn-small { min-height: 32px; padding: 6px 14px; font-size: 14px; }
 /* A button that looks like a text link, for a secondary action next to a filled button. */
 .btn-link { background: none; border: 0; padding: 10px 0; min-height: 44px; font: inherit; font-size: 17px; color: var(--link); cursor: pointer; display: inline-flex; align-items: center; }

@@ -1181,3 +1181,20 @@ test("every page uses Titus's photo as the tab icon", async ({ page, request }) 
     for (const href of hrefs) expect((await request.get(href)).status()).toBe(200);
   }
 });
+
+test("the transcript button opens and closes and looks the same afterwards on a phone and a laptop", async ({ page, isMobile }) => {
+  await page.goto("tools/titus-humanizer/");
+  const summary = page.locator("#transcript summary");
+  const before = await summary.evaluate((e) => getComputedStyle(e).backgroundColor);
+  if (isMobile) await summary.tap(); else await summary.click();
+  await expect(page.locator("#transcript")).toHaveJSProperty("open", true);
+  await expect(summary).toHaveText("Close the transcript");
+  if (isMobile) await summary.tap(); else await summary.click();
+  await expect(page.locator("#transcript")).toHaveJSProperty("open", false);
+  await expect(summary).toHaveText("Read the transcript");
+  // On a phone nothing hovers, so the button goes back to its outlined look once the tap ends.
+  if (isMobile) {
+    await page.waitForTimeout(300);
+    expect(await summary.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(before);
+  }
+});
