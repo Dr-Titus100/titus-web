@@ -88,10 +88,13 @@ async function calendarCall(env, url, init, fetcher) {
 
 // Adds an approved meeting to Titus's Gmail calendar with the visitor as a guest. sendUpdates=all makes
 // Google email the invitation, so the visitor gets it from Google and Titus has it in his calendar.
-//   event: { summary, description, start, end (ms), attendee (email), meet (true for a new Meet link), location }
+//   event: { id, summary, description, start, end (ms), attendee (email), meet (true for a new Meet link), location }
+// The id is chosen by the caller (lowercase letters a to v and digits), so a retry can't make a second event.
+// If Google already has an event with that id, an earlier try added it, and this brings its description up to date.
 // Returns { id, meetLink }.
 export async function createEvent(env, event, fetcher = fetch) {
   const body = {
+    ...(event.id ? { id: event.id } : {}),
     summary: event.summary,
     description: event.description,
     start: { dateTime: new Date(event.start).toISOString() },
@@ -104,7 +107,10 @@ export async function createEvent(env, event, fetcher = fetch) {
     ...(event.location ? { location: event.location } : {}),
     ...(event.meet ? { conferenceData: { createRequest: { requestId: event.requestId, conferenceSolutionKey: { type: "hangoutsMeet" } } } } : {}),
   };
-  const res = await calendarCall(env, `${EVENTS_URL}?sendUpdates=all&conferenceDataVersion=1`, { method: "POST", body: JSON.stringify(body) }, fetcher);
+  let res = await calendarCall(env, `${EVENTS_URL}?sendUpdates=all&conferenceDataVersion=1`, { method: "POST", body: JSON.stringify(body) }, fetcher);
+  if (res.status === 409 && event.id) {
+    res = await calendarCall(env, `${EVENTS_URL}/${encodeURIComponent(event.id)}?sendUpdates=none`, { method: "PATCH", body: JSON.stringify({ description: event.description }) }, fetcher);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.id) throw new Error(`Google event insert failed: ${res.status}`);
   const meetLink = data.hangoutLink || (data.conferenceData && (data.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video")?.uri) || "";

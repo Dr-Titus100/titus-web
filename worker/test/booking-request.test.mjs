@@ -25,17 +25,37 @@ function fakeD1() {
   return { sql, prepare: (q) => stmt(q), batch: async (list) => Promise.all(list.map((s) => s.all())) };
 }
 
+// A stand-in for Google Calendar. It keeps the events it was given, refuses a second event with the same id
+// as Google does, and can be told to fail the next insert after saving it, or to fail deletes.
 function fakeGoogle({ busy = [] } = {}) {
   const calls = [];
-  const fetcher = async (url, init = {}) => {
+  const events = new Map();
+  const g = { calls, events, loseNextInsertReply: false, deleteStatus: 204 };
+  g.fetcher = async (url, init = {}) => {
     calls.push({ url, init });
     if (url.includes("oauth2")) return new Response(JSON.stringify({ access_token: "tok", expires_in: 3600 }));
     if (url.includes("freeBusy")) return new Response(JSON.stringify({ calendars: { primary: { busy } } }));
-    if (url.includes("/events") && init.method === "POST") return new Response(JSON.stringify({ id: "ev1", hangoutLink: "https://meet.google.com/abc" }));
-    if (url.includes("/events/") && init.method === "DELETE") return new Response(null, { status: 204 });
+    const id = decodeURIComponent((url.match(/\/events\/([^?]+)/) || [])[1] || "");
+    if (url.includes("/events") && init.method === "POST") {
+      const body = JSON.parse(init.body);
+      if (events.has(body.id)) return new Response(JSON.stringify({ error: { code: 409 } }), { status: 409 });
+      events.set(body.id, body);
+      if (g.loseNextInsertReply) { g.loseNextInsertReply = false; return new Response("{}", { status: 503 }); }
+      return new Response(JSON.stringify({ id: body.id, hangoutLink: "https://meet.google.com/abc" }));
+    }
+    if (init.method === "PATCH" && events.has(id)) {
+      const ev = { ...events.get(id), ...JSON.parse(init.body) };
+      events.set(id, ev);
+      return new Response(JSON.stringify(ev));
+    }
+    if (init.method === "DELETE") {
+      if (g.deleteStatus >= 500) return new Response("{}", { status: g.deleteStatus });
+      events.delete(id);
+      return new Response(null, { status: 204 });
+    }
     return new Response("{}", { status: 404 });
   };
-  return { fetcher, calls };
+  return g;
 }
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
@@ -162,7 +182,10 @@ test("approving adds the meeting to Google with the visitor as a guest and the Z
   assert.match(body.description, /Others joining: Kofi/);
   assert.match(body.description, /To cancel, open https:\/\/example\.com\/api\/booking\/cancel\?id=1&t=[0-9a-f]{64}/);
   const row = s.d1.sql.prepare("SELECT status, event_id FROM bookings").get();
-  assert.deepEqual({ ...row }, { status: "approved", event_id: "ev1" });
+  assert.equal(row.status, "approved");
+  // The event id is chosen by the site, in the letters Google accepts, and saved with the booking.
+  assert.match(row.event_id, /^[0-9a-f]{40}$/);
+  assert.equal(body.id, row.event_id);
   // A second click changes nothing.
   await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
   assert.equal(s.google.calls.filter((c) => c.url.includes("/events") && c.init.method === "POST").length, 1);
@@ -199,7 +222,7 @@ test("the visitor's cancel link removes the meeting from Google and tells Titus"
   assert.match(await pageRes.text(), /Cancelar la reunión/);
   const done = await s.visit(cancel, "/api/booking/cancel", { id: cancelUrl.searchParams.get("id"), t: cancelUrl.searchParams.get("t") });
   assert.match(await done.text(), /La reunión está cancelada/);
-  assert.ok(s.google.calls.some((c) => c.init.method === "DELETE" && c.url.includes("/events/ev1?sendUpdates=all")));
+  assert.ok(s.google.calls.some((c) => c.init.method === "DELETE" && c.url.includes(`/events/${body.id}?sendUpdates=all`)));
   assert.equal(s.d1.sql.prepare("SELECT status FROM bookings").get().status, "cancelled");
   assert.match(s.sent.at(-1).subject, /cancelled/);
   // The approval link no longer approves anything.
@@ -213,4 +236,58 @@ test("pages for links never show the visitor's email to anyone without the token
   const res = await s.visit(cancel, `/api/booking/cancel?id=1&t=${"a".repeat(64)}`);
   assert.equal(res.status, 404);
   assert.doesNotMatch(await res.text(), /ama@example\.com/);
+});
+
+test("a request is taken back when Titus's approval email can't be sent", async () => {
+  const s = setup({ env: { NOTIFY_EMAIL: { send: async () => { throw new Error("down"); } } } });
+  const res = await s.ask(good());
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "failed");
+  assert.equal(s.d1.sql.prepare("SELECT COUNT(*) AS n FROM bookings").get().n, 0);
+  // Without the email set up at all, booking is paused.
+  const s2 = setup({ env: { NOTIFY_TO: "" } });
+  assert.equal((await (await s2.ask(good())).json()).error, "paused");
+});
+
+test("approving again after Google lost its reply updates the same event and makes no second one", async () => {
+  const s = setup();
+  await s.ask(good());
+  const link = linkFrom(s.sent[0].text, "decide");
+  const form = { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" };
+  s.google.loseNextInsertReply = true;
+  const first = await s.visit(decide, "/api/booking/decide", form);
+  assert.equal(first.status, 502);
+  assert.equal(s.d1.sql.prepare("SELECT status FROM bookings").get().status, "pending");
+  const second = await s.visit(decide, "/api/booking/decide", form);
+  assert.equal(second.status, 200);
+  assert.equal(s.google.events.size, 1);
+  const patch = s.google.calls.find((c) => c.init.method === "PATCH");
+  assert.match(patch.url, /sendUpdates=none/);
+  // The event now carries the cancel link from the approval that worked.
+  const [ev] = s.google.events.values();
+  const cancelUrl = new URL(ev.description.match(/https:\/\/example\.com\/api\/booking\/cancel\?\S+/)[0]);
+  const done = await s.visit(cancel, "/api/booking/cancel", { id: cancelUrl.searchParams.get("id"), t: cancelUrl.searchParams.get("t") });
+  assert.equal(done.status, 200);
+  assert.equal(s.google.events.size, 0);
+});
+
+test("a cancel that Google refuses leaves the meeting booked so the visitor can try again", async () => {
+  const s = setup();
+  await s.ask(good());
+  const link = linkFrom(s.sent[0].text, "decide");
+  await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
+  const [ev] = s.google.events.values();
+  const cancelUrl = new URL(ev.description.match(/https:\/\/example\.com\/api\/booking\/cancel\?\S+/)[0]);
+  const form = { id: cancelUrl.searchParams.get("id"), t: cancelUrl.searchParams.get("t") };
+  const mails = s.sent.length;
+  s.google.deleteStatus = 503;
+  const failed = await s.visit(cancel, "/api/booking/cancel", form);
+  assert.equal(failed.status, 502);
+  assert.match(await failed.text(), /still booked/);
+  assert.equal(s.d1.sql.prepare("SELECT status FROM bookings").get().status, "approved");
+  assert.equal(s.sent.length, mails);
+  s.google.deleteStatus = 204;
+  const done = await s.visit(cancel, "/api/booking/cancel", form);
+  assert.equal(done.status, 200);
+  assert.equal(s.d1.sql.prepare("SELECT status FROM bookings").get().status, "cancelled");
 });

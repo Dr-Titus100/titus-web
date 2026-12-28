@@ -103,7 +103,7 @@ export async function requestBooking(request, url, env, ctx, helpers, fetcher = 
   if (env.TURNSTILE_SECRET && !(await helpers.turnstile(env.TURNSTILE_SECRET, String(input.token || ""), ip(request)))) {
     return json({ error: "check" }, 403);
   }
-  if (!googleReady(env)) return json({ error: "paused" }, 503);
+  if (!googleReady(env) || !env.NOTIFY_EMAIL || !env.NOTIFY_TO || !helpers.notifyFrom) return json({ error: "paused" }, 503);
   const d1 = await db(env);
   if (!d1) return json({ error: "unavailable" }, 503);
   await bookingColumns(d1);
@@ -162,16 +162,24 @@ export async function requestBooking(request, url, env, ctx, helpers, fetcher = 
       "The time stays blocked on the site until you decide.",
     ].join("\n"),
   });
-  if (ctx && ctx.waitUntil) ctx.waitUntil(send); else await send;
+  // The email is the only copy of the approve link, so a request Titus never hears about is taken back.
+  if (!(await send)) {
+    await d1.prepare("DELETE FROM bookings WHERE id = ? AND status = 'pending'").bind(id).run();
+    forgetBusy();
+    return json({ error: "failed" }, 503);
+  }
   return json({ status: "pending" }, 201);
 }
 
+// Returns true once the email is sent.
 async function notifyTitus(env, from, { subject, text }) {
-  if (!env.NOTIFY_EMAIL || !env.NOTIFY_TO || !from) return;
+  if (!env.NOTIFY_EMAIL || !env.NOTIFY_TO || !from) return false;
   try {
     await env.NOTIFY_EMAIL.send({ to: env.NOTIFY_TO, from: { email: from.email, name: "titusnyarkonde.com bookings" }, subject: subject.slice(0, 200), text });
+    return true;
   } catch (err) {
     console.error("booking email failed", err && (err.code || err.message));
+    return false;
   }
 }
 
@@ -194,6 +202,7 @@ const W = {
     cancelAsk: (w) => `Your meeting is on ${w}, Boise time.`,
     cancelButton: "Cancel the meeting",
     cancelled: "The meeting is cancelled. Google will email you the cancellation, and Titus knows.",
+    cancelFailed: "The meeting couldn't be cancelled just now, so it's still booked. Please try again in a few minutes.",
     gone: "This meeting was already cancelled, or it has passed.",
     bad: "This link doesn't work. Use the link in your invitation.",
   },
@@ -206,6 +215,7 @@ const W = {
     cancelAsk: (w) => `Tu reunión es el ${w}, hora de Boise.`,
     cancelButton: "Cancelar la reunión",
     cancelled: "La reunión está cancelada. Google te enviará la cancelación por correo, y Titus ya lo sabe.",
+    cancelFailed: "No se pudo cancelar la reunión ahora, así que sigue reservada. Inténtalo de nuevo en unos minutos.",
     gone: "Esta reunión ya estaba cancelada o ya pasó.",
     bad: "Este enlace no funciona. Usa el enlace de tu invitación.",
   },
@@ -218,6 +228,7 @@ const W = {
     cancelAsk: (w) => `Votre réunion a lieu le ${w}, heure de Boise.`,
     cancelButton: "Annuler la réunion",
     cancelled: "La réunion est annulée. Google vous enverra l’annulation par e-mail, et Titus est prévenu.",
+    cancelFailed: "La réunion n’a pas pu être annulée pour l’instant, elle reste donc réservée. Réessayez dans quelques minutes.",
     gone: "Cette réunion était déjà annulée, ou elle est passée.",
     bad: "Ce lien ne fonctionne pas. Utilisez le lien de votre invitation.",
   },
@@ -302,10 +313,12 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
   if (action !== "approve") return page("Booking", "<p>Pick Approve or Decline.</p>", "en", 400);
   if (b.start_at <= now) return page("Booking", "<p>This meeting's time has passed.</p>", "en", 409);
 
-  // Claim the booking first, so two clicks can't make two calendar events.
+  // Claim the booking first, so two clicks can't make two calendar events. The event id is fixed per booking
+  // and saved now, so a retry after a failure finds the same event at Google, never a second one.
   const cancelToken = randomToken();
-  const claim = await d1.prepare("UPDATE bookings SET status = 'approved', cancel_hash = ?, decided_at = ? WHERE id = ? AND status = 'pending'")
-    .bind(await sha256(cancelToken), new Date(now).toISOString(), b.id).run();
+  const eventId = (await sha256(`booking:${b.id}:${b.created_at}`)).slice(0, 40);
+  const claim = await d1.prepare("UPDATE bookings SET status = 'approved', cancel_hash = ?, event_id = ?, decided_at = ? WHERE id = ? AND status = 'pending'")
+    .bind(await sha256(cancelToken), eventId, new Date(now).toISOString(), b.id).run();
   if (claim.meta.changes !== 1) return page("Booking", `<p>This booking is already ${esc(b.status)}.</p>`);
 
   const lang = LANGS.includes(b.lang) ? b.lang : "en";
@@ -321,7 +334,8 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
     w.cancel(cancelLink),
   ].join("\n");
   try {
-    const ev = await createEvent(env, {
+    await createEvent(env, {
+      id: eventId,
       summary: `${w.summary} (${b.name})`.slice(0, 200),
       description,
       start: b.start_at,
@@ -331,7 +345,6 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
       requestId: `booking-${b.id}`,
       location: joinLink || undefined,
     }, fetcher);
-    await d1.prepare("UPDATE bookings SET event_id = ? WHERE id = ?").bind(ev.id, b.id).run();
     forgetBusy();
     return page("Booking approved", `<p>Approved. Google is emailing the invitation to ${esc(b.email)}, and the meeting is in your calendar.</p>${details(b)}`);
   } catch (err) {
@@ -363,12 +376,16 @@ export async function cancel(request, url, env, ctx, helpers, fetcher = fetch, n
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return page(w.cancelTitle, `<p>${esc(w.bad)}</p>`, lang, 403);
   if (!open) return page(w.cancelTitle, `<p>${esc(w.gone)}</p>`, lang);
+  // Remove the calendar event first. If Google fails, the booking stays approved and the visitor can try again.
+  if (b.event_id) {
+    try { await deleteEvent(env, b.event_id, fetcher); } catch (err) {
+      console.error("booking cancel: event delete failed", err && err.message);
+      return page(w.cancelTitle, `<p>${esc(w.cancelFailed)}</p>`, lang, 502);
+    }
+  }
   const r = await d1.prepare("UPDATE bookings SET status = 'cancelled', decided_at = ? WHERE id = ? AND status = 'approved'").bind(new Date(now).toISOString(), b.id).run();
   if (r.meta.changes !== 1) return page(w.cancelTitle, `<p>${esc(w.gone)}</p>`, lang);
   forgetBusy();
-  if (b.event_id) {
-    try { await deleteEvent(env, b.event_id, fetcher); } catch (err) { console.error("booking cancel: event delete failed", err && err.message); }
-  }
   const send = notifyTitus(env, helpers.notifyFrom, {
     subject: `${b.name} cancelled the meeting on ${when(b.start_at, "en")}`,
     text: `${b.name} (${b.email}) cancelled the ${b.length} minute meeting on ${when(b.start_at, "en")}, Boise time. It's gone from your calendar and the time is free again on the site.`,
