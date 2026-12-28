@@ -1,0 +1,419 @@
+---
+// The Book me page. A visitor picks a length, a day and a time, then sends a request. Titus approves
+// each one himself, and Google Calendar emails the invitation. The Worker (worker/booking/) lists the
+// open times and saves the request. It runs only on the Cloudflare host (SITE_HOST=cloudflare), so the
+// GitHub Pages copy of the site points to titusnyarkonde.com instead.
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url";
+import { commentsTurnstileKey } from "../data/profile";
+import { inLang, locales, type Lang } from "../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const onCloudflare = process.env.SITE_HOST === "cloudflare";
+
+const words = {
+  en: {
+    title: "Book a call",
+    description: "Book a call with Titus Nyarko Nde on Google Meet, Zoom or Microsoft Teams, from 15 minutes to an hour.",
+    lead: "Pick a time to talk with me, from 15 minutes to an hour. I read every request and approve it myself. Once I do, Google Calendar emails you the invitation with the meeting link.",
+    hours: "I take calls Monday to Saturday, 8 am to 5 pm Boise time (Mountain Time), from two days ahead to a month ahead.",
+    stepLength: "How long?",
+    minutes: "minutes",
+    hour: "1 hour",
+    stepDay: "Pick a day",
+    stepTime: "Pick a time",
+    yourTime: "Times are in your time zone",
+    stepDetails: "Your details",
+    platform: "Where should we meet?",
+    meet: "Google Meet",
+    zoom: "Zoom",
+    teams: "Microsoft Teams",
+    name: "Your name",
+    email: "Your email",
+    emailHint: "Google sends the invitation here.",
+    topic: "What would you like to talk about?",
+    guests: "Is anyone else going to be in the meeting? (optional)",
+    guestsHint: "Their names, if so. Only you get the invitation, and you can forward it.",
+    comments: "Any additional comments for the meeting? (optional)",
+    send: "Request this time",
+    chosen: "You picked",
+    boise: "Boise time",
+    loading: "Loading open times...",
+    none: "No open times on this day.",
+    noneAtAll: "There are no open times in the next month for this length. Try a shorter call, or write to me through the contact form.",
+    paused: "Booking is paused for a moment. Please write to me through the contact form instead.",
+    offSite: "Booking works on titusnyarkonde.com.",
+    loadFailed: "The open times couldn't load. Try reloading the page in a minute.",
+    pickTime: "Please pick a time first.",
+    missing: "Please add your name, a valid email and what you'd like to talk about.",
+    finishCheck: "Please finish the check above the button.",
+    offline: "You're offline. Your details are still here. Connect and try again.",
+    sending: "Sending your request...",
+    sent: "Thanks. Your request is in. I'll look at it soon, and once I approve it, Google Calendar emails you the invitation. If I can't make that time, you won't get an invitation.",
+    taken: "Someone just took that time, or it's no longer open. Please pick another one.",
+    already: "This email address already has an upcoming booking. Please wait for that meeting, or cancel it from the invitation first.",
+    busy: "Too many requests came from here in a short time. Please wait a minute.",
+    check: "The spam check didn't pass. Please try again.",
+    failed: "The request couldn't be sent. Your details are still here. Try again in a minute.",
+    note: 'The site keeps your name, email, topic and answers in a Cloudflare database to arrange the meeting, and Google Calendar sends the invitation. The <a href="%privacy%">Privacy page</a> has the details, and the <a href="%terms%">Terms</a> cover booking.',
+    contact: "contact form",
+  },
+  es: {
+    title: "Reservar una llamada",
+    description: "Reserva una llamada con Titus Nyarko Nde por Google Meet, Zoom o Microsoft Teams, de 15 minutos a una hora.",
+    lead: "Elige un momento para hablar conmigo, de 15 minutos a una hora. Leo cada solicitud y la apruebo yo mismo. Cuando lo hago, Google Calendar te envía por correo la invitación con el enlace de la reunión.",
+    hours: "Atiendo llamadas de lunes a sábado, de 8:00 a 17:00, hora de Boise (hora de la montaña), desde dos días hasta un mes antes.",
+    stepLength: "¿Cuánto tiempo?",
+    minutes: "minutos",
+    hour: "1 hora",
+    stepDay: "Elige un día",
+    stepTime: "Elige una hora",
+    yourTime: "Las horas están en tu zona horaria",
+    stepDetails: "Tus datos",
+    platform: "¿Dónde nos reunimos?",
+    meet: "Google Meet",
+    zoom: "Zoom",
+    teams: "Microsoft Teams",
+    name: "Tu nombre",
+    email: "Tu correo",
+    emailHint: "Google envía la invitación a esta dirección.",
+    topic: "¿De qué te gustaría hablar?",
+    guests: "¿Alguien más participará en la reunión? (opcional)",
+    guestsHint: "Sus nombres, si es así. Solo tú recibes la invitación, y puedes reenviarla.",
+    comments: "¿Algún otro comentario para la reunión? (opcional)",
+    send: "Solicitar esta hora",
+    chosen: "Elegiste",
+    boise: "hora de Boise",
+    loading: "Cargando las horas libres...",
+    none: "No hay horas libres este día.",
+    noneAtAll: "No hay horas libres en el próximo mes para esta duración. Prueba una llamada más corta o escríbeme con el formulario de contacto.",
+    paused: "Las reservas están en pausa por un momento. Escríbeme con el formulario de contacto.",
+    offSite: "Las reservas funcionan en titusnyarkonde.com.",
+    loadFailed: "No se pudieron cargar las horas libres. Vuelve a cargar la página en un minuto.",
+    pickTime: "Primero elige una hora.",
+    missing: "Añade tu nombre, un correo válido y el tema del que quieres hablar.",
+    finishCheck: "Completa la verificación que está encima del botón.",
+    offline: "No tienes conexión. Tus datos siguen aquí. Conéctate y vuelve a intentarlo.",
+    sending: "Enviando tu solicitud...",
+    sent: "Gracias. Recibí tu solicitud. La revisaré pronto y, cuando la apruebe, Google Calendar te enviará la invitación por correo. Si no puedo a esa hora, no recibirás ninguna invitación.",
+    taken: "Alguien acaba de reservar esa hora, o ya no está libre. Elige otra.",
+    already: "Este correo ya tiene una reserva próxima. Espera a esa reunión o cancélala primero desde la invitación.",
+    busy: "Llegaron demasiadas solicitudes desde aquí en poco tiempo. Espera un minuto.",
+    check: "La verificación contra el spam no pasó. Vuelve a intentarlo.",
+    failed: "No se pudo enviar la solicitud. Tus datos siguen aquí. Vuelve a intentarlo en un minuto.",
+    note: 'El sitio guarda tu nombre, tu correo, el tema y tus respuestas en una base de datos de Cloudflare para organizar la reunión, y Google Calendar envía la invitación. La página de <a href="%privacy%">Privacidad</a> da los detalles, y las <a href="%terms%">Condiciones</a> cubren las reservas.',
+    contact: "formulario de contacto",
+  },
+  fr: {
+    title: "Réserver un appel",
+    description: "Réservez un appel avec Titus Nyarko Nde sur Google Meet, Zoom ou Microsoft Teams, de 15 minutes à une heure.",
+    lead: "Choisissez un moment pour échanger avec moi, de 15 minutes à une heure. Je lis chaque demande et je l'approuve moi-même. Une fois approuvée, Google Calendar vous envoie l'invitation avec le lien de la réunion.",
+    hours: "Je prends des appels du lundi au samedi, de 8 h à 17 h, heure de Boise (heure des Rocheuses), de deux jours à un mois à l'avance.",
+    stepLength: "Quelle durée ?",
+    minutes: "minutes",
+    hour: "1 heure",
+    stepDay: "Choisissez un jour",
+    stepTime: "Choisissez une heure",
+    yourTime: "Les heures sont dans votre fuseau horaire",
+    stepDetails: "Vos coordonnées",
+    platform: "Où nous retrouver ?",
+    meet: "Google Meet",
+    zoom: "Zoom",
+    teams: "Microsoft Teams",
+    name: "Votre nom",
+    email: "Votre e-mail",
+    emailHint: "Google envoie l'invitation à cette adresse.",
+    topic: "De quoi aimeriez-vous parler ?",
+    guests: "D'autres personnes participeront-elles à la réunion ? (facultatif)",
+    guestsHint: "Leurs noms, le cas échéant. Vous seul recevez l'invitation, et vous pouvez la transférer.",
+    comments: "Autres remarques pour la réunion ? (facultatif)",
+    send: "Demander ce créneau",
+    chosen: "Vous avez choisi",
+    boise: "heure de Boise",
+    loading: "Chargement des créneaux libres...",
+    none: "Aucun créneau libre ce jour-là.",
+    noneAtAll: "Aucun créneau libre le mois prochain pour cette durée. Essayez un appel plus court ou écrivez-moi via le formulaire de contact.",
+    paused: "Les réservations sont en pause pour le moment. Écrivez-moi plutôt via le formulaire de contact.",
+    offSite: "Les réservations fonctionnent sur titusnyarkonde.com.",
+    loadFailed: "Les créneaux n'ont pas pu se charger. Rechargez la page dans une minute.",
+    pickTime: "Choisissez d'abord une heure.",
+    missing: "Ajoutez votre nom, un e-mail valide et le sujet dont vous voulez parler.",
+    finishCheck: "Terminez la vérification au-dessus du bouton.",
+    offline: "Vous êtes hors ligne. Vos informations sont toujours là. Reconnectez-vous et réessayez.",
+    sending: "Envoi de votre demande...",
+    sent: "Merci. Votre demande est bien arrivée. Je l'examinerai bientôt et, une fois approuvée, Google Calendar vous enverra l'invitation par e-mail. Si ce créneau ne me convient pas, vous ne recevrez pas d'invitation.",
+    taken: "Quelqu'un vient de prendre ce créneau, ou il n'est plus libre. Choisissez-en un autre.",
+    already: "Cette adresse a déjà une réservation à venir. Attendez cette réunion ou annulez-la d'abord depuis l'invitation.",
+    busy: "Trop de demandes sont arrivées d'ici en peu de temps. Patientez une minute.",
+    check: "La vérification anti-spam n'a pas abouti. Réessayez.",
+    failed: "La demande n'a pas pu être envoyée. Vos informations sont toujours là. Réessayez dans une minute.",
+    note: 'Le site conserve votre nom, votre e-mail, le sujet et vos réponses dans une base de données Cloudflare pour organiser la réunion, et Google Calendar envoie l\'invitation. La page <a href="%privacy%">Confidentialité</a> donne les détails, et les <a href="%terms%">Conditions</a> couvrent les réservations.',
+    contact: "formulaire de contact",
+  },
+}[lang];
+const note = words.note.replace("%privacy%", L("/privacy/#booking")).replace("%terms%", L("/terms/#booking"));
+const msgs = JSON.stringify(words);
+---
+<Base title={words.title} current="book" lang={lang} description={words.description}>
+  <section class="section book">
+    <div class="wrap wrap-narrow">
+      <h1 class="h1">{words.title}</h1>
+      <p class="lead">{words.lead}</p>
+      <p class="muted bk-hours">{words.hours}</p>
+
+      {!onCloudflare && <p class="card bk-off"><a href="https://titusnyarkonde.com/book/">{words.offSite}</a></p>}
+
+      {onCloudflare && (
+      <div class="bk" id="book" data-api={u("/api/booking")} data-locale={locales[lang]} data-lang={lang} data-msgs={msgs} data-contact={L("/about/#contact")}>
+        <div class="bk-step">
+          <h2 class="bk-h" id="bk-length-h">{words.stepLength}</h2>
+          <div class="segmented" role="group" aria-labelledby="bk-length-h" id="bk-lengths">
+            {[15, 30, 45, 60].map((m) => (
+              <button type="button" data-length={m} aria-pressed={m === 30 ? "true" : "false"}>{m === 60 ? words.hour : `${m} ${words.minutes}`}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="bk-step">
+          <h2 class="bk-h" id="bk-day-h">{words.stepDay}</h2>
+          <p class="small muted" id="bk-status" role="status" aria-live="polite">{words.loading}</p>
+          <div class="bk-days" id="bk-days" role="group" aria-labelledby="bk-day-h"></div>
+        </div>
+
+        <div class="bk-step" id="bk-time-step" hidden>
+          <h2 class="bk-h" id="bk-time-h">{words.stepTime}</h2>
+          <p class="small muted" id="bk-zone"></p>
+          <div class="bk-times" id="bk-times" role="group" aria-labelledby="bk-time-h"></div>
+        </div>
+
+        <form class="card bk-form" id="book-form" data-sitekey={commentsTurnstileKey} novalidate hidden>
+          <h2 class="bk-h">{words.stepDetails}</h2>
+          <p class="bk-chosen" id="bk-chosen"></p>
+          <fieldset class="field bk-platforms" id="bk-platforms">
+            <legend>{words.platform}</legend>
+            {(["meet", "zoom", "teams"] as const).map((p, i) => (
+              <label class="bk-platform" data-platform={p}><input type="radio" name="platform" value={p} checked={i === 0} /> <span>{words[p]}</span></label>
+            ))}
+          </fieldset>
+          <div class="bk-row">
+            <div class="field">
+              <label for="bk-name">{words.name}</label>
+              <input type="text" id="bk-name" name="name" autocomplete="name" required maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="bk-email">{words.email}</label>
+              <input type="email" id="bk-email" name="email" autocomplete="email" required maxlength="254" aria-describedby="bk-email-hint" />
+              <p class="small muted bk-hint" id="bk-email-hint">{words.emailHint}</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bk-topic">{words.topic}</label>
+            <textarea id="bk-topic" name="topic" required maxlength="500" class="bk-short"></textarea>
+          </div>
+          <div class="field">
+            <label for="bk-guests">{words.guests}</label>
+            <input type="text" id="bk-guests" name="guests" maxlength="300" aria-describedby="bk-guests-hint" />
+            <p class="small muted bk-hint" id="bk-guests-hint">{words.guestsHint}</p>
+          </div>
+          <div class="field">
+            <label for="bk-comments">{words.comments}</label>
+            <textarea id="bk-comments" name="comments" maxlength="1000" class="bk-short"></textarea>
+          </div>
+          <input type="checkbox" name="trap" class="bk-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div id="bk-check"></div>
+          <div class="btn-row">
+            <button class="btn" type="submit" id="bk-send">{words.send}</button>
+          </div>
+          <p class="small" id="bk-form-status" role="status" aria-live="polite"></p>
+          <p class="small muted" set:html={note} />
+        </form>
+      </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  type Day = { date: string; slots: string[] };
+  const root = document.getElementById("book");
+  if (root) {
+    const m = JSON.parse(root.dataset.msgs || "{}") as Record<string, string>;
+    const api = root.dataset.api || "/api/booking";
+    const locale = root.dataset.locale || "en-US";
+    const contact = root.dataset.contact || "/about/#contact";
+    const $ = (id: string) => document.getElementById(id)!;
+    const status = $("bk-status");
+    const daysBox = $("bk-days");
+    const timeStep = $("bk-time-step");
+    const timesBox = $("bk-times");
+    const form = $("book-form") as HTMLFormElement;
+    const formStatus = $("bk-form-status");
+    const send = $("bk-send") as HTMLButtonElement;
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let length = 30;
+    let days: Day[] = [];
+    let day = "";
+    let time = "";
+
+    const sayForm = (text: string, kind = "") => { formStatus.textContent = text; formStatus.className = `small ${kind === "err" ? "bk-err" : kind === "ok" ? "bk-ok" : ""}`; };
+    const withContact = (text: string) => {
+      status.replaceChildren(text + " ");
+      const a = Object.assign(document.createElement("a"), { href: contact, textContent: m.contact });
+      status.append(a, ".");
+    };
+    // A date such as 2027-01-07 means that day in Boise. It is shown at noon there, so the weekday is right everywhere.
+    const dayLabel = (date: string) => new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", timeZone: "America/Boise" })
+      .format(new Date(`${date}T19:00:00Z`));
+    const fmt = (iso: string, timeZone: string, withDay = false) => new Intl.DateTimeFormat(locale, {
+      ...(withDay ? { weekday: "long", month: "long", day: "numeric" } : {}), hour: "numeric", minute: "2-digit", timeZone,
+    }).format(new Date(iso));
+
+    const showTimes = () => {
+      const d = days.find((x) => x.date === day);
+      timesBox.replaceChildren();
+      timeStep.hidden = !d;
+      if (!d) return;
+      $("bk-zone").textContent = `${m.yourTime}: ${here.replace(/_/g, " ")}`;
+      if (!d.slots.length) { timesBox.append(Object.assign(document.createElement("p"), { className: "small muted", textContent: m.none })); return; }
+      for (const s of d.slots) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "bk-time", textContent: fmt(s, here) });
+        b.dataset.slot = s;
+        b.setAttribute("aria-pressed", s === time ? "true" : "false");
+        b.addEventListener("click", () => pickTime(s));
+        timesBox.append(b);
+      }
+    };
+    const pickTime = (s: string) => {
+      time = s;
+      for (const b of timesBox.querySelectorAll<HTMLButtonElement>(".bk-time")) b.setAttribute("aria-pressed", b.dataset.slot === s ? "true" : "false");
+      const boise = here === "America/Boise" ? "" : ` (${fmt(s, "America/Boise")} ${m.boise})`;
+      $("bk-chosen").textContent = `${m.chosen}: ${fmt(s, here, true)}${boise}, ${length === 60 ? m.hour : `${length} ${m.minutes}`}.`;
+      form.hidden = false;
+      sayForm("");
+    };
+    const showDays = () => {
+      daysBox.replaceChildren();
+      const open = days.filter((d) => d.slots.length);
+      if (!open.length) { withContact(m.noneAtAll); return; }
+      status.textContent = "";
+      if (!open.some((d) => d.date === day)) day = open[0].date;
+      for (const d of days) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "bk-day", textContent: dayLabel(d.date) });
+        b.dataset.date = d.date;
+        b.disabled = !d.slots.length;
+        b.setAttribute("aria-pressed", d.date === day ? "true" : "false");
+        b.addEventListener("click", () => {
+          day = d.date;
+          for (const x of daysBox.querySelectorAll<HTMLButtonElement>(".bk-day")) x.setAttribute("aria-pressed", x.dataset.date === day ? "true" : "false");
+          showTimes();
+        });
+        daysBox.append(b);
+      }
+      showTimes();
+    };
+    const load = async () => {
+      status.textContent = m.loading;
+      try {
+        const res = await fetch(`${api}/slots?length=${length}`, { headers: { Accept: "application/json" } });
+        const out = await res.json().catch(() => ({}));
+        if (res.status === 503) { daysBox.replaceChildren(); timeStep.hidden = true; form.hidden = true; withContact(m.paused); return; }
+        if (!res.ok || !Array.isArray(out.days)) throw new Error("load");
+        days = out.days;
+        // Hide the platforms Titus hasn't set up.
+        const on: string[] = Array.isArray(out.platforms) ? out.platforms : ["meet"];
+        for (const label of form.querySelectorAll<HTMLElement>(".bk-platform")) {
+          const p = label.dataset.platform || "";
+          label.hidden = !on.includes(p);
+          const input = label.querySelector("input")!;
+          input.disabled = !on.includes(p);
+        }
+        const checked = form.querySelector<HTMLInputElement>('input[name="platform"]:checked');
+        if (!checked || checked.disabled) form.querySelector<HTMLInputElement>('input[name="platform"]:not(:disabled)')!.checked = true;
+        // A time picked for another length may not fit this one.
+        if (time && !days.some((d) => d.slots.includes(time))) { time = ""; form.hidden = true; }
+        showDays();
+        if (time) pickTime(time);
+      } catch {
+        status.textContent = m.loadFailed;
+      }
+    };
+    for (const b of $("bk-lengths").querySelectorAll<HTMLButtonElement>("button")) {
+      b.addEventListener("click", () => {
+        length = Number(b.dataset.length);
+        for (const x of $("bk-lengths").querySelectorAll("button")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        load();
+      });
+    }
+    load();
+
+    // The Turnstile spam check loads when someone starts filling in the form.
+    const sitekey = form.dataset.sitekey || "";
+    let token = "";
+    let widget: string | undefined;
+    let checkLoaded = false;
+    const w = window as any;
+    form.addEventListener("focusin", () => {
+      if (!sitekey || checkLoaded) return;
+      checkLoaded = true;
+      w.onBookCheckReady = () => {
+        widget = w.turnstile.render("#bk-check", {
+          sitekey,
+          callback: (t: string) => { token = t; },
+          "expired-callback": () => { token = ""; },
+          "error-callback": () => { token = ""; },
+        });
+      };
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onBookCheckReady";
+      s.async = true;
+      document.body.appendChild(s);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get("name") || "").trim();
+      const email = String(data.get("email") || "").trim();
+      const topic = String(data.get("topic") || "").trim();
+      if (!time) { sayForm(m.pickTime, "err"); return; }
+      if (!name || !topic || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { sayForm(m.missing, "err"); return; }
+      if (sitekey && !token) { sayForm(m.finishCheck, "err"); return; }
+      if (!navigator.onLine) { sayForm(m.offline, "err"); return; }
+      send.disabled = true;
+      sayForm(m.sending);
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch(`${api}/request`, {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            start: time, length, platform: data.get("platform"), name, email, topic,
+            guests: String(data.get("guests") || "").trim(), comments: String(data.get("comments") || "").trim(),
+            lang: root.dataset.lang, token, trap: data.get("trap") !== null,
+          }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || "failed");
+        form.reset();
+        form.hidden = true;
+        timeStep.hidden = true;
+        daysBox.replaceChildren();
+        status.textContent = m.sent;
+        status.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (err: any) {
+        const code = err?.message;
+        if (code === "taken") { sayForm(m.taken, "err"); time = ""; load(); }
+        else if (code === "paused") { withContact(m.paused); form.hidden = true; }
+        else sayForm(m[code === "already" || code === "busy" || code === "check" ? code : "failed"] || m.failed, "err");
+      } finally {
+        window.clearTimeout(timer);
+        send.disabled = false;
+        token = "";
+        if (widget !== undefined) w.turnstile?.reset?.(widget);
+      }
+    });
+  }
+</script>

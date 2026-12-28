@@ -15,6 +15,8 @@
 //   POST /api/comments/admin         approve, delete or reply to one comment, clear its reports, or post
 //                                    Titus's own comment on a post (needs the admin token)
 //   GET  /api/booking/slots          open meeting times for the Book me page (see booking/index.js)
+//   POST /api/booking/request        a booking request, then GET/POST /api/booking/decide for Titus's
+//                                    approval and /api/booking/cancel for the visitor (see booking/request.js)
 //
 // Replies are one level deep. A reply to a reply joins the same thread, under the first comment.
 // Titus's own replies, posted from the moderation page, carry author = 1 and show an "Author" label.
@@ -31,6 +33,8 @@
 //   NOTIFY_TO                secret, the address that gets those emails. It lives only in Cloudflare, never in
 //                            this repo or on the site. Without it, no emails go out.
 //   BOOKING_LIMIT            rate limiter for the booking API, keyed by IP address like the others.
+//   BOOKING_REQUEST_LIMIT    rate limiter for booking requests, keyed the same way.
+//   ZOOM_LINK, TEAMS_LINK    secrets, Titus's fixed meeting links. They appear only in calendar invitations.
 //   GOOGLE_*                 secrets for reading Titus's calendars. booking/google.js lists them.
 //
 // The database keeps only the post, the name, the comment, its status, the time, the comment it
@@ -40,6 +44,7 @@
 
 import { media } from "./media.js";
 import { slots as bookingSlots } from "./booking/index.js";
+import { requestBooking, decide as bookingDecide, cancel as bookingCancel } from "./booking/request.js";
 
 const NAME_MAX = 60;
 // The longest comment or reply, for readers and Titus alike. The text boxes use the same limit.
@@ -93,6 +98,16 @@ export default {
       if (url.pathname === "/api/booking/slots") {
         if (request.method === "GET") return await bookingSlots(request, url, env, ctx, { db, json, overLimit, ip, notifyFrom: NOTIFY_FROM });
         return json({ error: "method" }, 405, { Allow: "GET" });
+      }
+      const booking = { db, json, overLimit, ip, turnstile, notifyFrom: NOTIFY_FROM };
+      if (url.pathname === "/api/booking/request") {
+        if (request.method === "POST") return await requestBooking(request, url, env, ctx, booking);
+        return json({ error: "method" }, 405, { Allow: "POST" });
+      }
+      if (url.pathname === "/api/booking/decide" || url.pathname === "/api/booking/cancel") {
+        if (request.method !== "GET" && request.method !== "POST") return json({ error: "method" }, 405, { Allow: "GET, POST" });
+        if (await overLimit(env.ADMIN_LIMIT, ip(request))) return json({ error: "busy" }, 429);
+        return await (url.pathname.endsWith("decide") ? bookingDecide : bookingCancel)(request, url, env, ctx, booking);
       }
       return json({ error: "not-found" }, 404);
     } catch (err) {

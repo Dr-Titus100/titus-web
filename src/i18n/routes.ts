@@ -9,7 +9,7 @@ export const ogLocales: Record<Lang, string> = { en: "en_US", es: "es_ES", fr: "
 // The English paths that have a Spanish and a French version. A link to any other page from a
 // Spanish or French page goes to the English page, and the language switcher shows only on these.
 export const translated = new Set([
-  "/", "/about/", "/experience/", "/tools/", "/privacy/", "/terms/", "/site-map/",
+  "/", "/about/", "/experience/", "/tools/", "/privacy/", "/terms/", "/site-map/", "/book/",
   "/tools/titus-humanizer/", "/tools/titus-humanizer/checker/", "/tools/titus-humanizer/rewrite/",
   "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/",
   "/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/",

@@ -76,3 +76,43 @@ export async function busyTimes(env, timeMin, timeMax, fetcher = fetch) {
   }
   return out;
 }
+
+const EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+
+async function calendarCall(env, url, init, fetcher) {
+  const token = await accessToken(env, fetcher);
+  const res = await fetcher(url, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) } });
+  if (res.status === 401) { forgetToken(); throw new GoogleAuthError(`calendar ${res.status}`); }
+  return res;
+}
+
+// Adds an approved meeting to Titus's Gmail calendar with the visitor as a guest. sendUpdates=all makes
+// Google email the invitation, so the visitor gets it from Google and Titus has it in his calendar.
+//   event: { summary, description, start, end (ms), attendee (email), meet (true for a new Meet link), location }
+// Returns { id, meetLink }.
+export async function createEvent(env, event, fetcher = fetch) {
+  const body = {
+    summary: event.summary,
+    description: event.description,
+    start: { dateTime: new Date(event.start).toISOString() },
+    end: { dateTime: new Date(event.end).toISOString() },
+    attendees: [{ email: event.attendee }],
+    // Guests can't add more guests or see who else is invited.
+    guestsCanInviteOthers: false,
+    guestsCanSeeOtherGuests: false,
+    reminders: { useDefault: true },
+    ...(event.location ? { location: event.location } : {}),
+    ...(event.meet ? { conferenceData: { createRequest: { requestId: event.requestId, conferenceSolutionKey: { type: "hangoutsMeet" } } } } : {}),
+  };
+  const res = await calendarCall(env, `${EVENTS_URL}?sendUpdates=all&conferenceDataVersion=1`, { method: "POST", body: JSON.stringify(body) }, fetcher);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.id) throw new Error(`Google event insert failed: ${res.status}`);
+  const meetLink = data.hangoutLink || (data.conferenceData && (data.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video")?.uri) || "";
+  return { id: data.id, meetLink };
+}
+
+// Removes a meeting and has Google email the cancellation to the guest. A meeting that is already gone counts as removed.
+export async function deleteEvent(env, id, fetcher = fetch) {
+  const res = await calendarCall(env, `${EVENTS_URL}/${encodeURIComponent(id)}?sendUpdates=all`, { method: "DELETE" }, fetcher);
+  if (!res.ok && res.status !== 404 && res.status !== 410) throw new Error(`Google event delete failed: ${res.status}`);
+}

@@ -6,9 +6,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
 const copy = {
-  en: { title: "Terms", updated: "Last updated November 19, 2026", description: "The terms for using this website, the titus-humanizer tools and Sankofa Snake, and the rules for comments and reviews." },
-  es: { title: "Condiciones", updated: "Última actualización: 19 de noviembre de 2026", description: "Las condiciones de uso de este sitio, de las herramientas de titus-humanizer y de Sankofa Snake, y las reglas para comentarios y reseñas." },
-  fr: { title: "Conditions", updated: "Dernière mise à jour : 19 novembre 2026", description: "Les conditions d'utilisation de ce site, des outils titus-humanizer et de Sankofa Snake, et les règles des commentaires et des avis." },
+  en: { title: "Terms", updated: "Last updated December 28, 2026", description: "The terms for using this website, the titus-humanizer tools and Sankofa Snake, and the rules for comments and reviews." },
+  es: { title: "Condiciones", updated: "Última actualización: 28 de diciembre de 2026", description: "Las condiciones de uso de este sitio, de las herramientas de titus-humanizer y de Sankofa Snake, y las reglas para comentarios y reseñas." },
+  fr: { title: "Conditions", updated: "Dernière mise à jour : 28 décembre 2026", description: "Les conditions d'utilisation de ce site, des outils titus-humanizer et de Sankofa Snake, et les règles des commentaires et des avis." },
 }[lang];
 ---
 <Base title={copy.title} current="" lang={lang} description={copy.description}>
@@ -17,7 +17,7 @@ const copy = {
       <p class="eyebrow">{copy.updated}</p>
       <h1 class="h1">{copy.title}</h1>
       {lang === "en" && (<>
-      <p class="lead">These terms cover this website, the titus-humanizer tools and the Sankofa Snake game on it, and the comments and reviews readers post. By using the site, you agree to them.</p>
+      <p class="lead">These terms cover this website, the titus-humanizer tools and the Sankofa Snake game on it, the comments and reviews readers post, and booking a call. By using the site, you agree to them.</p>
 
       <h2>The tools come with no warranty</h2>
       <p>The Checker, the Rewrite page, the rulebook and the titus-humanizer skill are free, and they're provided as they are, with no warranty of any kind. I'm not liable for any loss that comes from using them. Check every rewrite before you use it, since an AI model can change a fact or a meaning.</p>
@@ -48,6 +48,10 @@ const copy = {
       <p>Every comment, review and reply has a Report link. Use it to tell me about a post that breaks these rules. I read every report. I may remove a post that breaks the rules, or any other post, without notice. Deleting a comment also deletes the replies under it.</p>
       <p>You keep the rights to what you write. By posting, you let me show it on this site with your name for as long as it stays up. If you want your post taken down, ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete it.</p>
 
+      <h2 id="booking">Booking a call</h2>
+      <p>You can request a call on the <a href={u("/book/")}>Book a call</a> page if you're 13 or older. A call lasts from 15 minutes to an hour. A request isn't a confirmed meeting. I read each one and may approve or decline it, and only an approved request gets a calendar invitation. I may also move or cancel a meeting I approved, and I'll tell you through the invitation if I do.</p>
+      <p>Please book only one upcoming call at a time, give your real name and an email address you read, and cancel with the link in your invitation if you can't come. I may refuse future requests from someone who books falsely, sends spam through the form or misses meetings without cancelling. A call isn't an offer of work, a contract or professional advice.</p>
+
       <h2>Fair use of the site</h2>
       <p>Please don't overload the site, the contact form or the comment and report forms, send spam through them or try to break the tools.</p>
 
@@ -58,7 +62,7 @@ const copy = {
       <p>I may update these terms. The date at the top shows the latest change. Questions are welcome through the <a href={u("/about/#contact")}>contact form</a>.</p>
       </>)}
       {lang === "es" && (<>
-      <p class="lead">Estas condiciones cubren este sitio web, las herramientas de titus-humanizer y el juego Sankofa Snake que hay en él, y los comentarios y reseñas que publican los lectores. Al usar el sitio, las aceptas.</p>
+      <p class="lead">Estas condiciones cubren este sitio web, las herramientas de titus-humanizer y el juego Sankofa Snake que hay en él, los comentarios y reseñas que publican los lectores, y las reservas de llamadas. Al usar el sitio, las aceptas.</p>
       <p class="small muted">Esta página es una traducción. Si difiere de la <a href={u("/terms/")} hreflang="en">versión en inglés</a>, se aplica la versión en inglés.</p>
 
       <h2>Las herramientas no tienen garantía</h2>
@@ -90,6 +94,10 @@ const copy = {
       <p>Cada comentario, reseña y respuesta tiene un enlace Report. Úsalo para avisarme de una publicación que rompe estas reglas. Leo todas las denuncias. Puedo quitar sin aviso una publicación que rompa las reglas, o cualquier otra. Al borrar un comentario también se borran sus respuestas.</p>
       <p>Conservas los derechos de lo que escribes. Al publicar, me permites mostrarlo en este sitio con tu nombre mientras siga publicado. Si quieres que retire tu publicación, pídemelo con el <a href={L("/about/#contact")}>formulario de contacto</a> y la borraré.</p>
 
+      <h2 id="booking">Reservar una llamada</h2>
+      <p>Puedes pedir una llamada en la página <a href={L("/book/")}>Reservar una llamada</a> si tienes 13 años o más. Una llamada dura de 15 minutos a una hora. Una solicitud no es una reunión confirmada. Leo cada una y puedo aprobarla o rechazarla, y solo una solicitud aprobada recibe una invitación de calendario. También puedo mover o cancelar una reunión que aprobé, y te avisaré por la invitación si lo hago.</p>
+      <p>Reserva solo una llamada próxima a la vez, usa tu nombre real y un correo que leas, y cancela con el enlace de tu invitación si no puedes asistir. Puedo rechazar futuras solicitudes de quien reserve con datos falsos, envíe spam con el formulario o falte a reuniones sin cancelar. Una llamada no es una oferta de trabajo, un contrato ni asesoría profesional.</p>
+
       <h2>Uso justo del sitio</h2>
       <p>Por favor, no sobrecargues el sitio, el formulario de contacto ni los formularios de comentarios y denuncias, no envíes spam con ellos y no intentes romper las herramientas.</p>
 
@@ -100,7 +108,7 @@ const copy = {
       <p>Puedo actualizar estas condiciones. La fecha de arriba muestra el último cambio. Puedes escribirme con tus preguntas mediante el <a href={L("/about/#contact")}>formulario de contacto</a>.</p>
       </>)}
       {lang === "fr" && (<>
-      <p class="lead">Ces conditions couvrent ce site, les outils titus-humanizer et le jeu Sankofa Snake qu'il propose, ainsi que les commentaires et les avis publiés par les lecteurs. En utilisant le site, vous les acceptez.</p>
+      <p class="lead">Ces conditions couvrent ce site, les outils titus-humanizer et le jeu Sankofa Snake qu'il propose, les commentaires et les avis publiés par les lecteurs, ainsi que la réservation d'appels. En utilisant le site, vous les acceptez.</p>
       <p class="small muted">Cette page est une traduction. Si elle diffère de la <a href={u("/terms/")} hreflang="en">version anglaise</a>, c'est la version anglaise qui s'applique.</p>
 
       <h2>Les outils n'ont aucune garantie</h2>
@@ -131,6 +139,10 @@ const copy = {
       <p>Un avis doit porter sur le jeu. Les avis et les notes sont l'opinion des joueurs qui les publient, et ils viennent seulement de ce site. Ce ne sont pas des notes de l'App Store ou de Google Play.</p>
       <p>Chaque commentaire, avis et réponse a un lien Report. Utilisez-le pour me signaler une publication qui enfreint ces règles. Je lis chaque signalement. Je peux retirer sans préavis une publication qui enfreint les règles, ou toute autre publication. Supprimer un commentaire supprime aussi les réponses en dessous.</p>
       <p>Vous gardez les droits sur ce que vous écrivez. En publiant, vous m'autorisez à l'afficher sur ce site avec votre nom tant qu'il reste en ligne. Si vous voulez que je retire votre publication, demandez-le-moi avec le <a href={L("/about/#contact")}>formulaire de contact</a> et je la supprimerai.</p>
+
+      <h2 id="booking">Réserver un appel</h2>
+      <p>Vous pouvez demander un appel sur la page <a href={L("/book/")}>Réserver un appel</a> si vous avez 13 ans ou plus. Un appel dure de 15 minutes à une heure. Une demande n'est pas une réunion confirmée. Je lis chacune d'elles et je peux l'approuver ou la refuser, et seule une demande approuvée reçoit une invitation d'agenda. Je peux aussi déplacer ou annuler une réunion approuvée, et je vous préviendrai par l'invitation si je le fais.</p>
+      <p>Ne réservez qu'un seul appel à venir à la fois, donnez votre vrai nom et une adresse e-mail que vous lisez, et annulez avec le lien de votre invitation si vous ne pouvez pas venir. Je peux refuser les futures demandes de quelqu'un qui réserve avec de fausses informations, envoie du spam via le formulaire ou manque des réunions sans annuler. Un appel n'est ni une offre d'emploi, ni un contrat, ni un conseil professionnel.</p>
 
       <h2>Usage raisonnable du site</h2>
       <p>Merci de ne pas surcharger le site, le formulaire de contact ou les formulaires de commentaires et de signalement, de ne pas envoyer de spam par ces formulaires et de ne pas chercher à casser les outils.</p>

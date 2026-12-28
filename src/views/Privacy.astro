@@ -8,7 +8,7 @@ import { inLang, type Lang } from "../i18n/routes";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
-const updated = { en: "November 20, 2026", es: "20 de noviembre de 2026", fr: "20 novembre 2026" }[lang];
+const updated = { en: "December 28, 2026", es: "28 de diciembre de 2026", fr: "28 décembre 2026" }[lang];
 const copy = {
   en: { title: "Privacy", description: "What this website does with your text, your API keys and your messages, and what it stores in your browser.", updated: "Last updated" },
   es: { title: "Privacidad", description: "Qué hace este sitio web con tu texto, tus claves de API y tus mensajes, y qué guarda en tu navegador.", updated: "Última actualización:" },
@@ -71,6 +71,16 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
           )}
           <p>Anyone can report a comment, review or reply with its Report link. The Worker saves which comment was reported, the reason picked and the time. It doesn't save who sent the report, and it uses the IP address only in the moment, to limit how many reports one place can send in a minute. The first report on a comment also sends me an email with the comment and the reason.</p>
           <p>{commentsTurnstileKey ? "Your comment shows on the post as soon as it passes the spam check, and anyone who reads the post can see your name and comment." : "Your comment stays hidden until I approve it. After that, anyone who reads the post can see your name and comment."} Ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete your comment.</p>
+        </>
+      )}
+
+      {onCloudflare && (
+        <>
+          <h2 id="booking">Booking a call</h2>
+          <p>When you request a call on the <a href={u("/book/")}>Book a call</a> page, your browser sends the time and length you picked, the meeting platform, your name, your email address, your topic and your optional answers to this site's Worker on Cloudflare. The Worker saves them in the same Cloudflare D1 database as the comments, with the time of the request and whether I approved it. The Worker uses your IP address only in the moment, to limit how many requests one place can send, and doesn't save it. The form uses the same Turnstile spam check as the comments.</p>
+          <p>The Worker emails me your request through Cloudflare, so I can approve or decline it. If I approve it, the Worker adds the meeting to my Google Calendar with your email address as the guest, and Google emails you the invitation. From then on, Google handles the invitation under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. A meeting on Zoom or Microsoft Teams runs under that company's own terms.</p>
+          <p>To show the open times, the Worker reads only when I'm busy or free from my calendars. It never reads event titles, guests, notes or email.</p>
+          <p>I use your details only to arrange and hold the meeting. Bookings stay in the database until I delete them. Ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete yours. You can cancel a meeting with the link in your invitation.</p>
         </>
       )}
 
@@ -152,6 +162,16 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         </>
       )}
 
+      {onCloudflare && (
+        <>
+          <h2 id="booking">Reservar una llamada</h2>
+          <p>Cuando pides una llamada en la página <a href={L("/book/")}>Reservar una llamada</a>, tu navegador envía al Worker del sitio en Cloudflare la hora y la duración que elegiste, la plataforma de la reunión, tu nombre, tu correo, el tema y tus respuestas opcionales. El Worker los guarda en la misma base de datos D1 de Cloudflare que los comentarios, con la hora de la solicitud y si la aprobé. El Worker usa tu dirección IP solo en el momento, para limitar cuántas solicitudes puede enviar un mismo lugar, y no la guarda. El formulario usa la misma verificación de Turnstile contra el spam que los comentarios.</p>
+          <p>El Worker me envía tu solicitud por correo a través de Cloudflare, para que pueda aprobarla o rechazarla. Si la apruebo, el Worker añade la reunión a mi Google Calendar con tu correo como invitado, y Google te envía la invitación por correo. A partir de ahí, Google gestiona la invitación según la <a href="https://policies.google.com/privacy">política de privacidad de Google</a>. Una reunión en Zoom o Microsoft Teams se rige por las condiciones de esa empresa.</p>
+          <p>Para mostrar las horas libres, el Worker solo lee de mis calendarios cuándo estoy ocupado o libre. Nunca lee los títulos, los invitados, las notas ni el correo.</p>
+          <p>Uso tus datos solo para organizar y celebrar la reunión. Las reservas se quedan en la base de datos hasta que las borro. Pídemelo con el <a href={L("/about/#contact")}>formulario de contacto</a> y borraré la tuya. Puedes cancelar una reunión con el enlace de tu invitación.</p>
+        </>
+      )}
+
       <h2 id="sankofa-snake">Sankofa Snake</h2>
       <p>El juego <a href={L("/games/sankofa-snake/")}>Sankofa Snake</a> funciona por completo en tu navegador. Guarda tu progreso en el almacenamiento local de tu navegador, para que el siguiente nivel siga abierto cuando vuelvas. Esto es todo lo que guarda:</p>
       <ul>
@@ -227,6 +247,16 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
           )}
           <p>Tout le monde peut signaler un commentaire, un avis ou une réponse avec son lien Report. Le Worker enregistre le commentaire signalé, le motif choisi et l'heure. Il n'enregistre pas l'auteur du signalement, et il utilise l'adresse IP seulement sur le moment, pour limiter le nombre de signalements qu'un même endroit peut envoyer en une minute. Le premier signalement d'un commentaire m'envoie aussi un e-mail avec le commentaire et le motif.</p>
           <p>{commentsTurnstileKey ? "Votre commentaire s'affiche sur l'article dès qu'il passe le contrôle anti-spam, et toute personne qui lit l'article peut voir votre nom et votre commentaire." : "Votre commentaire reste masqué jusqu'à ce que je l'approuve. Ensuite, toute personne qui lit l'article peut voir votre nom et votre commentaire."} Demandez-le-moi avec le <a href={L("/about/#contact")}>formulaire de contact</a> et je supprimerai votre commentaire.</p>
+        </>
+      )}
+
+      {onCloudflare && (
+        <>
+          <h2 id="booking">Réserver un appel</h2>
+          <p>Quand vous demandez un appel sur la page <a href={L("/book/")}>Réserver un appel</a>, votre navigateur envoie au Worker du site sur Cloudflare l'heure et la durée choisies, la plateforme de la réunion, votre nom, votre adresse e-mail, le sujet et vos réponses facultatives. Le Worker les enregistre dans la même base de données D1 de Cloudflare que les commentaires, avec l'heure de la demande et le fait que je l'ai approuvée ou non. Le Worker n'utilise votre adresse IP que sur le moment, pour limiter le nombre de demandes envoyées d'un même endroit, et ne la conserve pas. Le formulaire utilise la même vérification anti-spam Turnstile que les commentaires.</p>
+          <p>Le Worker m'envoie votre demande par e-mail via Cloudflare, pour que je puisse l'approuver ou la refuser. Si je l'approuve, le Worker ajoute la réunion à mon Google Calendar avec votre adresse e-mail comme invité, et Google vous envoie l'invitation par e-mail. Dès lors, Google gère l'invitation selon les <a href="https://policies.google.com/privacy">règles de confidentialité de Google</a>. Une réunion sur Zoom ou Microsoft Teams relève des conditions de cette entreprise.</p>
+          <p>Pour afficher les créneaux libres, le Worker lit seulement dans mes agendas quand je suis occupé ou libre. Il ne lit jamais les titres, les invités, les notes ni les e-mails.</p>
+          <p>J'utilise vos informations uniquement pour organiser et tenir la réunion. Les réservations restent dans la base de données jusqu'à ce que je les supprime. Demandez-le-moi via le <a href={L("/about/#contact")}>formulaire de contact</a> et je supprimerai la vôtre. Vous pouvez annuler une réunion avec le lien de votre invitation.</p>
         </>
       )}
 

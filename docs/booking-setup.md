@@ -67,6 +67,15 @@ In the Cloudflare dashboard, open **Workers & Pages**, then **titus-web**, then 
 | `GOOGLE_REFRESH_TOKEN` | the refresh token from step 4 |
 | `GOOGLE_CALENDAR_IDS` | `primary,` followed by the Calendar ID from step 5, with no spaces. Just `primary` if you skipped step 5 |
 
+Two more secrets turn on the Zoom and Teams choices on the Book page. Without them, visitors can pick only Google Meet. Add them the same way, as **Secret**:
+
+| Name | Value |
+| --- | --- |
+| `ZOOM_LINK` | your personal Zoom meeting link |
+| `TEAMS_LINK` | your Teams meeting link |
+
+These links go into the invitations only. Keep them out of the repository, because anything in it is public.
+
 Click **Deploy** when the dashboard asks.
 
 ## 7. Check it
@@ -75,6 +84,14 @@ Open `https://titusnyarkonde.com/api/booking/slots?length=30`. You should see a 
 
 - `{"error":"paused"}` means a secret is missing or misspelled, or the sign-in didn't work. Check the names in step 6, or run step 4 again.
 - An error page that mentions a calendar means Google can't read one of the calendars in `GOOGLE_CALENDAR_IDS`. Check the Calendar ID from step 5.
+
+## How a booking works
+
+1. A visitor picks a time and sends the form. You get an email with the request and a link.
+2. The link opens a page with **Approve** and **Decline**. Open it on any device. The link works only for that booking.
+3. When you approve, the Worker adds the meeting to your Google Calendar with the visitor as a guest, and Google emails you both the invitation. A Google Meet booking gets a new Meet link. A Zoom or Teams booking gets your link from the secrets above.
+4. When you decline, the time opens up again. The visitor gets no email, because Cloudflare's free plan can send email only to your own address.
+5. The invitation has a cancel link for the visitor. If they cancel, Google tells you both and the time opens up again. To cancel or move a meeting yourself, change it in Google Calendar.
 
 ## If booking pauses later
 

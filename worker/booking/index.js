@@ -60,6 +60,11 @@ export async function heldBookings(d1, from, now = Date.now()) {
   return results;
 }
 
+// The meeting platforms a visitor can pick. Google Meet makes a new link for each meeting. Zoom and
+// Teams use Titus's fixed links, kept in the ZOOM_LINK and TEAMS_LINK secrets, and are off without them.
+const PLATFORMS = ["meet", "zoom", "teams"];
+export const platformsOn = (env) => PLATFORMS.filter((p) => p === "meet" || (p === "zoom" && env.ZOOM_LINK) || (p === "teams" && env.TEAMS_LINK));
+
 let busyCache = null;
 export function forgetBusy() { busyCache = null; }
 
@@ -102,7 +107,7 @@ export async function slots(request, url, env, ctx, helpers, fetcher = fetch, no
     date: d.date,
     slots: d.slots.map((ms) => new Date(ms).toISOString()),
   }));
-  return json({ timeZone: RULES.timeZone, length, lengths: RULES.lengths, days });
+  return json({ timeZone: RULES.timeZone, length, lengths: RULES.lengths, platforms: platformsOn(env), days });
 }
 
 // Tells Titus that the Google sign-in stopped working, at most once a day.
