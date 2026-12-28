@@ -34,7 +34,7 @@ jobs:
         run: node scripts/gen-examples.mjs --check
       # The Worker's /media/ handler must answer byte-range requests, or videos can't be skipped through.
       - name: Worker tests
-        run: node --test worker/test/media.test.mjs
+        run: node --test worker/test/*.test.mjs
       - run: npx playwright install --with-deps chromium
       - name: Smoke tests
         run: npx playwright test

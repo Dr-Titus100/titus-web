@@ -14,6 +14,7 @@
 //   GET  /api/comments/admin         every comment, for the moderation page (needs the admin token)
 //   POST /api/comments/admin         approve, delete or reply to one comment, clear its reports, or post
 //                                    Titus's own comment on a post (needs the admin token)
+//   GET  /api/booking/slots          open meeting times for the Book me page (see booking/index.js)
 //
 // Replies are one level deep. A reply to a reply joins the same thread, under the first comment.
 // Titus's own replies, posted from the moderation page, carry author = 1 and show an "Author" label.
@@ -29,6 +30,8 @@
 //   NOTIFY_EMAIL             Cloudflare Email Service binding, for the email Titus gets about each new comment.
 //   NOTIFY_TO                secret, the address that gets those emails. It lives only in Cloudflare, never in
 //                            this repo or on the site. Without it, no emails go out.
+//   BOOKING_LIMIT            rate limiter for the booking API, keyed by IP address like the others.
+//   GOOGLE_*                 secrets for reading Titus's calendars. booking/google.js lists them.
 //
 // The database keeps only the post, the name, the comment, its status, the time, the comment it
 // replies to, whether Titus wrote it, and for a game review the rating and favorite level. A report
@@ -36,6 +39,7 @@
 // doesn't keep who sent it.
 
 import { media } from "./media.js";
+import { slots as bookingSlots } from "./booking/index.js";
 
 const NAME_MAX = 60;
 // The longest comment or reply, for readers and Titus alike. The text boxes use the same limit.
@@ -85,6 +89,10 @@ export default {
       if (url.pathname === "/api/comments/admin") {
         if (request.method === "GET" || request.method === "POST") return await admin(request, url, env);
         return json({ error: "method" }, 405, { Allow: "GET, POST" });
+      }
+      if (url.pathname === "/api/booking/slots") {
+        if (request.method === "GET") return await bookingSlots(request, url, env, ctx, { db, json, overLimit, ip, notifyFrom: NOTIFY_FROM });
+        return json({ error: "method" }, 405, { Allow: "GET" });
       }
       return json({ error: "not-found" }, 404);
     } catch (err) {
