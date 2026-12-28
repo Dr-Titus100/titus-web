@@ -65,8 +65,11 @@ export function forgetBusy() { busyCache = null; }
 
 async function cachedBusy(env, from, to, fetcher, now) {
   if (busyCache && busyCache.from <= from && busyCache.to >= to && busyCache.until > now) return busyCache.busy;
-  const busy = await busyTimes(env, from, to, fetcher);
-  busyCache = { from, to, busy, until: now + BUSY_CACHE_MS };
+  // Ask for a day more than needed, so requests in the next minute, whose window ends a little later,
+  // still fall inside what is cached.
+  const end = to + DAY;
+  const busy = await busyTimes(env, from, end, fetcher);
+  busyCache = { from, to: end, busy, until: now + BUSY_CACHE_MS };
   return busy;
 }
 
@@ -106,10 +109,11 @@ export async function slots(request, url, env, ctx, helpers, fetcher = fetch, no
 export async function alertSignIn(env, d1, from, now = Date.now()) {
   if (!env.NOTIFY_EMAIL || !env.NOTIFY_TO || !from) return;
   try {
-    const row = await d1.prepare("SELECT value FROM booking_state WHERE key = 'signin_alert'").first();
-    if (row && now - Number(row.value) < ALERT_EVERY_MS) return;
-    await d1.prepare("INSERT INTO booking_state (key, value) VALUES ('signin_alert', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-      .bind(String(now)).run();
+    // One statement claims the alert, so when several requests fail at once only one of them sends it.
+    const claim = await d1.prepare(`INSERT INTO booking_state (key, value) VALUES ('signin_alert', ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE CAST(booking_state.value AS INTEGER) <= ?`)
+      .bind(String(now), now - ALERT_EVERY_MS).run();
+    if (!claim.meta || claim.meta.changes !== 1) return;
     await env.NOTIFY_EMAIL.send({
       to: env.NOTIFY_TO,
       from: { email: from.email, name: "titusnyarkonde.com bookings" },

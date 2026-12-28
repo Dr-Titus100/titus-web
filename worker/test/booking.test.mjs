@@ -158,7 +158,7 @@ function fakeD1() {
     bind: (...a) => stmt(q, a),
     all: async () => ({ results: sql.prepare(q).all(...args) }),
     first: async () => sql.prepare(q).get(...args) ?? null,
-    run: async () => sql.prepare(q).run(...args),
+    run: async () => { const r = sql.prepare(q).run(...args); return { meta: { changes: Number(r.changes) } }; },
   });
   return { sql, prepare: (q) => stmt(q), batch: async (list) => Promise.all(list.map((s) => s.all())) };
 }
@@ -173,8 +173,8 @@ function setup(envExtra = {}, google = fakeGoogle()) {
   const helpers = { db: async () => d1, json, overLimit: async () => false, ip: () => "1.2.3.4", notifyFrom: { email: "comments@example.com" } };
   const waits = [];
   const ctx = { waitUntil: (p) => waits.push(p) };
-  const call = (length) => slots(new Request(`https://example.com/api/booking/slots${length ? `?length=${length}` : ""}`), new URL(`https://example.com/api/booking/slots${length ? `?length=${length}` : ""}`), env, ctx, helpers, google.fetcher, NOW);
-  return { d1, sent, waits, call, env };
+  const call = (length, at = NOW) => slots(new Request(`https://example.com/api/booking/slots${length ? `?length=${length}` : ""}`), new URL(`https://example.com/api/booking/slots${length ? `?length=${length}` : ""}`), env, ctx, helpers, google.fetcher, at);
+  return { d1, sent, waits, call, env, google };
 }
 
 test("the endpoint lists open times by date, skipping calendar and site bookings", async () => {
@@ -231,4 +231,25 @@ test("an expired Google sign-in pauses booking and emails Titus once a day", asy
   await s.call(30);
   await Promise.all(s.waits);
   assert.equal(s.sent.length, 1);
+});
+
+test("busy times are reused for a minute across lengths and later requests", async () => {
+  const s = setup();
+  await s.call(30, NOW);
+  await s.call(60, NOW + 1000);
+  await s.call(15, NOW + 30 * 1000);
+  assert.equal(s.google.calls.filter((c) => c.url.includes("freeBusy")).length, 1);
+  await s.call(30, NOW + 61 * 1000);
+  assert.equal(s.google.calls.filter((c) => c.url.includes("freeBusy")).length, 2);
+});
+
+test("several failed requests at once send only one sign-in email", async () => {
+  const s = setup({}, fakeGoogle({ tokenError: "invalid_grant" }));
+  await Promise.all([1, 2, 3, 4, 5].map(() => s.call(30)));
+  await Promise.all(s.waits);
+  assert.equal(s.sent.length, 1);
+  // A day later it may send again.
+  await s.call(30, NOW + 24 * HOUR + 1);
+  await Promise.all(s.waits);
+  assert.equal(s.sent.length, 2);
 });
