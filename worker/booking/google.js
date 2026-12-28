@@ -122,3 +122,27 @@ export async function deleteEvent(env, id, fetcher = fetch) {
   const res = await calendarCall(env, `${EVENTS_URL}/${encodeURIComponent(id)}?sendUpdates=all`, { method: "DELETE" }, fetcher);
   if (!res.ok && res.status !== 404 && res.status !== 410) throw new Error(`Google event delete failed: ${res.status}`);
 }
+
+// Sends a plain-text email from Titus's Gmail account, for messages to visitors that Cloudflare's free plan
+// can't send. Needs the gmail.send permission from the sign-in. Throws GmailScopeError when the sign-in
+// was made before that permission was added.
+export class GmailScopeError extends Error {}
+const b64 = (bytes) => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+const utf8 = (s) => new TextEncoder().encode(s);
+export async function sendGmail(env, { to, subject, text }, fetcher = fetch) {
+  if (/[\r\n]/.test(to) || /[\r\n]/.test(subject)) throw new Error("bad header");
+  const body = b64(utf8(text)).replace(/.{76}/g, "$&\r\n");
+  const raw = [
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${b64(utf8(subject))}?=`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    body,
+  ].join("\r\n");
+  const encoded = b64(utf8(raw)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const res = await calendarCall(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw: encoded }) }, fetcher);
+  if (res.status === 403) throw new GmailScopeError("gmail.send not granted");
+  if (!res.ok) throw new Error(`Gmail send failed: ${res.status}`);
+}

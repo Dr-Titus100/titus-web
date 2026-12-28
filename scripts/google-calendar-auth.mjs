@@ -20,10 +20,12 @@ if (!clientId || !clientSecret) {
   process.exit(1);
 }
 
-// Busy and free times, and adding events to the calendar for approved bookings. Nothing else.
+// Busy and free times, adding events to the calendar for approved bookings, and sending decline emails
+// to visitors from your Gmail. gmail.send can send mail but can't read any. Nothing else.
 const SCOPES = [
   "https://www.googleapis.com/auth/calendar.freebusy",
   "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/gmail.send",
 ];
 const state = randomBytes(16).toString("hex");
 

@@ -30,11 +30,21 @@ function fakeD1() {
 function fakeGoogle({ busy = [] } = {}) {
   const calls = [];
   const events = new Map();
-  const g = { calls, events, loseNextInsertReply: false, deleteStatus: 204 };
+  const g = { calls, events, loseNextInsertReply: false, deleteStatus: 204, gmailStatus: 200, mails: [] };
   g.fetcher = async (url, init = {}) => {
     calls.push({ url, init });
     if (url.includes("oauth2")) return new Response(JSON.stringify({ access_token: "tok", expires_in: 3600 }));
     if (url.includes("freeBusy")) return new Response(JSON.stringify({ calendars: { primary: { busy } } }));
+    if (url.includes("gmail.googleapis.com")) {
+      if (g.gmailStatus !== 200) return new Response("{}", { status: g.gmailStatus });
+      const raw = JSON.parse(init.body).raw.replace(/-/g, "+").replace(/_/g, "/");
+      const text = new TextDecoder().decode(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)));
+      const [head, body] = text.split("\r\n\r\n");
+      const subject = new TextDecoder().decode(Uint8Array.from(atob(head.match(/Subject: =\?UTF-8\?B\?(.+)\?=/)[1]), (c) => c.charCodeAt(0)));
+      const plain = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\r\n/g, "")), (c) => c.charCodeAt(0)));
+      g.mails.push({ to: head.match(/To: (.+)/)[1], subject, text: plain });
+      return new Response(JSON.stringify({ id: "m1" }));
+    }
     const id = decodeURIComponent((url.match(/\/events\/([^?]+)/) || [])[1] || "");
     if (url.includes("/events") && init.method === "POST") {
       const body = JSON.parse(init.body);
@@ -202,13 +212,39 @@ test("a Google Meet booking asks Google for a new Meet link, in the visitor's la
   assert.match(body.description, /Pour annuler/);
 });
 
-test("declining frees the time", async () => {
+test("declining frees the time and emails the visitor the reason from Titus's Gmail, in their language", async () => {
   const s = setup();
+  await s.ask(good({ lang: "es" }));
+  const link = linkFrom(s.sent[0].text, "decide");
+  const form = { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "decline" };
+  assert.match(await (await s.visit(decide, link.pathname + link.search)).text(), /name="reason" required/);
+  // A reason is required.
+  assert.equal((await s.visit(decide, "/api/booking/decide", form)).status, 400);
+  assert.equal(s.d1.sql.prepare("SELECT status FROM bookings").get().status, "pending");
+  const res = await s.visit(decide, "/api/booking/decide", { ...form, reason: "I'm travelling that week." });
+  assert.match(await res.text(), /has your reason by email/);
+  const row = s.d1.sql.prepare("SELECT status, decline_reason FROM bookings").get();
+  assert.deepEqual({ ...row }, { status: "declined", decline_reason: "I'm travelling that week." });
+  assert.equal(s.google.mails.length, 1);
+  const mail = s.google.mails[0];
+  assert.equal(mail.to, "ama@example.com");
+  assert.match(mail.subject, /^Tu solicitud de reunión para el jueves/);
+  assert.match(mail.text, /El motivo: I'm travelling that week\./);
+  assert.match(mail.text, /https:\/\/example\.com\/es\/book\//);
+  assert.equal((await s.ask(good({ email: "kofi@example.com" }))).status, 201);
+});
+
+test("a decline still goes through when Gmail can't send, and Titus sees the reason to send himself", async () => {
+  const s = setup();
+  s.google.gmailStatus = 403;
   await s.ask(good());
   const link = linkFrom(s.sent[0].text, "decide");
-  await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "decline" });
+  const res = await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "decline", reason: "Fully booked" });
+  const html = await res.text();
+  assert.match(html, /didn't go out/);
+  assert.match(html, /sign in again/);
+  assert.match(html, /Fully booked/);
   assert.equal(s.d1.sql.prepare("SELECT status FROM bookings").get().status, "declined");
-  assert.equal((await s.ask(good({ email: "kofi@example.com" }))).status, 201);
 });
 
 test("the visitor's cancel link removes the meeting from Google and tells Titus", async () => {

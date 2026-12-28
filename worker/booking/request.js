@@ -20,7 +20,7 @@
 // one, that choice is turned off.
 
 import { RULES, openSlots, zoned, fromZoned } from "./slots.js";
-import { GoogleAuthError, busyTimes, googleReady, createEvent, deleteEvent } from "./google.js";
+import { GoogleAuthError, GmailScopeError, busyTimes, googleReady, createEvent, deleteEvent, sendGmail } from "./google.js";
 import { bookingsTable, heldBookings, forgetBusy, platformsOn } from "./index.js";
 
 const MINUTE = 60 * 1000;
@@ -52,7 +52,7 @@ async function bookingColumns(d1) {
   if (columnsReady.has(d1)) return;
   const { results } = await d1.prepare("PRAGMA table_info(bookings)").all();
   const have = new Set(results.map((c) => c.name));
-  for (const [col, type] of [["decide_hash", "TEXT"], ["cancel_hash", "TEXT"], ["event_id", "TEXT"], ["decided_at", "TEXT"]]) {
+  for (const [col, type] of [["decide_hash", "TEXT"], ["cancel_hash", "TEXT"], ["event_id", "TEXT"], ["decided_at", "TEXT"], ["decline_reason", "TEXT"]]) {
     if (have.has(col)) continue;
     try { await d1.prepare(`ALTER TABLE bookings ADD COLUMN ${col} ${type}`).run(); } catch (err) { if (!/duplicate column/i.test(String(err && err.message))) throw err; }
   }
@@ -184,6 +184,8 @@ async function notifyTitus(env, from, { subject, text }) {
 }
 
 const LOCALES = { en: "en-US", es: "es-ES", fr: "fr-FR" };
+const LANG_NAMES = { en: "English", es: "Spanish", fr: "French" };
+const REASON_MAX = 1000;
 export function when(ms, lang) {
   return new Intl.DateTimeFormat(LOCALES[lang] || "en-US", {
     timeZone: RULES.timeZone, weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
@@ -205,6 +207,8 @@ const W = {
     cancelFailed: "The meeting couldn't be cancelled just now, so it's still booked. Please try again in a few minutes.",
     gone: "This meeting was already cancelled, or it has passed.",
     bad: "This link doesn't work. Use the link in your invitation.",
+    declineSubject: (w) => `Your meeting request for ${w} (Boise time)`,
+    declineText: (name, w, reason, book) => `Hi ${name},\n\nThanks for asking to meet. I can't take the meeting you asked for on ${w}, Boise time.\n\nThe reason: ${reason}\n\nYou're welcome to pick another time at ${book}, or reply to this email.\n\nTitus Nyarko Nde`,
   },
   es: {
     summary: "Reunión con Titus Nyarko Nde",
@@ -218,6 +222,8 @@ const W = {
     cancelFailed: "No se pudo cancelar la reunión ahora, así que sigue reservada. Inténtalo de nuevo en unos minutos.",
     gone: "Esta reunión ya estaba cancelada o ya pasó.",
     bad: "Este enlace no funciona. Usa el enlace de tu invitación.",
+    declineSubject: (w) => `Tu solicitud de reunión para el ${w} (hora de Boise)`,
+    declineText: (name, w, reason, book) => `Hola, ${name}:\n\nGracias por pedir una reunión. No puedo aceptar la reunión que pediste para el ${w}, hora de Boise.\n\nEl motivo: ${reason}\n\nPuedes elegir otra hora en ${book}, o responder a este correo.\n\nTitus Nyarko Nde`,
   },
   fr: {
     summary: "Réunion avec Titus Nyarko Nde",
@@ -231,6 +237,8 @@ const W = {
     cancelFailed: "La réunion n’a pas pu être annulée pour l’instant, elle reste donc réservée. Réessayez dans quelques minutes.",
     gone: "Cette réunion était déjà annulée, ou elle est passée.",
     bad: "Ce lien ne fonctionne pas. Utilisez le lien de votre invitation.",
+    declineSubject: (w) => `Votre demande de réunion pour le ${w} (heure de Boise)`,
+    declineText: (name, w, reason, book) => `Bonjour ${name},\n\nMerci pour votre demande de réunion. Je ne peux pas accepter la réunion demandée pour le ${w}, heure de Boise.\n\nLa raison : ${reason}\n\nVous pouvez choisir un autre créneau sur ${book}, ou répondre à cet e-mail.\n\nTitus Nyarko Nde`,
   },
 };
 
@@ -298,17 +306,36 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
     const hidden = `<input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="t" value="${esc(token)}">`;
     return page(`Booking request from ${b.name}`, `${details(b)}
 <form method="post">${hidden}<input type="hidden" name="action" value="approve"><button class="primary">Approve and send the invitation</button></form>
-<form method="post">${hidden}<input type="hidden" name="action" value="decline"><button>Decline</button></form>
-<p><small>Declining frees the time. On the free Cloudflare plan the site can't email the visitor, so they hear nothing unless you write to them at ${esc(b.email)}.</small></p>`);
+<form method="post">${hidden}<input type="hidden" name="action" value="decline">
+<p><label for="reason">Reason for declining. The visitor gets it by email from your Gmail, in ${esc(LANG_NAMES[b.lang] || "English")}.</label><br><textarea id="reason" name="reason" required maxlength="${REASON_MAX}" rows="4" style="width:100%;font:inherit"></textarea></p>
+<button>Decline and email the reason</button></form>
+<p><small>Declining frees the time on the site.</small></p>`);
   }
 
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return page("Booking", "<p>That request came from another site.</p>", "en", 403);
   const action = form.get("action");
   if (action === "decline") {
-    const r = await d1.prepare("UPDATE bookings SET status = 'declined', decided_at = ? WHERE id = ? AND status = 'pending'").bind(new Date(now).toISOString(), b.id).run();
+    const reason = String(form.get("reason") || "").replace(/\r\n?/g, "\n").trim();
+    if (!reason) return page("Booking", "<p>Write a reason first. The visitor gets it by email. Go back and try again.</p>", "en", 400);
+    if (reason.length > REASON_MAX) return page("Booking", `<p>Keep the reason under ${REASON_MAX} characters. Go back and try again.</p>`, "en", 400);
+    const r = await d1.prepare("UPDATE bookings SET status = 'declined', decline_reason = ?, decided_at = ? WHERE id = ? AND status = 'pending'")
+      .bind(reason, new Date(now).toISOString(), b.id).run();
+    if (r.meta.changes !== 1) return page("Booking", `<p>This booking is already ${esc(b.status)}.</p>`);
     forgetBusy();
-    return page("Booking declined", r.meta.changes === 1 ? "<p>Declined. The time is free again on the site.</p>" : `<p>This booking is already ${esc(b.status)}.</p>`);
+    const lang = LANGS.includes(b.lang) ? b.lang : "en";
+    const w = W[lang];
+    const book = `${url.origin}${lang === "en" ? "" : `/${lang}`}/book/`;
+    try {
+      await sendGmail(env, { to: b.email, subject: w.declineSubject(when(b.start_at, lang)), text: w.declineText(b.name, when(b.start_at, lang), reason, book) }, fetcher);
+      return page("Booking declined", `<p>Declined. The time is free again on the site, and ${esc(b.email)} has your reason by email.</p>`);
+    } catch (err) {
+      console.error("booking decline email failed", err && err.message);
+      const why = err instanceof GmailScopeError || err instanceof GoogleAuthError
+        ? "The Google sign-in doesn't allow sending email yet. docs/booking-setup.md explains how to sign in again."
+        : "Gmail didn't send it.";
+      return page("Booking declined", `<p>Declined, and the time is free again on the site. The email to ${esc(b.email)} didn't go out. ${esc(why)} Please write to them yourself. Your reason was:</p><blockquote>${esc(reason)}</blockquote>`);
+    }
   }
   if (action !== "approve") return page("Booking", "<p>Pick Approve or Decline.</p>", "en", 400);
   if (b.start_at <= now) return page("Booking", "<p>This meeting's time has passed.</p>", "en", 409);

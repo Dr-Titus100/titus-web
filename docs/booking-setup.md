@@ -9,14 +9,16 @@ Use the Google account for your public Gmail address in every step.
 1. Open [console.cloud.google.com](https://console.cloud.google.com) and sign in.
 2. Open the project menu at the top, choose **New project**, name it `titus-web booking` and click **Create**. Make sure the new project is selected in the menu afterwards.
 3. Open [the Google Calendar API page](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) and click **Enable**.
+4. Open [the Gmail API page](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and click **Enable**. The site uses it only to send decline emails.
 
 ## 2. Set up the sign-in screen
 
 1. Open **Google Auth Platform** (search for "OAuth consent screen" at the top if you can't find it) and click **Get started**.
 2. App name `titusnyarkonde.com bookings`. User support email and contact email: your Gmail address. Audience: **External**. Accept the policy and click **Create**.
-3. Under **Data access**, click **Add or remove scopes** and tick these two:
+3. Under **Data access**, click **Add or remove scopes** and tick these three.
    - `.../auth/calendar.freebusy`
    - `.../auth/calendar.events`
+   - `.../auth/gmail.send` (sends decline emails from your Gmail. It can't read your mail.)
 
    Click **Update**, then **Save**.
 4. Under **Audience**, click **Publish app** and confirm. The status should read **In production**.
@@ -90,7 +92,7 @@ Open `https://titusnyarkonde.com/api/booking/slots?length=30`. You should see a 
 1. A visitor picks a time and sends the form. You get an email with the request and a link.
 2. The link opens a page with **Approve** and **Decline**. Open it on any device. The link works only for that booking.
 3. When you approve, the Worker adds the meeting to your Google Calendar with the visitor as a guest, and Google emails you both the invitation. A Google Meet booking gets a new Meet link. A Zoom or Teams booking gets your link from the secrets above.
-4. When you decline, the time opens up again. The visitor gets no email, because Cloudflare's free plan can send email only to your own address.
+4. To decline, write a reason in the box and click **Decline and email the reason**. The time opens up again, and the visitor gets your reason by email from your Gmail, in the language they booked in. If you signed in before the Gmail permission was added, run step 4 again and replace `GOOGLE_REFRESH_TOKEN`. Until then, the page shows your reason so you can email it yourself.
 5. The invitation has a cancel link for the visitor. If they cancel, Google tells you both and the time opens up again. To cancel or move a meeting yourself, change it in Google Calendar.
 
 ## If booking pauses later
