@@ -2,6 +2,12 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-28
+
+- The Worker can now list open meeting times for the coming Book me page, at `/api/booking/slots`. It reads busy times from Titus's Google calendars, takes away bookings made on the site, and keeps to his hours: Monday to Saturday from 8 am to 5 pm Boise time, at least 48 hours ahead, no more than a month ahead, with 10 minutes between meetings and at most 3 bookings a day. Meetings last 15, 30, 45 or 60 minutes. Nothing on the site links to it yet.
+- The database has a bookings table, ready for the booking form. The Worker never deletes its rows.
+- `docs/booking-setup.md` and `scripts/google-calendar-auth.mjs` cover the one-time Google Calendar setup.
+
 ## 2026-12-23
 
 - On phones, buttons no longer stay filled in after a tap. The "Read the transcript" button under each video now goes back to its outline when the transcript closes, as it does on a laptop. The filled look now shows on hover only where there is a mouse or trackpad, and on keyboard focus everywhere.
