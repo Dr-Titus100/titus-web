@@ -1217,6 +1217,8 @@ test("the Book a call page lists open times and sends a request", async ({ page 
   await page.route("**/api/booking/slots**", (r) => r.fulfill({ json: { timeZone: "America/Boise", length: 30, lengths: [15, 30, 45, 60], platforms: ["meet", "zoom"], days: [{ date: day, slots: [slot] }] } }));
   await page.route("**/api/booking/request", (r) => { sent = r.request().postDataJSON(); return r.fulfill({ status: 201, json: { status: "pending" } }); });
   await page.reload();
+  // Times are always shown in Boise time, whatever the visitor's own time zone.
+  await expect(page.locator("#bk-zone")).toHaveText(/^Times are in my time zone: America\/Boise \(Mountain (Standard|Daylight) Time\)\.$/);
   await page.locator(".bk-time").first().click();
   await expect(page.locator('.bk-platform[data-platform="teams"]')).toBeHidden();
   await page.fill("#bk-name", "Test Visitor");

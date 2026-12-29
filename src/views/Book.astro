@@ -23,7 +23,7 @@ const words = {
     hour: "1 hour",
     stepDay: "Pick a day",
     stepTime: "Pick a time",
-    yourTime: "Times are in your time zone",
+    myTime: "Times are in my time zone",
     stepDetails: "Your details",
     platform: "Where should we meet?",
     meet: "Google Meet",
@@ -38,7 +38,7 @@ const words = {
     comments: "Any additional comments for the meeting? (optional)",
     send: "Request this time",
     chosen: "You picked",
-    boise: "Boise time",
+    yours: "your time",
     loading: "Loading open times...",
     none: "No open times on this day.",
     noneAtAll: "There are no open times in the next month for this length. Try a shorter call, or write to me through the contact form.",
@@ -69,7 +69,7 @@ const words = {
     hour: "1 hora",
     stepDay: "Elige un día",
     stepTime: "Elige una hora",
-    yourTime: "Las horas están en tu zona horaria",
+    myTime: "Las horas están en mi zona horaria",
     stepDetails: "Tus datos",
     platform: "¿Dónde nos reunimos?",
     meet: "Google Meet",
@@ -84,7 +84,7 @@ const words = {
     comments: "¿Algún otro comentario para la reunión? (opcional)",
     send: "Solicitar esta hora",
     chosen: "Elegiste",
-    boise: "hora de Boise",
+    yours: "tu hora",
     loading: "Cargando las horas libres...",
     none: "No hay horas libres este día.",
     noneAtAll: "No hay horas libres en el próximo mes para esta duración. Prueba una llamada más corta o escríbeme con el formulario de contacto.",
@@ -115,7 +115,7 @@ const words = {
     hour: "1 heure",
     stepDay: "Choisissez un jour",
     stepTime: "Choisissez une heure",
-    yourTime: "Les heures sont dans votre fuseau horaire",
+    myTime: "Les heures sont dans mon fuseau horaire",
     stepDetails: "Vos coordonnées",
     platform: "Où nous retrouver ?",
     meet: "Google Meet",
@@ -130,7 +130,7 @@ const words = {
     comments: "Autres remarques pour la réunion ? (facultatif)",
     send: "Demander ce créneau",
     chosen: "Vous avez choisi",
-    boise: "heure de Boise",
+    yours: "votre heure",
     loading: "Chargement des créneaux libres...",
     none: "Aucun créneau libre ce jour-là.",
     noneAtAll: "Aucun créneau libre le mois prochain pour cette durée. Essayez un appel plus court ou écrivez-moi via le formulaire de contact.",
@@ -250,6 +250,7 @@ const msgs = JSON.stringify(words);
     const form = $("book-form") as HTMLFormElement;
     const formStatus = $("bk-form-status");
     const send = $("bk-send") as HTMLButtonElement;
+    const BOISE = "America/Boise";
     const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
     let length = 30;
     let days: Day[] = [];
@@ -274,10 +275,13 @@ const msgs = JSON.stringify(words);
       timesBox.replaceChildren();
       timeStep.hidden = !d;
       if (!d) return;
-      $("bk-zone").textContent = `${m.yourTime}: ${here.replace(/_/g, " ")}`;
+      // Times are shown in Titus's time zone. The zone's name follows the day, so summer days say Mountain Daylight Time.
+      const zoneName = new Intl.DateTimeFormat(locale, { timeZone: BOISE, timeZoneName: "long" }).formatToParts(new Date(`${d.date}T19:00:00Z`))
+        .find((p) => p.type === "timeZoneName")?.value;
+      $("bk-zone").textContent = `${m.myTime}: ${BOISE}${zoneName ? ` (${zoneName})` : ""}.`;
       if (!d.slots.length) { timesBox.append(Object.assign(document.createElement("p"), { className: "small muted", textContent: m.none })); return; }
       for (const s of d.slots) {
-        const b = Object.assign(document.createElement("button"), { type: "button", className: "bk-time", textContent: fmt(s, here) });
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "bk-time", textContent: fmt(s, BOISE) });
         b.dataset.slot = s;
         b.setAttribute("aria-pressed", s === time ? "true" : "false");
         b.addEventListener("click", () => pickTime(s));
@@ -287,8 +291,10 @@ const msgs = JSON.stringify(words);
     const pickTime = (s: string) => {
       time = s;
       for (const b of timesBox.querySelectorAll<HTMLButtonElement>(".bk-time")) b.setAttribute("aria-pressed", b.dataset.slot === s ? "true" : "false");
-      const boise = here === "America/Boise" ? "" : ` (${fmt(s, "America/Boise")} ${m.boise})`;
-      $("bk-chosen").textContent = `${m.chosen}: ${fmt(s, here, true)}${boise}, ${length === 60 ? m.hour : `${length} ${m.minutes}`}.`;
+      // A visitor outside Boise also sees the time in their own zone, with the day when it falls on another date there.
+      const ymd = (tz: string) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(s));
+      const local = here === BOISE ? "" : ` (${fmt(s, here, ymd(here) !== ymd(BOISE))} ${m.yours})`;
+      $("bk-chosen").textContent = `${m.chosen}: ${fmt(s, BOISE, true)}${local}, ${length === 60 ? m.hour : `${length} ${m.minutes}`}.`;
       form.hidden = false;
       sayForm("");
     };
