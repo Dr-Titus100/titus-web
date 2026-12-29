@@ -79,16 +79,26 @@ Because Google hasn't reviewed the app, the sign-in in step 4 shows a warning th
 
 ## 4. Sign in once
 
-On your Mac, in Terminal, from your copy of the titus-web folder:
+You don't need a copy of the titus-web code for this. The sign-in script is one file, and it needs only Node.js. If `node --version` in Terminal says the command isn't found, install Node.js from https://nodejs.org first.
 
-```
-GOOGLE_CLIENT_ID='paste the client id' GOOGLE_CLIENT_SECRET='paste the client secret' node scripts/google-calendar-auth.mjs
-```
+1. On your Mac, open Terminal and download the script into your Downloads folder:
 
-1. The script prints a link. Open it and pick your Gmail account.
-2. Google warns that it hasn't verified the app. It's your own app, so click **Advanced**, then **Go to titusnyarkonde.com bookings**.
-3. Allow both calendar permissions.
-4. The browser says "Done" and the Terminal prints a long refresh token. Copy it.
+   ```
+   cd ~/Downloads
+   curl -fsSLO https://raw.githubusercontent.com/Dr-Titus100/titus-web/main/scripts/google-calendar-auth.mjs
+   ```
+
+2. Run it with the client ID and secret from step 3:
+
+   ```
+   GOOGLE_CLIENT_ID='paste the client id' GOOGLE_CLIENT_SECRET='paste the client secret' node google-calendar-auth.mjs
+   ```
+
+3. The script prints a link. Open it and pick your Gmail account.
+4. Google warns that it hasn't verified the app. It's your own app, so click **Advanced**, then **Go to titusnyarkonde.com bookings**.
+5. Allow all three permissions: seeing when you're busy, managing the events the site creates, and sending email as you. If Google shows tick boxes, tick each one.
+6. The browser says "Done" and the Terminal prints a long refresh token. Copy it.
+7. You can delete `google-calendar-auth.mjs` from Downloads afterward.
 
 ## 5. Add the Boise State calendar
 
