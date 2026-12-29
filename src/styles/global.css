@@ -568,6 +568,8 @@ a.post-tag:hover { text-decoration: underline; }
 textarea.bk-short { min-height: 110px; }
 #bk-check { margin: 8px 0 16px; }
 .bk-err { color: var(--danger, #d70015); }
+.bk-req { font-weight: 400; color: var(--ink-soft); font-size: 0.9em; }
+.bk-form [aria-invalid="true"] { border-color: var(--danger, #d70015); }
 .bk-ok { color: var(--ok, #1d8a3a); }
 .bk-off { margin-top: 32px; }
 .bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

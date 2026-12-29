@@ -1221,6 +1221,15 @@ test("the Book a call page lists open times and sends a request", async ({ page 
   await expect(page.locator("#bk-zone")).toHaveText(/^Times are in my time zone: America\/Boise \(Mountain (Standard|Daylight) Time\)\.$/);
   await page.locator(".bk-time").first().click();
   await expect(page.locator('.bk-platform[data-platform="teams"]')).toBeHidden();
+  // Zoom comes first and is picked by default.
+  await expect(page.locator(".bk-platform").first()).toHaveAttribute("data-platform", "zoom");
+  await expect(page.locator('input[name="platform"][value="zoom"]')).toBeChecked();
+  // Name, email and topic are required: sending with them empty marks all three and focuses the name.
+  await page.locator("#bk-send").click();
+  await expect(page.locator("#bk-form-status")).toContainText("Please add your name");
+  for (const id of ["#bk-name", "#bk-email", "#bk-topic"]) await expect(page.locator(id)).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#bk-name")).toBeFocused();
+  expect(sent).toBeNull();
   await page.fill("#bk-name", "Test Visitor");
   await page.fill("#bk-email", "visitor@example.com");
   await page.fill("#bk-topic", "A question about titus-humanizer");
@@ -1228,7 +1237,7 @@ test("the Book a call page lists open times and sends a request", async ({ page 
   await page.locator("#bk-send").click();
   await expect(page.locator("#bk-status")).toContainText("Your request is in");
   await expect(page.locator("#book-form")).toBeHidden();
-  expect(sent).toMatchObject({ start: slot, length: 30, platform: "meet", name: "Test Visitor", email: "visitor@example.com", lang: "en", token: "test-token" });
+  expect(sent).toMatchObject({ start: slot, length: 30, platform: "zoom", name: "Test Visitor", email: "visitor@example.com", lang: "en", token: "test-token" });
 });
 
 // The chat window is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers /api/chat.

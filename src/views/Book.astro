@@ -29,6 +29,7 @@ const words = {
     meet: "Google Meet",
     zoom: "Zoom",
     teams: "Microsoft Teams",
+    required: "(required)",
     name: "Your name",
     email: "Your email",
     emailHint: "Google sends the invitation here.",
@@ -56,7 +57,7 @@ const words = {
     busy: "Too many requests came from here in a short time. Please wait a minute.",
     check: "The spam check didn't pass. Please try again.",
     failed: "The request couldn't be sent. Your details are still here. Try again in a minute.",
-    note: 'The site keeps your name, email, topic and answers in a Cloudflare database to arrange the meeting, and Google Calendar sends the invitation. The <a href="%privacy%">Privacy page</a> has the details, and the <a href="%terms%">Terms</a> cover booking.',
+    note: 'The site keeps your name, email, topic, and answers in a Cloudflare database to arrange the meeting, and Google Calendar sends the invitation. The <a href="%privacy%">Privacy page</a> has the details, and the <a href="%terms%">Terms</a> cover booking.',
     contact: "contact form",
   },
   es: {
@@ -75,6 +76,7 @@ const words = {
     meet: "Google Meet",
     zoom: "Zoom",
     teams: "Microsoft Teams",
+    required: "(obligatorio)",
     name: "Tu nombre",
     email: "Tu correo",
     emailHint: "Google envía la invitación a esta dirección.",
@@ -121,6 +123,7 @@ const words = {
     meet: "Google Meet",
     zoom: "Zoom",
     teams: "Microsoft Teams",
+    required: "(obligatoire)",
     name: "Votre nom",
     email: "Votre e-mail",
     emailHint: "Google envoie l'invitation à cette adresse.",
@@ -192,23 +195,23 @@ const msgs = JSON.stringify(words);
           <p class="bk-chosen" id="bk-chosen"></p>
           <fieldset class="field bk-platforms" id="bk-platforms">
             <legend>{words.platform}</legend>
-            {(["meet", "zoom", "teams"] as const).map((p, i) => (
+            {(["zoom", "meet", "teams"] as const).map((p, i) => (
               <label class="bk-platform" data-platform={p}><input type="radio" name="platform" value={p} checked={i === 0} /> <span>{words[p]}</span></label>
             ))}
           </fieldset>
           <div class="bk-row">
             <div class="field">
-              <label for="bk-name">{words.name}</label>
+              <label for="bk-name">{words.name} <span class="bk-req">{words.required}</span></label>
               <input type="text" id="bk-name" name="name" autocomplete="name" required maxlength="60" />
             </div>
             <div class="field">
-              <label for="bk-email">{words.email}</label>
+              <label for="bk-email">{words.email} <span class="bk-req">{words.required}</span></label>
               <input type="email" id="bk-email" name="email" autocomplete="email" required maxlength="254" aria-describedby="bk-email-hint" />
               <p class="small muted bk-hint" id="bk-email-hint">{words.emailHint}</p>
             </div>
           </div>
           <div class="field">
-            <label for="bk-topic">{words.topic}</label>
+            <label for="bk-topic">{words.topic} <span class="bk-req">{words.required}</span></label>
             <textarea id="bk-topic" name="topic" required maxlength="500" class="bk-short"></textarea>
           </div>
           <div class="field">
@@ -257,6 +260,7 @@ const msgs = JSON.stringify(words);
     let day = "";
     let time = "";
 
+    for (const id of ["bk-name", "bk-email", "bk-topic"]) $(id).addEventListener("input", (e) => (e.target as HTMLElement).removeAttribute("aria-invalid"));
     const sayForm = (text: string, kind = "") => { formStatus.textContent = text; formStatus.className = `small ${kind === "err" ? "bk-err" : kind === "ok" ? "bk-ok" : ""}`; };
     const withContact = (text: string) => {
       status.replaceChildren(text + " ");
@@ -383,7 +387,10 @@ const msgs = JSON.stringify(words);
       const email = String(data.get("email") || "").trim();
       const topic = String(data.get("topic") || "").trim();
       if (!time) { sayForm(m.pickTime, "err"); return; }
-      if (!name || !topic || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { sayForm(m.missing, "err"); return; }
+      // Name, email and topic are required. Each empty or invalid one is marked, and the first gets the focus.
+      const bad = ([["bk-name", !name], ["bk-email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)], ["bk-topic", !topic]] as const)
+        .filter(([id, wrong]) => { $(id).setAttribute("aria-invalid", wrong ? "true" : "false"); return wrong; });
+      if (bad.length) { sayForm(m.missing, "err"); ($(bad[0][0]) as HTMLInputElement).focus(); return; }
       if (sitekey && !token) { sayForm(m.finishCheck, "err"); return; }
       if (!navigator.onLine) { sayForm(m.offline, "err"); return; }
       send.disabled = true;
