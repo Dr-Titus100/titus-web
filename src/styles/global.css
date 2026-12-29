@@ -542,11 +542,12 @@ a.post-tag:hover { text-decoration: underline; }
 .post-tag.tag-industry { color: color-mix(in srgb, var(--tag-industry) 75%, var(--ink)); background: color-mix(in srgb, var(--tag-industry) 10%, transparent); }
 .post-tag.tag-teaching { color: color-mix(in srgb, var(--tag-teaching) 75%, var(--ink)); background: color-mix(in srgb, var(--tag-teaching) 10%, transparent); }
 
-/* Book me page: a length, a row of days, a grid of times, then the details form. */
+/* Book me page: a length, a grid of days, a grid of times, then the details form. */
 .book .bk-hours { margin: 16px 0 0; }
 .bk { margin-top: 40px; display: flex; flex-direction: column; gap: 32px; }
 .bk-h { font-size: 21px; font-weight: 600; margin: 0 0 12px; }
-.bk-days { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.bk-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.bk-day { white-space: nowrap; }
 .bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .bk-day, .bk-time {
   flex: none; font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
