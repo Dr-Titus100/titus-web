@@ -49,7 +49,7 @@ for (const file of pages) {
   const rewrite = html.includes('id="rw-config"');
   const contact = html.includes('id="contact-form"');
   // The comment form carries data-sitekey="" when Turnstile is off.
-  const turnstile = /id="comment-form"[^>]*data-sitekey="[^"]+"/.test(html);
+  const turnstile = /id="(?:comment-form|book-form)"[^>]*data-sitekey="[^"]+"/.test(html);
   const policy = {
     "default-src": ["'self'"],
     "script-src": ["'self'", "'wasm-unsafe-eval'", ...new Set(hashes), ...(contact ? CAPTCHA : []), ...(turnstile ? [TURNSTILE] : [])],

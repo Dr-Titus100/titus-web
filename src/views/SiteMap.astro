@@ -10,7 +10,7 @@ const w = {
   en: {
     title: "Site map", description: "Every page on Titus Nyarko Nde's website.", lead: "",
     groups: ["Main pages", "titus-humanizer", "titus-scraper", "Games", "Blog posts", "Legal"],
-    main: ["Home", "About", "Contact", "Experience", "Tools", "Blog"],
+    main: ["Home", "About", "Contact", "Book a call", "Experience", "Tools", "Blog"],
     humanizer: ["Overview", "Checker", "Rewrite with your key", "Use any chatbot", "Install"],
     scraper: ["Overview", "How to use", "Run it from the terminal", "Plan a study", "Try it in your browser", "Sources", "Install"],
     games: ["Sankofa Snake", "Play Sankofa Snake", "How to play Sankofa Snake", "Teach programming with Sankofa Snake"],
@@ -20,7 +20,7 @@ const w = {
     title: "Mapa del sitio", description: "Todas las páginas del sitio web de Titus Nyarko Nde.",
     lead: "",
     groups: ["Páginas principales", "titus-humanizer", "titus-scraper", "Juegos", "Entradas del blog", "Legal"],
-    main: ["Inicio", "Sobre mí", "Contacto", "Experiencia", "Herramientas", "Blog"],
+    main: ["Inicio", "Sobre mí", "Contacto", "Reservar una llamada", "Experiencia", "Herramientas", "Blog"],
     humanizer: ["Resumen", "Checker", "Reescribir con tu clave", "Usar cualquier chatbot", "Instalar"],
     scraper: ["Resumen", "Cómo usarlo", "Usarlo desde la terminal", "Planear un estudio", "Probarlo en tu navegador", "Fuentes", "Instalar"],
     games: ["Sankofa Snake", "Jugar a Sankofa Snake", "Cómo jugar a Sankofa Snake", "Enseñar programación con Sankofa Snake"],
@@ -30,7 +30,7 @@ const w = {
     title: "Plan du site", description: "Toutes les pages du site de Titus Nyarko Nde.",
     lead: "",
     groups: ["Pages principales", "titus-humanizer", "titus-scraper", "Jeux", "Articles du blog", "Mentions légales"],
-    main: ["Accueil", "À propos", "Contact", "Parcours", "Outils", "Blog"],
+    main: ["Accueil", "À propos", "Contact", "Réserver un appel", "Parcours", "Outils", "Blog"],
     humanizer: ["Présentation", "Checker", "Réécrire avec votre clé", "Utiliser n'importe quel chatbot", "Installer"],
     scraper: ["Présentation", "Mode d'emploi", "L'utiliser dans le terminal", "Préparer une étude", "L'essayer dans votre navigateur", "Sources", "Installer"],
     games: ["Sankofa Snake", "Jouer à Sankofa Snake", "Comment jouer à Sankofa Snake", "Enseigner la programmation avec Sankofa Snake"],
@@ -39,7 +39,7 @@ const w = {
 }[lang];
 const pair = (hrefs: string[], labels: string[]) => hrefs.map((href, i) => ({ href, label: labels[i] }));
 const groups = [
-  { title: w.groups[0], links: pair(["/", "/about/", "/about/#contact", "/experience/", "/tools/", "/blog/"], w.main) },
+  { title: w.groups[0], links: pair(["/", "/about/", "/about/#contact", "/book/", "/experience/", "/tools/", "/blog/"], w.main) },
   { title: w.groups[1], links: pair(["/tools/titus-humanizer/", "/tools/titus-humanizer/checker/", "/tools/titus-humanizer/rewrite/", "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/"], w.humanizer) },
   { title: w.groups[2], links: pair(["/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/", "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/"], w.scraper) },
   { title: w.groups[3], links: pair(["/games/sankofa-snake/", "/games/sankofa-snake/play/", "/games/sankofa-snake/how-to-play/", "/games/sankofa-snake/teaching/"], w.games) },

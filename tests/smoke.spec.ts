@@ -28,12 +28,13 @@ const pages = [
   "games/sankofa-snake/teaching/",
   "privacy/",
   "terms/",
+  "book/",
   "site-map/",
   "admin/comments/",
 ];
 
 // The pages that also exist in Spanish and French.
-const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/",
+const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/", "site-map/", "book/",
   "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/",
   "tools/titus-scraper/", "tools/titus-scraper/how-to-use/", "tools/titus-scraper/terminal/", "tools/titus-scraper/plan/",
   "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/",
@@ -52,6 +53,8 @@ function collectErrors(page: Page) {
 // with SITE_HOST=cloudflare ask it for comments, so every test gets an empty answer here.
 test.beforeEach(async ({ page }) => {
   await page.route(/\/api\/comments\?/, (route) => route.fulfill({ contentType: "application/json", body: '{"comments":[]}' }));
+  // The Book page asks the Worker for open times. With no Worker here, it gets a week with no open times.
+  await page.route(/\/api\/booking\/slots/, (route) => route.fulfill({ json: { timeZone: "America/Boise", length: 30, lengths: [15, 30, 45, 60], platforms: ["meet"], days: [] } }));
   // A stand-in for Cloudflare Turnstile, so the comment form's spam check passes at once without the network.
   await page.route(/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/, (route) => route.fulfill({ contentType: "text/javascript", body: `
     (() => {
@@ -1197,4 +1200,30 @@ test("the transcript button opens and closes and looks the same afterwards on a 
     await page.waitForTimeout(300);
     expect(await summary.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(before);
   }
+});
+
+test("the Book a call page lists open times and sends a request", async ({ page }) => {
+  await page.goto("book/");
+  await expect(page.locator("h1")).toHaveText("Book a call");
+  if (!(await page.locator("#book-form").count())) {
+    // Builds for GitHub Pages have no Worker, so the page links to the live site instead.
+    await expect(page.locator('a[href="https://titusnyarkonde.com/book/"]').first()).toBeVisible();
+    return;
+  }
+  const day = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const slot = new Date(`${day}T16:00:00Z`).toISOString();
+  let sent: Record<string, unknown> | null = null;
+  await page.route("**/api/booking/slots**", (r) => r.fulfill({ json: { timeZone: "America/Boise", length: 30, lengths: [15, 30, 45, 60], platforms: ["meet", "zoom"], days: [{ date: day, slots: [slot] }] } }));
+  await page.route("**/api/booking/request", (r) => { sent = r.request().postDataJSON(); return r.fulfill({ status: 201, json: { status: "pending" } }); });
+  await page.reload();
+  await page.locator(".bk-time").first().click();
+  await expect(page.locator('.bk-platform[data-platform="teams"]')).toBeHidden();
+  await page.fill("#bk-name", "Test Visitor");
+  await page.fill("#bk-email", "visitor@example.com");
+  await page.fill("#bk-topic", "A question about titus-humanizer");
+  await passCheck(page);
+  await page.locator("#bk-send").click();
+  await expect(page.locator("#bk-status")).toContainText("Your request is in");
+  await expect(page.locator("#book-form")).toBeHidden();
+  expect(sent).toMatchObject({ start: slot, length: 30, platform: "meet", name: "Test Visitor", email: "visitor@example.com", lang: "en", token: "test-token" });
 });
