@@ -17,10 +17,22 @@ const config = JSON.parse(readFileSync(join(root, "skills.config.json"), "utf8")
 const dataFile = join(root, "src/data/skills.generated.json");
 export const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
-async function download(url) {
-  const res = await fetch(url, { headers: { "User-Agent": "titus-web-build" } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
-  return Buffer.from(await res.arrayBuffer());
+// raw.githubusercontent.com sometimes answers 503 or 429 when it is busy, so those and dropped connections
+// get three more tries, 1, 2 and 4 seconds apart. Every file is still checked against its pinned checksum.
+async function download(url, tries = 4) {
+  for (let i = 1; ; i++) {
+    let res;
+    try {
+      res = await fetch(url, { headers: { "User-Agent": "titus-web-build" } });
+    } catch (err) {
+      if (i >= tries) throw err;
+    }
+    if (res && res.ok) return Buffer.from(await res.arrayBuffer());
+    if (res && !(res.status === 429 || res.status >= 500)) throw new Error(`${res.status} ${res.statusText} for ${url}`);
+    if (i >= tries) throw new Error(`${res.status} ${res.statusText} for ${url}`);
+    console.warn(`${res ? res.status : "network error"} for ${url}, trying again`);
+    await new Promise((r) => setTimeout(r, 1000 * 2 ** (i - 1)));
+  }
 }
 
 async function fetchSkill(skill) {
