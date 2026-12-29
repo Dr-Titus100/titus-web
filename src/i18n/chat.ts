@@ -48,6 +48,7 @@ export type ChatWords = {
   bookBack: string;
   bookTitle: string;
   bookSent: string;
+  resize: string;
 };
 
 export const chatWords: Record<Lang, ChatWords> = {
@@ -97,6 +98,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     bookBack: "Back to the chat",
     bookTitle: "Book a call with Titus",
     bookSent: "Your booking request is in. Titus will look at it soon.",
+    resize: "Drag to resize the chat window, or use the arrow keys. Double-click to reset.",
   },
   es: {
     open: "Haz una pregunta",
@@ -144,6 +146,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     bookBack: "Volver al chat",
     bookTitle: "Reserva una llamada con Titus",
     bookSent: "Tu solicitud de reserva llegó. Titus la revisará pronto.",
+    resize: "Arrastra para cambiar el tamaño del chat, o usa las flechas. Haz doble clic para volver al tamaño normal.",
   },
   fr: {
     open: "Poser une question",
@@ -191,6 +194,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     bookBack: "Retour au chat",
     bookTitle: "Réserver un appel avec Titus",
     bookSent: "Votre demande de réservation est bien arrivée. Titus l'examinera bientôt.",
+    resize: "Faites glisser pour redimensionner le chat, ou utilisez les flèches. Double-cliquez pour revenir à la taille normale.",
   },
 };
 

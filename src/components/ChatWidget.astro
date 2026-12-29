@@ -25,6 +25,9 @@ const bookUrl = u(inLang(lang, "/book/"));
     <svg class="chat-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
   </button>
   <section class="chat-panel" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+    <button class="chat-resize" id="chat-resize" type="button" aria-label={w.resize} title={w.resize}>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 7 7 2M2 12 12 2"/></svg>
+    </button>
     <header class="chat-head">
       <h2 id="chat-title">{w.title}</h2>
       <button class="chat-restart" id="chat-restart" type="button" hidden>{w.restart}</button>
@@ -205,16 +208,17 @@ const bookUrl = u(inLang(lang, "/book/"));
       const p = document.createElement("p");
       p.textContent = words.bookIntro;
       const row = document.createElement("div");
-      row.className = "chat-offer-buttons";
+      row.className = "chat-book-buttons";
       const link = document.createElement("a");
-      link.className = "chat-yes chat-book-link";
+      // Both choices look like the site's outlined pills and fill in blue on hover. Neither starts filled.
+      link.className = "btn btn-small chat-book-link";
       const url = new URL(root.dataset.book || "/book/", location.href);
       if (turn.topic) url.searchParams.set("topic", turn.topic);
       link.href = url.pathname + url.search;
       link.textContent = words.bookLink;
       const here = document.createElement("button");
       here.type = "button";
-      here.className = "chat-book-here";
+      here.className = "btn btn-small chat-book-here";
       here.textContent = words.bookHere;
       here.addEventListener("click", () => openBooking(turn.topic || ""));
       row.append(link, here);
@@ -277,6 +281,66 @@ const bookUrl = u(inLang(lang, "/book/"));
       if (yes) { scroll(); input.focus(); } else toggle.focus();
     };
     toggle.addEventListener("click", () => open(panel.hidden));
+
+    // On a laptop or tablet the window can be made bigger or smaller from its top-left corner, by dragging,
+    // with the arrow keys, or back to normal with a double-click. The size is kept for the next visit.
+    // Phones always get the full-width window.
+    const grip = $("chat-resize");
+    const SIZE_KEY = "chat-size";
+    const roomy = window.matchMedia("(min-width: 521px)");
+    const limits = () => ({ minW: 320, minH: 380, maxW: Math.max(320, window.innerWidth - 32), maxH: Math.max(380, window.innerHeight - 110) });
+    const setSize = (wide: number, tall: number, keep = true) => {
+      const l = limits();
+      const width = Math.round(Math.min(l.maxW, Math.max(l.minW, wide)));
+      const height = Math.round(Math.min(l.maxH, Math.max(l.minH, tall)));
+      panel.style.width = `${width}px`;
+      panel.style.height = `${height}px`;
+      if (keep) { try { localStorage.setItem(SIZE_KEY, JSON.stringify([width, height])); } catch {} }
+    };
+    const resetSize = () => {
+      panel.style.width = "";
+      panel.style.height = "";
+      try { localStorage.removeItem(SIZE_KEY); } catch {}
+    };
+    const applySaved = () => {
+      if (!roomy.matches) { panel.style.width = ""; panel.style.height = ""; return; }
+      try {
+        const saved = JSON.parse(localStorage.getItem(SIZE_KEY) || "null");
+        if (Array.isArray(saved) && saved.length === 2) setSize(Number(saved[0]), Number(saved[1]), false);
+      } catch {}
+    };
+    applySaved();
+    roomy.addEventListener("change", applySaved);
+    window.addEventListener("resize", () => { if (roomy.matches && panel.style.width) setSize(panel.offsetWidth, panel.offsetHeight, false); });
+    let lastDown = -Infinity;
+    grip.addEventListener("pointerdown", (e) => {
+      if (!roomy.matches || e.button !== 0) return;
+      e.preventDefault();
+      // Two quick presses in place count as a double-click, which puts the window back to normal.
+      if (e.timeStamp - lastDown < 400) { lastDown = -Infinity; resetSize(); return; }
+      lastDown = e.timeStamp;
+      const startX = e.clientX, startY = e.clientY, startW = panel.offsetWidth, startH = panel.offsetHeight;
+      root.classList.add("is-resizing");
+      const move = (ev: PointerEvent) => {
+        if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) > 3) lastDown = -Infinity;
+        setSize(startW + (startX - ev.clientX), startH + (startY - ev.clientY));
+      };
+      const stop = () => {
+        root.classList.remove("is-resizing");
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", stop);
+        window.removeEventListener("pointercancel", stop);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", stop);
+      window.addEventListener("pointercancel", stop);
+    });
+    grip.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 80 : 40;
+      const d = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+      if (d) { e.preventDefault(); setSize(panel.offsetWidth + d[0], panel.offsetHeight + d[1]); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); resetSize(); }
+    });
     $("chat-close").addEventListener("click", () => open(false));
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); if (!closeBooking()) open(false); } });
 

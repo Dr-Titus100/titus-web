@@ -1326,6 +1326,11 @@ test("the chat window offers the Book a call page with the topic, or the booking
   const choice = page.locator(".chat-book-offer");
   await expect(choice).toContainText("fill in the form here");
   await expect(choice.locator("a")).toHaveAttribute("href", "/book/?topic=A+data+science+role");
+  // Neither choice starts filled in. Both are outlined pills like the site's other buttons.
+  for (const el of [choice.locator("a"), choice.locator("button")]) {
+    await expect(el).toHaveClass(/\bbtn\b/);
+    expect(await el.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  }
 
   await choice.locator("button").click();
   await expect(page.locator("#chat-book")).toBeVisible();
@@ -1352,6 +1357,42 @@ test("the chat window offers the Book a call page with the topic, or the booking
   await page.goto("about/");
   await page.locator("#chat-toggle").click();
   await expect(page.locator(".chat-book-offer a")).toHaveAttribute("href", "/book/?topic=A+data+science+role");
+});
+
+test("on a laptop or tablet the chat window can be made bigger or smaller, and keeps its size", async ({ page, isMobile }) => {
+  await page.goto("");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  await page.locator("#chat-toggle").click();
+  const panel = page.locator("#chat-panel");
+  const grip = page.locator("#chat-resize");
+  if (isMobile) {
+    await expect(grip).toBeHidden();
+    return;
+  }
+  const before = (await panel.boundingBox())!;
+  // Dragging the top-left corner up and to the left makes it bigger, and the right and bottom edges stay put.
+  const g = (await grip.boundingBox())!;
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(g.x - 100, g.y - 60, { steps: 5 });
+  await page.mouse.up();
+  const bigger = (await panel.boundingBox())!;
+  expect(bigger.width).toBeGreaterThan(before.width + 80);
+  expect(bigger.height).toBeGreaterThan(before.height + 40);
+  expect(Math.abs(bigger.x + bigger.width - (before.x + before.width))).toBeLessThan(2);
+  // The arrow keys make it smaller, and the size comes back on the next page.
+  await grip.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  const smaller = (await panel.boundingBox())!;
+  expect(smaller.width).toBeLessThan(bigger.width);
+  expect(smaller.height).toBeLessThan(bigger.height);
+  await page.goto("about/");
+  await page.locator("#chat-toggle").click();
+  expect(Math.round((await panel.boundingBox())!.width)).toBe(Math.round(smaller.width));
+  // A double-click puts it back to the normal size.
+  await grip.dblclick();
+  expect(Math.round((await panel.boundingBox())!.width)).toBe(Math.round(before.width));
 });
 
 test("the chat window speaks the page's language and keeps the conversation between pages", async ({ page }) => {

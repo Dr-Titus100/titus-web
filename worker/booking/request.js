@@ -236,6 +236,9 @@ const W = {
     topic: "Topic", guests: "Others joining", comments: "Comments",
     join: (p, link) => `Join on ${p}: ${link}`,
     cancel: (link) => `To cancel, open ${link}`,
+    optOut: "Can't come? Answer No to this invitation, and Titus will see it.",
+    linkSubject: (w) => `Your meeting with Titus on ${w} (Boise time)`,
+    linkText: (name, w, link) => `Hi ${name},\n\nYour meeting on ${w}, Boise time, is confirmed, and Google has sent the invitation to you and the people you added.\n\nOnly you get this link. If you need to cancel the meeting for everyone, open ${link}\n\nTitus Nyarko Nde`,
     cancelTitle: "Cancel your meeting with Titus",
     cancelAsk: (w) => `Your meeting is on ${w}, Boise time.`,
     cancelButton: "Cancel the meeting",
@@ -251,6 +254,9 @@ const W = {
     topic: "Tema", guests: "Otras personas", comments: "Comentarios",
     join: (p, link) => `Únete en ${p}: ${link}`,
     cancel: (link) => `Para cancelar, abre ${link}`,
+    optOut: "¿No puedes venir? Responde No a esta invitación y Titus lo verá.",
+    linkSubject: (w) => `Tu reunión con Titus el ${w} (hora de Boise)`,
+    linkText: (name, w, link) => `Hola, ${name}:\n\nTu reunión del ${w}, hora de Boise, está confirmada, y Google envió la invitación a ti y a las personas que añadiste.\n\nSolo tú recibes este enlace. Si necesitas cancelar la reunión para todos, abre ${link}\n\nTitus Nyarko Nde`,
     cancelTitle: "Cancelar tu reunión con Titus",
     cancelAsk: (w) => `Tu reunión es el ${w}, hora de Boise.`,
     cancelButton: "Cancelar la reunión",
@@ -266,6 +272,9 @@ const W = {
     topic: "Sujet", guests: "Autres participants", comments: "Commentaires",
     join: (p, link) => `Rejoindre sur ${p} : ${link}`,
     cancel: (link) => `Pour annuler, ouvrez ${link}`,
+    optOut: "Vous ne pouvez pas venir ? Répondez Non à cette invitation, et Titus le verra.",
+    linkSubject: (w) => `Votre réunion avec Titus le ${w} (heure de Boise)`,
+    linkText: (name, w, link) => `Bonjour ${name},\n\nVotre réunion du ${w}, heure de Boise, est confirmée, et Google a envoyé l’invitation à vous et aux personnes que vous avez ajoutées.\n\nVous seul recevez ce lien. Si vous devez annuler la réunion pour tout le monde, ouvrez ${link}\n\nTitus Nyarko Nde`,
     cancelTitle: "Annuler votre réunion avec Titus",
     cancelAsk: (w) => `Votre réunion a lieu le ${w}, heure de Boise.`,
     cancelButton: "Annuler la réunion",
@@ -388,13 +397,16 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
   const w = W[lang];
   const joinLink = b.platform === "zoom" ? env.ZOOM_LINK : b.platform === "teams" ? env.TEAMS_LINK : "";
   const cancelLink = `${url.origin}/api/booking/cancel?id=${b.id}&t=${cancelToken}`;
+  // Everyone invited sees the description. With guests invited, the cancel link goes to the visitor alone in
+  // a separate email, and the description tells guests to answer No if they can't come.
+  const invited = savedGuests(b.guests).map((g) => g.email).filter(Boolean);
   const description = [
     `${w.topic}: ${b.topic}`,
     ...(b.guests ? [`${w.guests}: ${guestLine(savedGuests(b.guests), false)}`] : []),
     ...(b.comments ? [`${w.comments}: ${b.comments}`] : []),
     "",
     ...(joinLink ? [w.join(platformName(b.platform), joinLink), ""] : []),
-    w.cancel(cancelLink),
+    invited.length ? w.optOut : w.cancel(cancelLink),
   ].join("\n");
   try {
     await createEvent(env, {
@@ -404,19 +416,27 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
       start: b.start_at,
       end: b.end_at,
       attendee: b.email,
-      guests: savedGuests(b.guests).map((g) => g.email).filter(Boolean),
+      guests: invited,
       meet: b.platform === "meet",
       requestId: `booking-${b.id}`,
       location: joinLink || undefined,
     }, fetcher);
     forgetBusy();
-    return page("Booking approved", `<p>Approved. Google is emailing the invitation to ${esc([b.email, ...savedGuests(b.guests).map((g) => g.email).filter(Boolean)].join(", "))}, and the meeting is in your calendar.</p>${details(b)}`);
   } catch (err) {
     // Put it back, so Titus can try again.
     await d1.prepare("UPDATE bookings SET status = 'pending', cancel_hash = NULL, decided_at = NULL WHERE id = ?").bind(b.id).run();
     console.error("booking approve failed", err && err.message);
     const why = err instanceof GoogleAuthError ? "The Google sign-in has expired. docs/booking-setup.md explains how to renew it." : "Google didn't add the meeting.";
     return page("Booking not approved yet", `<p>${esc(why)} The booking is still waiting. Try again in a minute.</p>`, "en", 502);
+  }
+  const done = `<p>Approved. Google is emailing the invitation to ${esc([b.email, ...invited].join(", "))}, and the meeting is in your calendar.</p>`;
+  if (!invited.length) return page("Booking approved", `${done}${details(b)}`);
+  try {
+    await sendGmail(env, { to: b.email, subject: w.linkSubject(when(b.start_at, lang)), text: w.linkText(b.name, when(b.start_at, lang), cancelLink) }, fetcher);
+    return page("Booking approved", `${done}<p>${esc(b.email)} also has the cancel link by email from your Gmail. The guests can only answer No.</p>${details(b)}`);
+  } catch (err) {
+    console.error("booking cancel-link email failed", err && err.message);
+    return page("Booking approved", `${done}<p>The email with the cancel link didn't reach ${esc(b.email)}, so please send it to them yourself. Only they should get it:</p><p><a href="${esc(cancelLink)}">${esc(cancelLink)}</a></p>${details(b)}`);
   }
 }
 

@@ -221,6 +221,29 @@ test("guests with an email get the invitation too, and Titus sees every guest's 
   // The invitation names the guests without their addresses.
   assert.match(body.description, /Others joining: Kofi Owusu, Efua Boateng, Ama again/);
   assert.doesNotMatch(body.description, /kofi@example\.com/);
+  // Guests can only answer No. The cancel link goes to the visitor alone, from Titus's Gmail.
+  assert.doesNotMatch(body.description, /cancel/i);
+  assert.match(body.description, /Answer No to this invitation/);
+  assert.equal(s.google.mails.length, 1);
+  assert.equal(s.google.mails[0].to, good().email.toLowerCase());
+  assert.match(s.google.mails[0].text, /Only you get this link/);
+  const cancelLink = s.google.mails[0].text.match(/https:\/\/\S+\/api\/booking\/cancel\S+/)[0];
+  const cl = new URL(cancelLink);
+  const confirm = await s.visit(cancel, cl.pathname + cl.search);
+  assert.equal(confirm.status, 200);
+  assert.match(await confirm.text(), /Cancel the meeting/);
+});
+
+test("with guests, a cancel-link email that Gmail can't send shows Titus the link to send himself", async () => {
+  const s = setup();
+  s.google.gmailStatus = 403;
+  await s.ask(good({ guests: [{ name: "Kofi Owusu", email: "kofi@example.com" }] }));
+  const link = linkFrom(s.sent[0].text, "decide");
+  const page = await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
+  const text = await page.text();
+  assert.match(text, /Approved/);
+  assert.match(text, /send it to them yourself/);
+  assert.match(text, /\/api\/booking\/cancel\?id=/);
 });
 
 test("guest lists that are too long or have a bad email are refused", async () => {

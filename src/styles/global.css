@@ -455,6 +455,10 @@ main:has(> section.section-soft:last-of-type) + .footer { --footer-wash: var(--b
 .chat.is-open .chat-icon-close { display: block; }
 .chat-panel { position: absolute; right: 0; bottom: 68px; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--bg-raised); color: var(--ink); border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.24); overflow: hidden; animation: resultsIn 0.25s var(--ease); }
 .chat-panel[hidden] { display: none; }
+/* The resize grip in the window's top-left corner, on laptops and tablets. */
+.chat-resize { position: absolute; top: 0; left: 0; z-index: 2; width: 22px; height: 22px; padding: 0; border: 0; border-top-left-radius: var(--radius); background: transparent; color: var(--ink-soft); cursor: nwse-resize; touch-action: none; display: grid; place-items: center; }
+.chat-resize:hover, .chat-resize:focus-visible { color: var(--link); }
+.chat.is-resizing, .chat.is-resizing * { user-select: none; }
 .chat-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line-soft); }
 .chat-head h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 .chat-close, .chat-restart { border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; border-radius: 8px; padding: 6px; font: inherit; font-size: 13px; }
@@ -480,7 +484,8 @@ main:has(> section.section-soft:last-of-type) + .footer { --footer-wash: var(--b
 .chat-rate button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chat-offer-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
 .chat-offer-buttons .chat-yes { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.chat-offer-buttons a { display: inline-block; border: 1px solid var(--line); border-radius: 980px; padding: 6px 12px; font-size: 13px; text-decoration: none; }
+.chat-book-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 6px; }
+.chat-book-buttons .btn { white-space: normal; text-align: center; }
 /* The booking form inside the chat window takes the place of the conversation until the visitor goes back. */
 .chat-log[hidden], .chat-form[hidden], .chat-notice[hidden], .chat-book[hidden] { display: none; }
 .chat-book { flex: 1; overflow-y: auto; padding: 12px 14px 16px; overscroll-behavior: contain; }
@@ -506,6 +511,7 @@ main:has(> section.section-soft:last-of-type) + .footer { --footer-wash: var(--b
 .chat-notice { margin: 0; padding: 0 14px 10px; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
 .chat-notice a { color: var(--link); }
 @media (max-width: 520px) {
+  .chat-resize { display: none; }
   .chat-panel { position: fixed; left: 8px; right: 8px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px); width: auto; height: min(560px, calc(100dvh - 140px)); }
 }
 @media (prefers-reduced-motion: reduce) {
