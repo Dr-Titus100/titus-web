@@ -46,7 +46,22 @@ You land on an overview page. The left-hand menu now shows **Branding**, **Audie
 7. Click **Update** at the bottom of the panel. The panel closes, and the three permissions show on the page, some of them under "Your sensitive scopes".
 8. Click **Save** at the bottom of the page.
 
-### 2c. Publish the app
+### 2c. Fill in the Branding page
+
+Google keeps the **Publish app** button grey until the Branding page has these details.
+
+1. Click **Branding** in the left-hand menu.
+2. App name and User support email are already filled in from 2a.
+3. Leave **App logo** empty. A logo makes Google review the app before it can go live.
+4. Under **App domain**, fill in:
+   - App home page: `https://titusnyarkonde.com`
+   - App privacy policy link: `https://titusnyarkonde.com/privacy/`
+   - App terms of service link: `https://titusnyarkonde.com/terms/`
+5. Under **Authorized domains**, click **Add domain** and type `titusnyarkonde.com`.
+6. Under **Developer contact information**, make sure your Gmail address is there.
+7. Click **Save** at the bottom of the page.
+
+### 2d. Publish the app
 
 1. Click **Audience** in the left-hand menu. The publishing status reads **Testing**.
 2. Click **Publish app**, then **Confirm**. The dialog may say the app needs verification. You can skip that, because verification is only for apps that other people sign in to.
