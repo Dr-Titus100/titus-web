@@ -88,9 +88,9 @@ async function calendarCall(env, url, init, fetcher) {
   return res;
 }
 
-// Adds an approved meeting to Titus's Gmail calendar with the visitor as a guest. sendUpdates=all makes
-// Google email the invitation, so the visitor gets it from Google and Titus has it in his calendar.
-//   event: { id, summary, description, start, end (ms), attendee (email), meet (true for a new Meet link), location }
+// Adds an approved meeting to Titus's Gmail calendar with the visitor and their guests invited. sendUpdates=all
+// makes Google email the invitation, so they get it from Google and Titus has it in his calendar.
+//   event: { id, summary, description, start, end (ms), attendee (email), guests (more emails), meet (true for a new Meet link), location }
 // The id is chosen by the caller (lowercase letters a to v and digits), so a retry can't make a second event.
 // If Google already has an event with that id, an earlier try added it, and this brings its description up to date.
 // Returns { id, meetLink }.
@@ -101,7 +101,7 @@ export async function createEvent(env, event, fetcher = fetch) {
     description: event.description,
     start: { dateTime: new Date(event.start).toISOString() },
     end: { dateTime: new Date(event.end).toISOString() },
-    attendees: [{ email: event.attendee }],
+    attendees: [event.attendee, ...(event.guests || [])].map((email) => ({ email })),
     // Guests can't add more guests or see who else is invited.
     guestsCanInviteOthers: false,
     guestsCanSeeOtherGuests: false,

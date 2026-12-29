@@ -106,7 +106,7 @@ function setup({ env = {}, google = fakeGoogle(), turnstileOk = true } = {}) {
 
 const good = (extra = {}) => ({
   start: iso(boise(2027, 1, 7, 10)), length: 30, platform: "zoom", name: "Ama Mensah", email: "Ama@Example.com",
-  topic: "Data science roles", guests: "", comments: "", lang: "en", token: "x", ...extra,
+  topic: "Data science roles", guests: [], comments: "", lang: "en", token: "x", ...extra,
 });
 const linkFrom = (text, kind) => new URL(text.match(new RegExp(`https://example\\.com/api/booking/${kind}\\?[^\\s]+`))[0]);
 
@@ -178,7 +178,7 @@ test("the approval page shows the request and changes nothing until Titus clicks
 
 test("approving adds the meeting to Google with the visitor as a guest and the Zoom link", async () => {
   const s = setup();
-  await s.ask(good({ comments: "Bring the slides", guests: "Kofi" }));
+  await s.ask(good({ comments: "Bring the slides", guests: [{ name: "Kofi Owusu", email: "" }] }));
   const link = linkFrom(s.sent[0].text, "decide");
   const res = await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
   assert.equal(res.status, 200);
@@ -189,7 +189,7 @@ test("approving adds the meeting to Google with the visitor as a guest and the Z
   assert.equal(body.location, "https://zoom.example/j/1");
   assert.equal(body.conferenceData, undefined);
   assert.match(body.description, /Join on Zoom: https:\/\/zoom\.example\/j\/1/);
-  assert.match(body.description, /Others joining: Kofi/);
+  assert.match(body.description, /Others joining: Kofi Owusu/);
   assert.match(body.description, /To cancel, open https:\/\/example\.com\/api\/booking\/cancel\?id=1&t=[0-9a-f]{64}/);
   const row = s.d1.sql.prepare("SELECT status, event_id FROM bookings").get();
   assert.equal(row.status, "approved");
@@ -199,6 +199,69 @@ test("approving adds the meeting to Google with the visitor as a guest and the Z
   // A second click changes nothing.
   await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
   assert.equal(s.google.calls.filter((c) => c.url.includes("/events") && c.init.method === "POST").length, 1);
+});
+
+test("guests with an email get the invitation too, and Titus sees every guest's details", async () => {
+  const s = setup();
+  const res = await s.ask(good({ guests: [
+    { name: "Kofi Owusu", email: "Kofi@Example.com" },
+    { name: "Efua Boateng", email: "" },
+    { name: "Ama again", email: "ama@example.com" },
+  ] }));
+  assert.equal(res.status, 201);
+  // Titus's email lists the addresses, so he knows who would be invited.
+  assert.match(s.sent[0].text, /Others joining: Kofi Owusu \(kofi@example\.com\), Efua Boateng, Ama again/);
+  const link = linkFrom(s.sent[0].text, "decide");
+  const page = await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
+  assert.match(await page.text(), /ama@example\.com, kofi@example\.com/);
+  const body = JSON.parse(s.google.calls.find((c) => c.url.includes("/events") && c.init.method === "POST").init.body);
+  // The visitor's own address isn't added twice, and a guest without an email isn't invited.
+  assert.deepEqual(body.attendees, [{ email: "ama@example.com" }, { email: "kofi@example.com" }]);
+  assert.equal(body.guestsCanSeeOtherGuests, false);
+  // The invitation names the guests without their addresses.
+  assert.match(body.description, /Others joining: Kofi Owusu, Efua Boateng, Ama again/);
+  assert.doesNotMatch(body.description, /kofi@example\.com/);
+  // Guests can only answer No. The cancel link goes to the visitor alone, from Titus's Gmail.
+  assert.doesNotMatch(body.description, /cancel/i);
+  assert.match(body.description, /Answer No to this invitation/);
+  assert.equal(s.google.mails.length, 1);
+  assert.equal(s.google.mails[0].to, good().email.toLowerCase());
+  assert.match(s.google.mails[0].text, /Only you get this link/);
+  const cancelLink = s.google.mails[0].text.match(/https:\/\/\S+\/api\/booking\/cancel\S+/)[0];
+  const cl = new URL(cancelLink);
+  const confirm = await s.visit(cancel, cl.pathname + cl.search);
+  assert.equal(confirm.status, 200);
+  assert.match(await confirm.text(), /Cancel the meeting/);
+});
+
+test("with guests, a cancel-link email that Gmail can't send shows Titus the link to send himself", async () => {
+  const s = setup();
+  s.google.gmailStatus = 403;
+  await s.ask(good({ guests: [{ name: "Kofi Owusu", email: "kofi@example.com" }] }));
+  const link = linkFrom(s.sent[0].text, "decide");
+  const page = await s.visit(decide, "/api/booking/decide", { id: link.searchParams.get("id"), t: link.searchParams.get("t"), action: "approve" });
+  const text = await page.text();
+  assert.match(text, /Approved/);
+  assert.match(text, /send it to them yourself/);
+  assert.match(text, /\/api\/booking\/cancel\?id=/);
+});
+
+test("guest lists that are too long or have a bad email are refused", async () => {
+  const s = setup();
+  const six = Array.from({ length: 6 }, (_, i) => ({ name: `Guest ${i}`, email: "" }));
+  assert.equal((await s.ask(good({ guests: six }))).status, 400);
+  assert.equal((await s.ask(good({ guests: [{ name: "Kofi", email: "not-an-email" }] }))).status, 400);
+  assert.equal((await s.ask(good({ guests: [{ name: "", email: "kofi@example.com" }] }))).status, 400);
+  assert.equal((await s.ask(good({ guests: "Kofi" }))).status, 400);
+  // Nothing was saved, so Titus got no approval email.
+  assert.equal(s.sent.length, 0);
+});
+
+test("a booking saved before guests had emails still shows its plain guest text", async () => {
+  const { savedGuests } = await import("../booking/request.js");
+  assert.deepEqual(savedGuests("Kofi and Efua"), [{ name: "Kofi and Efua", email: "" }]);
+  assert.deepEqual(savedGuests(null), []);
+  assert.deepEqual(savedGuests('[{"name":"Kofi","email":"k@example.com"}]'), [{ name: "Kofi", email: "k@example.com" }]);
 });
 
 test("a Google Meet booking asks Google for a new Meet link, in the visitor's language", async () => {

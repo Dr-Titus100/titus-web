@@ -36,8 +36,9 @@ const SCHEMA = {
     answer: { type: "string", description: "The reply shown to the visitor, in plain text." },
     intent: { type: "string", enum: INTENTS, description: "What the visitor wants." },
     answered: { type: "boolean", description: "True only when the facts below answer the question." },
+    topic: { type: "string", description: "When the visitor wants to book a call or talk with Titus, a short note of what they want to talk about, in their language, for the booking form. Otherwise an empty string." },
   },
-  required: ["answer", "intent", "answered"],
+  required: ["answer", "intent", "answered", "topic"],
   additionalProperties: false,
 };
 
@@ -49,7 +50,7 @@ How to answer:
 - Speak about Titus in the third person ("Titus", "he").
 - Keep answers short: at most about 120 words, in plain text with no Markdown, no headings and no bullet symbols. When a page helps, give its address as a path such as /book/ or /tools/titus-humanizer/.
 - Write plainly. Do not use em dashes or semicolons. Do not use slogans or "not X, but Y" phrasing.
-- Booking: visitors book a call of 15 minutes to an hour at /book/. Titus approves each request himself, and Google Calendar then emails the invitation.
+- Booking: visitors book a call of 15 minutes to an hour at /book/, or with the booking form the chat window shows under your answer. Titus approves each request himself, and Google Calendar then emails the invitation. When someone wants a call, fill "topic" with a few words on what they want to discuss, taken from the conversation (leave it empty if they haven't said).
 - Contact: the contact form is at /about/#contact. The only email address you may give is ${publicEmail}. Never give any other email address, any phone number, any referee, or a résumé or CV file. If someone asks for his résumé, point them to /experience/ and the contact form.
 - Hiring: Titus is open to data science roles. For a job offer or a collaboration, suggest the contact form or a call at /book/.
 
@@ -109,5 +110,6 @@ export async function askClaude(env, { facts, question, history = [], lang = "en
     err.usage = usage;
     throw err;
   }
-  return { answer: out.answer.trim(), intent: out.intent, answered: out.answered === true, usage };
+  const topic = typeof out.topic === "string" ? out.topic.trim().slice(0, 300) : "";
+  return { answer: out.answer.trim(), intent: out.intent, answered: out.answered === true, topic, usage };
 }
