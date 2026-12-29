@@ -9,18 +9,41 @@ are made in the same D1 database as the comments and bookings.
 
 ## 1. Create an Anthropic API key
 
-1. Sign in to the Claude Console at https://platform.claude.com with the account that will pay for the answers.
-2. Open **Billing** and add credit. $10 covers a month at the site's limit. Leave automatic top-up off if you
-   want no charges you haven't approved.
-3. Open **Limits** and set a monthly spending limit, such as $10. The site stops calling Claude at $10 a month on
-   its own, and this limit is a second safeguard in case anything goes wrong.
-4. Open **API keys**, click **Create key**, name it `titusnyarkonde.com chatbot` and copy the key. It starts with
-   `sk-ant-`. You can see it only once.
+The Claude Console is separate from a Claude Pro or Max plan, and a subscription doesn't pay for API use. You can
+sign in with the same email as your Claude account or a different one.
+
+### Pay for the answers
+
+The API runs on prepaid credits. There is no monthly bill: you pay when you buy credits, and each answer
+takes a small amount from the balance (about $0.001 an answer). Credits expire one year after you buy them,
+and Anthropic doesn't refund them.
+
+1. Sign in to the Claude Console at https://platform.claude.com.
+2. Open **Billing** and click **Buy credits**. $5 is the minimum and $10 covers a full month at the site's limit.
+   The charge happens once, when you click **Buy credits**, and the credits are ready straight away.
+3. Choose how top-ups work:
+   - **Auto-reload on.** Anthropic charges your payment method again, with no further approval, each time the
+     balance falls to the amount in **When balance reaches**, and tops it back up to **Top up to**. Small
+     numbers keep each charge small. For example, $2 and $7 mean a charge of about $5 only after the chatbot has
+     used that much. A quiet month has no charge at all.
+   - **Auto-reload off.** Nothing is charged until you buy more credits yourself. When the balance runs out, the
+     fixed answers take over until you top up.
+4. Open **Limits** and set a monthly spending limit, such as $10. The site already stops calling Claude at $10 a
+   month on its own, and this limit is a second safeguard.
+
+### Get the key
+
+1. Click **Get API key** at the top right of the Console home page.
+2. The **Connect to the Claude API** box asks "Where does your code run?". Choose **Somewhere else** (Use an API
+   key). The other three choices don't make a key, and the Worker needs one.
+3. Name the key `titus-web chatbot` and create it.
+4. Copy the key straight away. It starts with `sk-ant-`, and the Console shows it only once. If you lose it,
+   create a new one and delete the old one.
 
 ## 2. Add it to Cloudflare
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, then **titus-web**, then **Settings**.
-2. Under **Variables and Secrets**, click **Add**, choose **Secret**, name it `ANTHROPIC_API_KEY` and paste the key.
+2. Under **Variables and Secrets**, click **Add**, choose **Secret**, name it `ANTHROPIC_API_KEY` and paste the key, without quotes or spaces.
 3. Click **Deploy**. Claude answers from then on.
 
 Optional settings, added the same way:
