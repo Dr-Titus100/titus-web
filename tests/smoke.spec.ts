@@ -1294,3 +1294,48 @@ test("the chat window speaks the page's language and keeps the conversation betw
   await expect(page.locator(".chat-you")).toHaveCount(0);
   await expect(page.locator("#chat-suggest")).toBeVisible();
 });
+
+test("the chat window drops a late answer after Start over and keeps the spam check on a reopened form", async ({ page }) => {
+  await page.goto("");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  let calls = 0;
+  await page.route("**/api/chat", async (r) => {
+    calls += 1;
+    if (calls === 1) await new Promise((done) => setTimeout(done, 800));
+    return r.fulfill({ json: { id: calls, answer: `Answer ${calls}.`, intent: "other", answered: false, offerContact: true } });
+  });
+  // This time the spam check script arrives late, after the first form is cancelled.
+  await page.unroute(/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/);
+  await page.route(/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/, async (route) => {
+    await new Promise((done) => setTimeout(done, 800));
+    return route.fulfill({ contentType: "text/javascript", body: `
+      window.turnstile = { render(_el, opts) { opts.callback("late-token"); return "w1"; }, reset() {} };
+      window[new URL(document.currentScript.src).searchParams.get("onload")]();` });
+  });
+  let message: Record<string, unknown> | null = null;
+  await page.route("**/api/chat/message", (r) => { message = r.request().postDataJSON(); return r.fulfill({ json: { ok: true } }); });
+
+  await page.locator("#chat-toggle").click();
+  await page.fill("#chat-input", "First question");
+  await page.keyboard.press("Enter");
+  await page.locator("#chat-restart").click();
+  await page.waitForTimeout(1200);
+  await expect(page.locator(".chat-you")).toHaveCount(0);
+  await expect(page.locator(".chat-bot").filter({ hasText: "Answer 1." })).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem("chat"))).toBe("[]");
+
+  await page.fill("#chat-input", "Second question");
+  await page.keyboard.press("Enter");
+  await page.locator(".chat-offer .chat-yes").click();
+  await page.locator("#chat-message-form button[type=button]").click();
+  await page.fill("#chat-input", "Third question");
+  await page.keyboard.press("Enter");
+  await page.locator(".chat-offer .chat-yes").last().click();
+  const form = page.locator("#chat-message-form");
+  await form.locator('input[name="name"]').fill("Test Visitor");
+  await form.locator('input[name="email"]').fill("visitor@example.com");
+  await page.waitForTimeout(1000);
+  await form.locator('button[type="submit"]').click();
+  await expect(page.locator(".chat-note").filter({ hasText: "on its way to Titus" })).toBeVisible();
+  expect(message).toMatchObject({ chatId: 3, token: "late-token" });
+});

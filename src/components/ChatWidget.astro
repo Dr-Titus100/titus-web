@@ -66,6 +66,9 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
     const suggest = $("chat-suggest");
     let turns: Turn[] = [];
     let busy = false;
+    // Start over bumps this and aborts the question in flight, so its late answer is dropped.
+    let round = 0;
+    let pending: AbortController | null = null;
 
     // %privacy% and %contact% become links. Everything else is set as text, never as HTML.
     const withLinks = (text: string, el: HTMLElement) => {
@@ -156,6 +159,8 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
 
     restart.addEventListener("click", () => {
+      round += 1;
+      pending?.abort();
       turns = [];
       save();
       for (const el of [...log.children]) if (el !== log.firstElementChild && el !== suggest) el.remove();
@@ -186,6 +191,8 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
       const wait = addMsg("bot", words.thinking, true);
       wait.classList.add("chat-wait");
       const controller = new AbortController();
+      pending = controller;
+      const mine = round;
       const timer = window.setTimeout(() => controller.abort(), 30000);
       try {
         if (!navigator.onLine) throw new Error("offline");
@@ -197,6 +204,7 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
         });
         const out = await res.json().catch(() => ({}));
         wait.remove();
+        if (mine !== round) return;
         if (!res.ok) {
           if (out.answer) addMsg("bot", out.answer);
           else addNote(out.error === "busy" ? words.busy : words.error);
@@ -209,9 +217,10 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
         if (turn.offer) offer(turn);
       } catch (err: any) {
         wait.remove();
-        addNote(err?.message === "offline" ? words.offline : words.error);
+        if (mine === round) addNote(err?.message === "offline" ? words.offline : words.error);
       } finally {
         window.clearTimeout(timer);
+        if (pending === controller) pending = null;
         busy = false;
         send.disabled = false;
       }
@@ -246,7 +255,22 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
       yes.addEventListener("click", () => { row.remove(); messageForm(turn); });
     };
 
-    let checkLoaded = false;
+    // Turnstile loads once. Every message form waits for it and renders into its own box if still open.
+    let checkReady: Promise<void> | null = null;
+    const loadCheck = () => {
+      const w = window as any;
+      if (w.turnstile) return Promise.resolve();
+      if (!checkReady) {
+        checkReady = new Promise<void>((resolve) => {
+          w.onChatCheckReady = () => resolve();
+          const s = document.createElement("script");
+          s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onChatCheckReady";
+          s.async = true;
+          document.body.appendChild(s);
+        });
+      }
+      return checkReady;
+    };
     const messageForm = (turn: Turn) => {
       const f = document.createElement("form");
       f.className = "chat-msg chat-bot chat-message-form";
@@ -275,7 +299,7 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
       message.maxLength = 3000;
       message.value = turn.q;
       const check = document.createElement("div");
-      check.id = "chat-check";
+      check.className = "chat-check";
       const status = document.createElement("p");
       status.className = "chat-form-status";
       status.setAttribute("role", "status");
@@ -307,17 +331,7 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
           "error-callback": () => { token = ""; },
         });
       };
-      if (sitekey) {
-        if (w.turnstile) render();
-        else if (!checkLoaded) {
-          checkLoaded = true;
-          w.onChatCheckReady = () => { if (document.getElementById("chat-check")) render(); };
-          const s = document.createElement("script");
-          s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onChatCheckReady";
-          s.async = true;
-          document.body.appendChild(s);
-        }
-      }
+      if (sitekey) loadCheck().then(() => { if (check.isConnected) render(); });
 
       cancel.addEventListener("click", () => { f.remove(); addNote(words.noThanks); input.focus(); });
       f.addEventListener("submit", async (e) => {
