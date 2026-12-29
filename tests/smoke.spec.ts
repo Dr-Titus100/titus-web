@@ -1250,6 +1250,7 @@ test("the chat window answers, links site pages and offers to message Titus", as
   await expect(page.locator("#chat-panel")).toBeVisible();
   await expect(page.locator("#chat-input")).toBeFocused();
   await expect(page.locator("#chat-notice a")).toHaveAttribute("href", /\/privacy\/#chatbot$/);
+  await expect(page.locator("#chat-log")).toContainText("Hi, I am Kojo.");
 
   await page.locator("#chat-suggest button").nth(1).click();
   const answer = page.locator(".chat-bot").filter({ hasText: "Calls last up to an hour" });
