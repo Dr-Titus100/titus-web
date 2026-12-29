@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { chat, chatMessage, redact, offLimits, forgetChatSchema, HOURLY_MAX } from "../chat/index.js";
+import { chat, chatMessage, redact, offLimits, forgetChatSchema, HOURLY_MAX, RESERVE_USD } from "../chat/index.js";
 import { backupAnswer, ENTRIES, REPLIES, normalize } from "../chat/backup.js";
 import { costOf, MODEL } from "../chat/claude.js";
 import { publicEmail } from "../chat/site.js";
@@ -184,6 +184,30 @@ test("once the month's spending reaches the limit, the backup answers and Claude
   // Last month's spending doesn't count.
   const next = await ask(ctx, { question: "What is titus-humanizer?" }, { fetcher: claude.fetcher, now: () => Date.parse("2027-02-01T00:00:01Z") });
   assert.equal(next.body.source, "claude");
+});
+
+test("questions that arrive together can't take the month past the limit", async () => {
+  const ctx = setup();
+  ctx.d1.sql.exec("CREATE TABLE IF NOT EXISTS chat_spend (month TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0)");
+  ctx.d1.sql.prepare("INSERT INTO chat_spend (month, usd, calls) VALUES ('2027-01', ?, 1)").run(10 - RESERVE_USD * 1.5);
+  const claude = fakeClaude();
+  // Claude takes a moment, so all three questions are waiting on it at once.
+  const slow = async (...args) => { await new Promise((r) => setTimeout(r, 50)); return claude.fetcher(...args); };
+  const results = await Promise.all([1, 2, 3].map(() => ask(ctx, { question: "Who is Titus?" }, { fetcher: slow })));
+  assert.equal(claude.calls.length, 1, "only one reserve fits under the limit");
+  assert.deepEqual(results.map((r) => r.body.source).sort(), ["backup", "backup", "claude"]);
+  const usd = ctx.d1.sql.prepare("SELECT usd FROM chat_spend").get().usd;
+  assert.ok(Math.abs(usd - (10 - RESERVE_USD * 1.5 + costOf(claude.usage))) < 1e-9, "the reserve is swapped for the real cost");
+});
+
+test("a fact sheet that can't be read falls back to the fixed answers", async () => {
+  const ctx = setup();
+  const claude = fakeClaude();
+  const r = await ask(ctx, { question: "How do I book a call?" }, { fetcher: claude.fetcher, loadFacts: async () => { throw new Error("assets down"); } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.source, "backup");
+  assert.equal(claude.calls.length, 0);
+  assert.equal(ctx.d1.sql.prepare("SELECT error FROM chat_log").get().error, "no-facts");
 });
 
 test("when Claude fails or refuses, the backup answers", async () => {

@@ -116,14 +116,21 @@ async function countQuestion(d1, env, ipAddress, now, ctx) {
 }
 
 const monthOf = (now) => new Date(now).toISOString().slice(0, 7);
-async function spentThisMonth(d1, now) {
-  const row = await d1.prepare("SELECT usd FROM chat_spend WHERE month = ?").bind(monthOf(now)).first();
-  return row ? Number(row.usd) : 0;
+// Before each call, RESERVE_USD is added to the month's spending in one statement, only if that keeps it within
+// the limit. So questions that arrive at the same moment can't all pass a check on the same balance. The reserve
+// is more than one answer can cost (about $0.004 with a full prompt and a long reply). After the call, settle()
+// swaps it for what the answer cost.
+export const RESERVE_USD = 0.01;
+async function reserve(d1, now, limit) {
+  const row = await d1.prepare(
+    `INSERT INTO chat_spend (month, usd, calls) SELECT ?1, ?2, 1 WHERE ?2 <= ?3
+     ON CONFLICT (month) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1 WHERE usd + excluded.usd <= ?3
+     RETURNING usd`,
+  ).bind(monthOf(now), RESERVE_USD, limit).first();
+  return Boolean(row);
 }
-async function addSpend(d1, now, usd) {
-  await d1.prepare(
-    "INSERT INTO chat_spend (month, usd, calls) VALUES (?, ?, 1) ON CONFLICT (month) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1",
-  ).bind(monthOf(now), usd).run();
+async function settle(d1, now, cost) {
+  await d1.prepare("UPDATE chat_spend SET usd = MAX(0, usd + ?) WHERE month = ?").bind(cost - RESERVE_USD, monthOf(now)).run();
 }
 const monthlyLimit = (env) => {
   const n = Number(env.CHAT_MONTHLY_USD);
@@ -184,8 +191,11 @@ export async function chat(request, url, env, ctx, helpers, deps = {}) {
   } else {
     let facts = null;
     if (!env.ANTHROPIC_API_KEY) error = "no-key";
-    else if ((await spentThisMonth(d1, now)) >= monthlyLimit(env)) error = "monthly-limit";
-    else if (!(facts = await (deps.loadFacts || loadFacts)(env, url.origin))) error = "no-facts";
+    else {
+      try { facts = await (deps.loadFacts || loadFacts)(env, url.origin); } catch (err) { console.error("chat: fact sheet failed", err && err.message); }
+      if (!facts) error = "no-facts";
+      else if (!(await reserve(d1, now, monthlyLimit(env)))) error = "monthly-limit";
+    }
     if (!error) {
       try {
         reply = await askClaude(env, { facts, question: asked, history, lang }, deps.fetcher);
@@ -196,6 +206,7 @@ export async function chat(request, url, env, ctx, helpers, deps = {}) {
         error = String((err && (err.status ? `api-${err.status}` : err.message)) || "failed").slice(0, 120);
         console.error("chat: Claude failed", error);
       }
+      await settle(d1, now, costOf(usage));
     }
     if (!reply) {
       reply = backupAnswer(asked, lang);
@@ -203,7 +214,6 @@ export async function chat(request, url, env, ctx, helpers, deps = {}) {
     }
   }
   const cost = costOf(usage);
-  if (cost > 0) await addSpend(d1, now, cost);
 
   const answer = clean(reply.answer, 2000);
   const intent = INTENTS.includes(reply.intent) ? reply.intent : "off_topic";
