@@ -31,6 +31,7 @@ const pages = [
   "book/",
   "site-map/",
   "admin/comments/",
+  "admin/chats/",
 ];
 
 // The pages that also exist in Spanish and French.
@@ -1338,4 +1339,93 @@ test("the chat window drops a late answer after Start over and keeps the spam ch
   await form.locator('button[type="submit"]').click();
   await expect(page.locator(".chat-note").filter({ hasText: "on its way to Titus" })).toBeVisible();
   expect(message).toMatchObject({ chatId: 3, token: "late-token" });
+});
+
+test("a visitor can mark a chat answer helpful, and the mark stays between pages", async ({ page }) => {
+  await page.goto("");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  const marks: Record<string, unknown>[] = [];
+  await page.route("**/api/chat", (r) => r.fulfill({ json: { id: 11, feedbackKey: "a".repeat(32), answer: "Titus is a data scientist.", intent: "about", answered: true, offerContact: false, source: "claude" } }));
+  await page.route("**/api/chat/feedback", (r) => { marks.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true } }); });
+  await page.locator("#chat-toggle").click();
+  await page.fill("#chat-input", "What does Titus do?");
+  await page.keyboard.press("Enter");
+  const rate = page.locator(".chat-rate");
+  await expect(rate).toHaveAttribute("aria-label", "Was this helpful?");
+  const yes = rate.getByRole("button", { name: "Yes" });
+  const no = rate.getByRole("button", { name: "No" });
+  await expect(yes).toHaveAttribute("aria-pressed", "false");
+  await yes.click();
+  await expect(yes).toHaveAttribute("aria-pressed", "true");
+  await expect(rate.locator(".chat-rate-note")).toHaveText("Thanks. Titus will see this.");
+  await no.click();
+  await expect(no).toHaveAttribute("aria-pressed", "true");
+  await expect(yes).toHaveAttribute("aria-pressed", "false");
+  expect(marks).toEqual([{ id: 11, key: "a".repeat(32), helpful: true }, { id: 11, key: "a".repeat(32), helpful: false }]);
+
+  await page.goto("about/");
+  await page.locator("#chat-toggle").click();
+  await expect(page.locator(".chat-rate").getByRole("button", { name: "No" })).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".chat-rate").getByRole("button", { name: "No" }).click();
+  await expect(page.locator(".chat-rate").getByRole("button", { name: "No" })).toHaveAttribute("aria-pressed", "false");
+  expect(marks[2]).toEqual({ id: 11, key: "a".repeat(32), helpful: null });
+});
+
+test("the chatbot review page lists, filters, exports and deletes saved questions", async ({ page }) => {
+  let rows = [
+    { id: 2, created: "2026-12-29T10:00:00.000Z", lang: "es", page: "/es/", question: "¿Cuánto cobras?", answer: "No hablo de salarios.", intent: "off_topic", answered: 0, source: "rules", helpful: 0, contacted: 0, cost: 0, error: null },
+    { id: 1, created: "2026-12-29T09:00:00.000Z", lang: "en", page: "/book/", question: "How do I book a call?", answer: "Use /book/.", intent: "booking", answered: 1, source: "claude", helpful: 1, contacted: 0, cost: 0.0008, error: null },
+  ];
+  const gets: string[] = [];
+  const deletes: number[][] = [];
+  await page.route("**/api/chat/admin**", (route) => {
+    const req = route.request();
+    if (req.headers()["authorization"] !== "Bearer right-token") return route.fulfill({ status: 401, json: { error: "token" } });
+    const url = new URL(req.url());
+    if (req.method() === "POST") {
+      const ids = req.postDataJSON().ids as number[];
+      deletes.push(ids);
+      rows = rows.filter((r) => !ids.includes(r.id));
+      return route.fulfill({ json: { deleted: ids.length } });
+    }
+    if (url.searchParams.get("format") === "csv") {
+      return route.fulfill({ body: "id,question\r\n1,How do I book a call?\r\n", headers: { "Content-Type": "text/csv", "Content-Disposition": 'attachment; filename="chatbot-2026-12-29.csv"' } });
+    }
+    gets.push(url.search);
+    const shown = url.searchParams.get("show") === "unhelpful" ? rows.filter((r) => r.helpful === 0) : rows;
+    return route.fulfill({ json: { rows: shown, next: null, total: shown.length, counts: { all_rows: rows.length, unanswered: 1, unhelpful: 1, helpful: 1, contacted: 0 }, spend: { month: "2026-12", usd: 0.42, calls: 120, limit: 10 }, intents: { booking: "Booking", off_topic: "Off-topic or abuse" } } });
+  });
+  await page.goto("admin/chats/");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+  await page.fill("#chat-token", "wrong-token");
+  await page.click("#chat-login button[type=submit]");
+  await expect(page.locator("#chat-status")).toHaveText("That token doesn't match the one on the Worker.");
+  await expect(page.locator("#chat-view")).toBeHidden();
+  await page.fill("#chat-token", "right-token");
+  await page.click("#chat-login button[type=submit]");
+  await expect(page.locator("#chat-list .mod-item")).toHaveCount(2);
+  await expect(page.locator("#chat-sum")).toContainText("$0.42 of the $10.00 limit on 120 answers");
+  await expect(page.locator("#chat-list .mod-item").first()).toContainText("Not helpful");
+  await expect(page.locator("#chat-list .mod-item").first()).toContainText("Topic it never discusses");
+  await expect(page.locator("#chat-intent option")).toHaveCount(3);
+
+  await page.selectOption("#chat-show", "unhelpful");
+  await page.locator("#chat-filters button[type=submit]").click();
+  await expect(page.locator("#chat-list .mod-item")).toHaveCount(1);
+  expect(gets.at(-1)).toBe("?show=unhelpful");
+
+  const download = page.waitForEvent("download");
+  await page.click("#chat-csv");
+  expect((await download).suggestedFilename()).toBe("chatbot-2026-12-29.csv");
+
+  await page.locator("#chat-list input[type=checkbox]").first().check();
+  const del = page.locator("#chat-delete");
+  await expect(del).toHaveText("Delete selected (1)");
+  await del.click();
+  await expect(del).toHaveText("Delete 1 for good");
+  expect(deletes).toEqual([]);
+  await del.click();
+  await expect(page.locator("#chat-status")).toHaveText("Deleted 1.");
+  expect(deletes).toEqual([[2]]);
+  await expect(page.locator("#chat-empty")).toBeVisible();
 });

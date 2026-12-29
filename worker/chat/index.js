@@ -2,6 +2,9 @@
 //
 //   POST /api/chat           { question, lang, page, history } -> { id, answer, intent, answered, offerContact, source }
 //   POST /api/chat/message   { name, email, message, lang, chatId, token } sends Titus the visitor's message by email
+//   POST /api/chat/feedback  { id, key, helpful } saves the visitor's mark on one answer: true (helpful), false (not
+//                            helpful) or null (no mark). key is the feedbackKey that came with the answer.
+//   GET/POST /api/chat/admin Titus's review page (see admin.js)
 //
 // How a question is answered, in order:
 //   1. Questions on the topics the chatbot never discusses (salary, visas and immigration, LGBTQI+ topics,
@@ -85,7 +88,9 @@ async function chatDb(env, helpers) {
       cache_write_tokens INTEGER NOT NULL DEFAULT 0,
       cost_usd REAL NOT NULL DEFAULT 0,
       error TEXT,
-      contacted INTEGER NOT NULL DEFAULT 0
+      contacted INTEGER NOT NULL DEFAULT 0,
+      helpful INTEGER,
+      feedback_key TEXT
     )`),
     d1.prepare("CREATE INDEX IF NOT EXISTS chat_log_by_time ON chat_log (created_at)"),
     // Claude's spending per calendar month (UTC), such as "2026-12".
@@ -94,9 +99,16 @@ async function chatDb(env, helpers) {
     // back or linked to the same visitor in another hour. Rows from earlier hours are removed.
     d1.prepare("CREATE TABLE IF NOT EXISTS chat_rate (hour TEXT NOT NULL, visitor TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (hour, visitor))"),
   ]);
+  // Tables made before the helpful marks lack their two columns.
+  const cols = new Set(((await d1.prepare("PRAGMA table_info(chat_log)").all()).results || []).map((c) => c.name));
+  const add = [];
+  if (!cols.has("helpful")) add.push(d1.prepare("ALTER TABLE chat_log ADD COLUMN helpful INTEGER"));
+  if (!cols.has("feedback_key")) add.push(d1.prepare("ALTER TABLE chat_log ADD COLUMN feedback_key TEXT"));
+  if (add.length) await d1.batch(add);
   schemaReady = true;
   return d1;
 }
+export { chatDb };
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -217,18 +229,21 @@ export async function chat(request, url, env, ctx, helpers, deps = {}) {
 
   const answer = clean(reply.answer, 2000);
   const intent = INTENTS.includes(reply.intent) ? reply.intent : "off_topic";
+  // Only the visitor who got the answer has this key, so only they can mark it helpful or not.
+  const feedbackKey = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const saved = await d1.prepare(
     `INSERT INTO chat_log (created_at, lang, page, question, answer, intent, answered, source, model,
-      input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, error)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+      input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, error, feedback_key)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
   ).bind(
     new Date(now).toISOString(), lang, page, asked, redact(answer), intent, reply.answered ? 1 : 0, source,
     source === "claude" || cost > 0 ? MODEL : null,
     usage.input_tokens || 0, usage.output_tokens || 0, usage.cache_read_input_tokens || 0, usage.cache_creation_input_tokens || 0,
-    cost, error,
+    cost, error, feedbackKey,
   ).first();
   return json({
     id: saved ? saved.id : null,
+    feedbackKey: saved ? feedbackKey : null,
     answer,
     intent,
     answered: reply.answered,
@@ -239,7 +254,25 @@ export async function chat(request, url, env, ctx, helpers, deps = {}) {
   });
 }
 
-const INTENT_NAMES = {
+// The visitor's helpful or not helpful mark on one answer. A second click changes it, and null takes it away.
+export async function chatFeedback(request, url, env, ctx, helpers) {
+  const { json } = helpers;
+  if (!sameOrigin(request, url)) return json({ error: "origin" }, 403);
+  const input = await readJson(request);
+  if (!input || typeof input !== "object") return json({ error: "body" }, 400);
+  const id = Number.isInteger(input.id) && input.id > 0 ? input.id : null;
+  const key = typeof input.key === "string" && /^[0-9a-f]{32}$/.test(input.key) ? input.key : null;
+  if (!id || !key || ![true, false, null].includes(input.helpful)) return json({ error: "invalid" }, 400);
+  if (await helpers.overLimit(env.CHAT_LIMIT, helpers.ip(request))) return json({ error: "busy" }, 429);
+  const d1 = await chatDb(env, helpers);
+  if (!d1) return json({ error: "unavailable" }, 503);
+  const helpful = input.helpful === null ? null : input.helpful ? 1 : 0;
+  const r = await d1.prepare("UPDATE chat_log SET helpful = ? WHERE id = ? AND feedback_key = ?").bind(helpful, id, key).run();
+  if (!r.meta || !r.meta.changes) return json({ error: "missing" }, 404);
+  return json({ ok: true });
+}
+
+export const INTENT_NAMES = {
   about: "About Titus", experience: "Experience", humanizer: "Humanizer", scraper: "Scraper", sankofa: "Sankofa Snake",
   booking: "Booking", hiring: "Hiring or work offer", collaboration: "Collaboration or research", bug: "Bug or problem",
   contact: "Contact", off_topic: "Off-topic or abuse",

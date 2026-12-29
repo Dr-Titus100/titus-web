@@ -47,7 +47,7 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
 
 <script>
   type Words = Record<string, any>;
-  type Turn = { q: string; a: string; id?: number | null; offer?: boolean };
+  type Turn = { q: string; a: string; id?: number | null; key?: string | null; rated?: boolean | null; offer?: boolean };
   const KEY = "chat";
   const root = document.getElementById("chat");
   if (root) {
@@ -132,13 +132,63 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
     };
 
     const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(turns.slice(-20))); } catch {} };
+
+    // Yes and No buttons under an answer. Clicking the pressed one again takes the mark away.
+    const rate = (msg: HTMLElement, turn: Turn) => {
+      if (!turn.id || !turn.key) return;
+      const box = document.createElement("div");
+      box.className = "chat-rate";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", words.rateLabel);
+      const label = document.createElement("span");
+      label.textContent = words.rateLabel;
+      label.setAttribute("aria-hidden", "true");
+      const thanks = document.createElement("span");
+      thanks.className = "chat-rate-note";
+      thanks.setAttribute("aria-live", "polite");
+      const buttons: HTMLButtonElement[] = [];
+      const show = () => {
+        buttons[0].setAttribute("aria-pressed", String(turn.rated === true));
+        buttons[1].setAttribute("aria-pressed", String(turn.rated === false));
+      };
+      const mark = async (value: boolean) => {
+        const next = turn.rated === value ? null : value;
+        for (const b of buttons) b.disabled = true;
+        try {
+          const res = await fetch(`${api}/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ id: turn.id, key: turn.key, helpful: next }),
+          });
+          if (!res.ok) throw new Error("failed");
+          turn.rated = next;
+          save();
+          show();
+          thanks.textContent = next === null ? "" : words.thanks;
+        } catch {
+          thanks.textContent = words.rateFailed;
+        } finally {
+          for (const b of buttons) b.disabled = false;
+        }
+      };
+      for (const [value, text] of [[true, words.helpful], [false, words.notHelpful]] as const) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = text;
+        b.addEventListener("click", () => mark(value));
+        buttons.push(b);
+      }
+      show();
+      box.append(label, ...buttons, thanks);
+      msg.after(box);
+    };
     const restore = () => {
       try { turns = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { turns = []; }
       if (!Array.isArray(turns)) turns = [];
       for (const t of turns) {
         if (typeof t?.q !== "string" || typeof t?.a !== "string") continue;
         addMsg("you", t.q);
-        addMsg("bot", t.a);
+        rate(addMsg("bot", t.a), t);
         if (t.offer) addNote(words.orForm);
       }
       suggest.hidden = turns.length > 0;
@@ -210,10 +260,11 @@ const contactUrl = u(inLang(lang, "/about/#contact"));
           else addNote(out.error === "busy" ? words.busy : words.error);
           return;
         }
-        addMsg("bot", out.answer);
-        const turn: Turn = { q: question, a: out.answer, id: out.id, offer: Boolean(out.offerContact) };
+        const msg = addMsg("bot", out.answer);
+        const turn: Turn = { q: question, a: out.answer, id: out.id, key: out.feedbackKey ?? null, rated: null, offer: Boolean(out.offerContact) };
         turns.push(turn);
         save();
+        rate(msg, turn);
         if (turn.offer) offer(turn);
       } catch (err: any) {
         wait.remove();

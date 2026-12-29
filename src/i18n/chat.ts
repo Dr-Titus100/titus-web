@@ -37,6 +37,11 @@ export type ChatWords = {
   error: string;
   tooLong: string;
   restart: string;
+  rateLabel: string;
+  helpful: string;
+  notHelpful: string;
+  thanks: string;
+  rateFailed: string;
 };
 
 export const chatWords: Record<Lang, ChatWords> = {
@@ -75,6 +80,11 @@ export const chatWords: Record<Lang, ChatWords> = {
     error: "The chatbot couldn't answer just now. Please try again in a moment, or use the %contact%.",
     tooLong: "Please keep your question under 500 characters.",
     restart: "Start over",
+    rateLabel: "Was this helpful?",
+    helpful: "Yes",
+    notHelpful: "No",
+    thanks: "Thanks. Titus will see this.",
+    rateFailed: "That didn't save. Please try again.",
   },
   es: {
     open: "Haz una pregunta",
@@ -111,6 +121,11 @@ export const chatWords: Record<Lang, ChatWords> = {
     error: "El chatbot no pudo responder ahora. Vuelve a intentarlo en un momento o usa el %contact%.",
     tooLong: "Escribe una pregunta de menos de 500 caracteres.",
     restart: "Empezar de nuevo",
+    rateLabel: "¿Te sirvió?",
+    helpful: "Sí",
+    notHelpful: "No",
+    thanks: "Gracias. Titus lo verá.",
+    rateFailed: "No se guardó. Inténtalo de nuevo.",
   },
   fr: {
     open: "Poser une question",
@@ -147,6 +162,11 @@ export const chatWords: Record<Lang, ChatWords> = {
     error: "Le chatbot n'a pas pu répondre pour le moment. Réessayez dans un instant ou utilisez le %contact%.",
     tooLong: "Écrivez une question de moins de 500 caractères.",
     restart: "Recommencer",
+    rateLabel: "Cette réponse vous a aidé ?",
+    helpful: "Oui",
+    notHelpful: "Non",
+    thanks: "Merci. Titus le verra.",
+    rateFailed: "Ce n'est pas enregistré. Réessayez.",
   },
 };
 

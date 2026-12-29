@@ -1,0 +1,287 @@
+---
+// Titus's review page for the chatbot's saved questions and answers. It works only on the Cloudflare site, where
+// the Worker checks the admin token (the COMMENTS_ADMIN_TOKEN secret, the same one as comment moderation) on every
+// request. The page itself holds no secrets, and search engines are told to skip it.
+import Base from "../../layouts/Base.astro";
+import { u } from "../../lib/url";
+---
+<Base title="Chatbot review" description="Review, export and delete the chatbot's saved questions and answers." noindex>
+  <section class="section">
+    <div class="wrap wrap-narrow">
+      <h1 class="h1">Chatbot review</h1>
+      <p class="lead">Every question visitors asked the chatbot, with its answer, newest first. Look at the unanswered ones and the ones marked not helpful to see which facts the chatbot is missing. To delete one visitor's records when they ask, search for words from their questions, tick the rows and delete them.</p>
+
+      <form class="card mod-login" id="chat-login" data-api={u("/api/chat/admin")} novalidate>
+        <div class="field">
+          <label for="chat-token">Admin token</label>
+          <input type="password" id="chat-token" autocomplete="current-password" required />
+        </div>
+        <div class="btn-row">
+          <button class="btn" type="submit">Show questions</button>
+          <button class="btn" type="button" id="chat-forget" hidden>Forget the token</button>
+          <span class="small muted" id="chat-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="small muted mod-note">The token is the COMMENTS_ADMIN_TOKEN secret on the Worker, the same one the <a href={u("/admin/comments/")}>comment moderation page</a> uses. This tab keeps it until you close it.</p>
+      </form>
+
+      <div id="chat-view" hidden>
+        <p class="chat-sum" id="chat-sum"></p>
+        <form class="card chat-filters" id="chat-filters" novalidate>
+          <div class="field">
+            <label for="chat-show">Show</label>
+            <select id="chat-show">
+              <option value="all">Everything</option>
+              <option value="unanswered">Couldn't answer</option>
+              <option value="unhelpful">Marked not helpful</option>
+              <option value="helpful">Marked helpful</option>
+              <option value="unrated">Not marked</option>
+              <option value="contacted">Visitor messaged you</option>
+              <option value="backup">Fixed answers (no Claude)</option>
+              <option value="errors">Claude errors</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="chat-intent">Intent</label>
+            <select id="chat-intent"><option value="">Any intent</option></select>
+          </div>
+          <div class="field">
+            <label for="chat-lang">Language</label>
+            <select id="chat-lang">
+              <option value="">Any language</option>
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="chat-q">Words in the question or answer</label>
+            <input type="text" id="chat-q" maxlength="200" enterkeyhint="search" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-small" type="submit">Apply</button>
+            <button class="btn btn-small" type="button" id="chat-csv">Download CSV</button>
+          </div>
+        </form>
+
+        <div class="btn-row chat-bulk">
+          <label class="chat-all"><input type="checkbox" id="chat-all" /> Select all shown</label>
+          <button class="btn btn-small" type="button" id="chat-delete" disabled>Delete selected</button>
+          <span class="small muted" id="chat-count"></span>
+        </div>
+        <ol class="mod-list" id="chat-list"></ol>
+        <p class="small muted" id="chat-empty" hidden>Nothing matches.</p>
+        <div class="btn-row"><button class="btn btn-small" type="button" id="chat-more" hidden>Show older</button></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .mod-login { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .mod-login .field, .mod-note { margin: 0; }
+  .mod-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .mod-item { background: var(--card); border: 1px solid var(--card-line); border-radius: 16px; padding: 20px 24px; }
+  .mod-meta { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
+  .mod-badge { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 980px; font-size: 12px; font-weight: 600; color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+  .mod-badge.bad { color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+  .chat-sum { margin: 40px 0 0; }
+  .chat-filters { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .chat-filters .field { margin: 0; }
+  .chat-filters .btn-row { grid-column: 1 / -1; }
+  .chat-bulk { margin: 32px 0 16px; align-items: center; }
+  .chat-all { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+  .chat-row { display: flex; gap: 14px; align-items: flex-start; }
+  .chat-row > input { margin-top: 5px; flex: none; width: 18px; height: 18px; }
+  .chat-row > div { min-width: 0; flex: 1; }
+  .chat-q, .chat-a { margin: 0 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+  .chat-q { font-weight: 600; }
+  .chat-a { color: var(--ink-mid); }
+  .chat-err { margin: 0 0 10px; font-size: 14px; color: var(--bad); }
+</style>
+
+<script>
+  type Row = { id: number; created: string; lang: string; page: string; question: string; answer: string; intent: string;
+    answered: number; source: string; helpful: number | null; contacted: number; cost: number; error: string | null };
+  const login = document.getElementById("chat-login") as HTMLFormElement;
+  const api = login.dataset.api!;
+  const tokenInput = document.getElementById("chat-token") as HTMLInputElement;
+  const forget = document.getElementById("chat-forget") as HTMLButtonElement;
+  const status = document.getElementById("chat-status")!;
+  const view = document.getElementById("chat-view")!;
+  const list = document.getElementById("chat-list")!;
+  const more = document.getElementById("chat-more") as HTMLButtonElement;
+  const all = document.getElementById("chat-all") as HTMLInputElement;
+  const del = document.getElementById("chat-delete") as HTMLButtonElement;
+  const count = document.getElementById("chat-count")!;
+  const filtersForm = document.getElementById("chat-filters") as HTMLFormElement;
+  const intentSelect = document.getElementById("chat-intent") as HTMLSelectElement;
+  const field = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement).value.trim();
+  // The same tab storage as the comment moderation page, so one login covers both.
+  const KEY = "comments-admin-token";
+  const store = {
+    get: () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } },
+    set: (v: string) => { try { sessionStorage.setItem(KEY, v); } catch {} },
+    clear: () => { try { sessionStorage.removeItem(KEY); } catch {} },
+  };
+  let token = store.get();
+  let next: number | null = null;
+  let intents: Record<string, string> = {};
+  const problem: Record<string, string> = {
+    token: "That token doesn't match the one on the Worker.",
+    "admin-off": "The review page is off until the Worker has a COMMENTS_ADMIN_TOKEN secret of at least 32 characters.",
+    busy: "Too many tries in a short time. Wait a minute.",
+    unavailable: "The Worker can't reach the database.",
+  };
+  const fail = (err: any) => { status.textContent = problem[err?.message] || "The request didn't work. Try again in a minute."; };
+  const SOURCES: Record<string, string> = { claude: "Claude", backup: "Fixed answer", rules: "Topic it never discusses" };
+  const LANGS: Record<string, string> = { en: "English", es: "Spanish", fr: "French" };
+
+  const query = (extra: Record<string, string> = {}) => {
+    const p = new URLSearchParams();
+    const values: Record<string, string> = { show: field("chat-show"), intent: field("chat-intent"), lang: field("chat-lang"), q: field("chat-q"), ...extra };
+    for (const [k, v] of Object.entries(values)) if (v && v !== "all") p.set(k, v);
+    const s = p.toString();
+    return s ? `?${s}` : "";
+  };
+  const headers = () => ({ Authorization: `Bearer ${token}`, Accept: "application/json" });
+  async function call(path: string, body?: object) {
+    const res = await fetch(api + path, {
+      method: body ? "POST" : "GET",
+      headers: { ...headers(), ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || "server");
+    return out;
+  }
+
+  const boxes = () => [...list.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  const update = () => {
+    const ticked = boxes().filter((b) => b.checked).length;
+    del.disabled = ticked === 0;
+    delete del.dataset.armed;
+    del.textContent = ticked ? `Delete selected (${ticked})` : "Delete selected";
+    all.checked = ticked > 0 && ticked === boxes().length;
+  };
+
+  function item(r: Row) {
+    const li = document.createElement("li");
+    li.className = "mod-item";
+    const row = document.createElement("label");
+    row.className = "chat-row";
+    const tick = Object.assign(document.createElement("input"), { type: "checkbox", value: String(r.id) });
+    tick.setAttribute("aria-label", `Select the question from ${new Date(r.created).toLocaleString("en-US")}`);
+    tick.addEventListener("change", update);
+    const body = document.createElement("div");
+    const meta = document.createElement("p");
+    meta.className = "mod-meta";
+    const badge = (text: string, bad = false) => Object.assign(document.createElement("span"), { className: `mod-badge${bad ? " bad" : ""}`, textContent: text });
+    meta.append(badge(intents[r.intent] || r.intent));
+    if (!r.answered) meta.append(badge("Couldn't answer", true));
+    if (r.helpful === 0) meta.append(badge("Not helpful", true));
+    if (r.helpful === 1) meta.append(badge("Helpful"));
+    if (r.contacted) meta.append(badge("Messaged you"));
+    const when = new Date(r.created).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+    meta.append(`${when}, ${LANGS[r.lang] || r.lang}, ${SOURCES[r.source] || r.source}`);
+    if (r.page) {
+      const a = Object.assign(document.createElement("a"), { href: r.page, textContent: r.page });
+      meta.append(", on ", a);
+    }
+    const q = Object.assign(document.createElement("p"), { className: "chat-q", textContent: r.question });
+    const a = Object.assign(document.createElement("p"), { className: "chat-a", textContent: r.answer });
+    body.append(meta, q, a);
+    if (r.error) body.append(Object.assign(document.createElement("p"), { className: "chat-err", textContent: `Claude didn't answer: ${r.error}` }));
+    row.append(tick, body);
+    li.append(row);
+    return li;
+  }
+
+  async function load(append = false) {
+    status.textContent = "Loading...";
+    try {
+      const out = await call(query(append && next ? { before: String(next) } : {}));
+      store.set(token);
+      forget.hidden = false;
+      status.textContent = "";
+      if (!Object.keys(intents).length) {
+        intents = out.intents || {};
+        for (const [k, v] of Object.entries(intents)) intentSelect.append(new Option(v, k));
+      }
+      const c = out.counts || {};
+      const s = out.spend || {};
+      document.getElementById("chat-sum")!.textContent =
+        `${c.all_rows} saved questions. ${c.unanswered} the chatbot couldn't answer, ${c.unhelpful} marked not helpful, ${c.helpful} marked helpful and ${c.contacted} that led to a message. ` +
+        `This month Claude has spent $${Number(s.usd || 0).toFixed(2)} of the $${Number(s.limit ?? 10).toFixed(2)} limit on ${s.calls || 0} answers.`;
+      if (!append) list.replaceChildren();
+      list.append(...(out.rows || []).map(item));
+      next = out.next ?? null;
+      more.hidden = !next;
+      document.getElementById("chat-empty")!.hidden = list.children.length > 0;
+      count.textContent = `Showing ${list.children.length} of ${out.total}.`;
+      view.hidden = false;
+      update();
+    } catch (err) {
+      if (!append) view.hidden = true;
+      fail(err);
+    }
+  }
+
+  all.addEventListener("change", () => { for (const b of boxes()) b.checked = all.checked; update(); });
+  // The first click asks, the second deletes. Nothing is deleted by a single stray click.
+  del.addEventListener("click", async () => {
+    const ids = boxes().filter((b) => b.checked).map((b) => Number(b.value));
+    if (!ids.length) return;
+    if (!del.dataset.armed) {
+      del.dataset.armed = "1";
+      del.textContent = `Delete ${ids.length} for good`;
+      window.setTimeout(update, 5000);
+      return;
+    }
+    del.disabled = true;
+    try {
+      let deleted = 0;
+      for (let i = 0; i < ids.length; i += 500) deleted += (await call("", { action: "delete", ids: ids.slice(i, i + 500) })).deleted || 0;
+      await load();
+      status.textContent = `Deleted ${deleted}.`;
+    } catch (err) {
+      fail(err);
+      update();
+    }
+  });
+  more.addEventListener("click", () => load(true));
+  filtersForm.addEventListener("submit", (e) => { e.preventDefault(); load(); });
+  // The CSV needs the token, so the page fetches it and hands the browser the file.
+  document.getElementById("chat-csv")!.addEventListener("click", async () => {
+    status.textContent = "Preparing the file...";
+    try {
+      const res = await fetch(api + query({ format: "csv" }), { headers: headers() });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "server");
+      const blob = await res.blob();
+      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "chatbot.csv";
+      const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      status.textContent = "";
+    } catch (err) {
+      fail(err);
+    }
+  });
+
+  login.addEventListener("submit", (e) => {
+    e.preventDefault();
+    token = tokenInput.value.trim() || token;
+    tokenInput.value = "";
+    if (!token) { status.textContent = "Enter the admin token first."; return; }
+    load();
+  });
+  forget.addEventListener("click", () => {
+    store.clear();
+    token = "";
+    forget.hidden = true;
+    view.hidden = true;
+    status.textContent = "This tab no longer has the token.";
+  });
+  if (token) load();
+</script>
