@@ -8,7 +8,7 @@ import { inLang, type Lang } from "../i18n/routes";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
-const updated = { en: "December 28, 2026", es: "28 de diciembre de 2026", fr: "28 décembre 2026" }[lang];
+const updated = { en: "December 29, 2026", es: "29 de diciembre de 2026", fr: "29 décembre 2026" }[lang];
 const copy = {
   en: { title: "Privacy", description: "What this website does with your text, your API keys and your messages, and what it stores in your browser.", updated: "Last updated" },
   es: { title: "Privacidad", description: "Qué hace este sitio web con tu texto, tus claves de API y tus mensajes, y qué guarda en tu navegador.", updated: "Última actualización:" },
@@ -84,6 +84,18 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         </>
       )}
 
+      {onCloudflare && (
+        <>
+          <h2 id="chatbot">The chatbot</h2>
+          <p>The chat button in the bottom right corner of each page opens a chatbot that answers questions about me, my work and this site. When you send a question, your browser sends it to this site's Worker on Cloudflare with the page you're on, the page's language and your last three questions and answers in the chat, so the chatbot can follow the conversation. Before anything else happens, the Worker replaces email addresses and phone numbers in that text with a placeholder.</p>
+          <p>The Worker then sends your question, those earlier turns and a fact sheet built from this site's own pages to Anthropic's Claude API, which writes the answer. Anthropic handles that text under its <a href="https://www.anthropic.com/legal/privacy">privacy policy</a> and its commercial terms, which say it doesn't train its models on what the API receives. When Claude isn't available, or the chatbot's monthly budget is used up, the Worker answers from a fixed list of answers and sends nothing to Anthropic.</p>
+          <p>The Worker saves each question and answer in the same Cloudflare D1 database as the comments, with the time, the page, the language, a label for the kind of question (such as booking or hiring), whether the chatbot could answer and what the answer cost. I read these records only to find wrong or missing answers and make the chatbot more accurate. They aren't deleted automatically. They hold no IP address, and no name or other personal detail unless you typed it into a question. Ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete your questions, if you tell me roughly when you asked and what.</p>
+          <p>To limit each visitor to 25 questions an hour, the Worker keeps a count under a scrambled code made from your IP address and the current hour. The code changes every hour and isn't stored with your questions, and the Worker deletes the counts from earlier hours. It doesn't save your IP address.</p>
+          <p>When the chatbot can't answer, it offers to send me a message. If you say yes, the form sends your name, your email address and your message to the Worker, which emails them to me through Cloudflare along with the question you asked and the chatbot's answer. The Worker doesn't save the message. It only marks the question as one you followed up on. The form uses the same Turnstile spam check as the comments, and I use your details only to reply to you.</p>
+          <p>Your browser keeps the conversation in session storage, so it stays with you as you move between pages. It's gone when you close the tab, and Start over in the chat clears it.</p>
+        </>
+      )}
+
       <h2 id="sankofa-snake">Sankofa Snake</h2>
       <p>The <a href={u("/games/sankofa-snake/")}>Sankofa Snake</a> game runs entirely in your browser. It keeps your progress in your browser's local storage, so the next level stays open when you come back. This is everything it saves:</p>
       <ul>
@@ -100,6 +112,7 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li><code>th.provider</code> and <code>th.model.*</code> in local storage: the provider and model you last picked on the Rewrite page.</li>
         <li><code>th.key.*</code> in local storage: your API key, only if you turned on Remember. It expires after 30 days.</li>
         <li><code>sankofa-snake/v1</code> in local storage: your Sankofa Snake progress and switches, as listed above.</li>
+        {onCloudflare && <li><code>chat</code> in session storage: your questions and the chatbot's answers in this tab, until you close it or choose Start over.</li>}
         <li><code>comments-admin-token</code> in session storage, on the moderation page only: my admin token, until I close the tab. Readers never see that page.</li>
         <li>Your browser's normal cache of the pages, the Python runtime and the video.</li>
       </ul>
@@ -172,6 +185,18 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         </>
       )}
 
+      {onCloudflare && (
+        <>
+          <h2 id="chatbot">El chatbot</h2>
+          <p>El botón de chat de la esquina inferior derecha de cada página abre un chatbot que responde preguntas sobre mí, mi trabajo y este sitio. Cuando envías una pregunta, tu navegador la envía al Worker del sitio en Cloudflare con la página en la que estás, el idioma de la página y tus tres últimas preguntas y respuestas del chat, para que el chatbot pueda seguir la conversación. Antes de nada, el Worker cambia los correos y los números de teléfono de ese texto por un marcador.</p>
+          <p>Después, el Worker envía tu pregunta, esos turnos anteriores y una ficha de datos sacada de las propias páginas de este sitio a la API de Claude de Anthropic, que escribe la respuesta. Anthropic trata ese texto según su <a href="https://www.anthropic.com/legal/privacy">política de privacidad</a> y sus condiciones comerciales, que dicen que no entrena sus modelos con lo que recibe la API. Cuando Claude no está disponible, o se acaba el presupuesto mensual del chatbot, el Worker responde con una lista fija de respuestas y no envía nada a Anthropic.</p>
+          <p>El Worker guarda cada pregunta y cada respuesta en la misma base de datos D1 de Cloudflare que los comentarios, con la hora, la página, el idioma, una etiqueta del tipo de pregunta (por ejemplo, reservas u ofertas de trabajo), si el chatbot pudo responder y lo que costó la respuesta. Leo estos registros solo para encontrar respuestas erróneas o que faltan y hacer el chatbot más preciso. No se borran automáticamente. No contienen tu dirección IP, ni tu nombre ni otros datos personales salvo que los escribas en una pregunta. Pídemelo con el <a href={L("/about/#contact")}>formulario de contacto</a> y borraré tus preguntas, si me dices más o menos cuándo preguntaste y qué.</p>
+          <p>Para limitar a cada visitante a 25 preguntas por hora, el Worker lleva una cuenta bajo un código cifrado hecho con tu dirección IP y la hora actual. El código cambia cada hora y no se guarda con tus preguntas, y el Worker borra las cuentas de las horas anteriores. No guarda tu dirección IP.</p>
+          <p>Cuando el chatbot no puede responder, te ofrece enviarme un mensaje. Si dices que sí, el formulario envía tu nombre, tu correo y tu mensaje al Worker, que me los manda por correo a través de Cloudflare junto con la pregunta que hiciste y la respuesta del chatbot. El Worker no guarda el mensaje. Solo marca la pregunta como una a la que diste seguimiento. El formulario usa la misma verificación de Turnstile contra el spam que los comentarios, y uso tus datos solo para responderte.</p>
+          <p>Tu navegador guarda la conversación en el almacenamiento de sesión, para que te acompañe al pasar de una página a otra. Desaparece al cerrar la pestaña, y Empezar de nuevo, en el chat, la borra.</p>
+        </>
+      )}
+
       <h2 id="sankofa-snake">Sankofa Snake</h2>
       <p>El juego <a href={L("/games/sankofa-snake/")}>Sankofa Snake</a> funciona por completo en tu navegador. Guarda tu progreso en el almacenamiento local de tu navegador, para que el siguiente nivel siga abierto cuando vuelvas. Esto es todo lo que guarda:</p>
       <ul>
@@ -188,6 +213,7 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li><code>th.provider</code> y <code>th.model.*</code> en el almacenamiento local: el proveedor y el modelo que elegiste por última vez en la página Rewrite.</li>
         <li><code>th.key.*</code> en el almacenamiento local: tu clave de API, solo si activaste Remember. Caduca a los 30 días.</li>
         <li><code>sankofa-snake/v1</code> en el almacenamiento local: tu progreso y tus ajustes de Sankofa Snake, como se indica arriba.</li>
+        {onCloudflare && <li><code>chat</code> en el almacenamiento de sesión: tus preguntas y las respuestas del chatbot en esta pestaña, hasta que la cierras o eliges Empezar de nuevo.</li>}
         <li><code>comments-admin-token</code> en el almacenamiento de sesión, solo en la página de moderación: mi token de administrador, hasta que cierro la pestaña. Los lectores nunca ven esa página.</li>
         <li>La caché normal de tu navegador con las páginas, el entorno de Python y el video.</li>
       </ul>
@@ -260,6 +286,18 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         </>
       )}
 
+      {onCloudflare && (
+        <>
+          <h2 id="chatbot">Le chatbot</h2>
+          <p>Le bouton de chat, en bas à droite de chaque page, ouvre un chatbot qui répond aux questions sur moi, mon travail et ce site. Quand vous envoyez une question, votre navigateur l'envoie au Worker du site sur Cloudflare avec la page où vous êtes, la langue de la page et vos trois dernières questions et réponses du chat, pour que le chatbot puisse suivre la conversation. Avant toute autre chose, le Worker remplace les adresses e-mail et les numéros de téléphone de ce texte par un repère.</p>
+          <p>Le Worker envoie ensuite votre question, ces échanges précédents et une fiche tirée des pages de ce site à l'API Claude d'Anthropic, qui rédige la réponse. Anthropic traite ce texte selon sa <a href="https://www.anthropic.com/legal/privacy">politique de confidentialité</a> et ses conditions commerciales, qui disent qu'elle n'entraîne pas ses modèles avec ce que reçoit l'API. Quand Claude n'est pas disponible, ou que le budget mensuel du chatbot est épuisé, le Worker répond à partir d'une liste fixe de réponses et n'envoie rien à Anthropic.</p>
+          <p>Le Worker enregistre chaque question et chaque réponse dans la même base de données D1 de Cloudflare que les commentaires, avec l'heure, la page, la langue, une étiquette pour le type de question (par exemple une réservation ou une offre d'emploi), le fait que le chatbot a pu répondre ou non et le coût de la réponse. Je lis ces données seulement pour repérer les réponses fausses ou manquantes et rendre le chatbot plus juste. Elles ne sont pas supprimées automatiquement. Elles ne contiennent pas votre adresse IP, ni votre nom ou d'autres détails personnels, sauf si vous les écrivez dans une question. Demandez-le-moi via le <a href={L("/about/#contact")}>formulaire de contact</a> et je supprimerai vos questions, si vous me dites à peu près quand vous les avez posées et ce qu'elles disaient.</p>
+          <p>Pour limiter chaque visiteur à 25 questions par heure, le Worker tient un compte sous un code brouillé fait à partir de votre adresse IP et de l'heure en cours. Le code change chaque heure et n'est pas enregistré avec vos questions, et le Worker supprime les comptes des heures précédentes. Il ne conserve pas votre adresse IP.</p>
+          <p>Quand le chatbot ne peut pas répondre, il vous propose de m'envoyer un message. Si vous acceptez, le formulaire envoie votre nom, votre adresse e-mail et votre message au Worker, qui me les transmet par e-mail via Cloudflare avec la question posée et la réponse du chatbot. Le Worker n'enregistre pas le message. Il marque seulement la question comme suivie d'un message. Le formulaire utilise la même vérification anti-spam Turnstile que les commentaires, et j'utilise vos informations uniquement pour vous répondre.</p>
+          <p>Votre navigateur garde la conversation dans le stockage de session, pour qu'elle vous suive d'une page à l'autre. Elle disparaît quand vous fermez l'onglet, et Recommencer, dans le chat, l'efface.</p>
+        </>
+      )}
+
       <h2 id="sankofa-snake">Sankofa Snake</h2>
       <p>Le jeu <a href={L("/games/sankofa-snake/")}>Sankofa Snake</a> fonctionne entièrement dans votre navigateur. Il garde votre progression dans le stockage local de votre navigateur, pour que le niveau suivant reste ouvert quand vous revenez. Voici tout ce qu'il enregistre :</p>
       <ul>
@@ -276,6 +314,7 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li><code>th.provider</code> et <code>th.model.*</code> dans le stockage local, pour le fournisseur et le modèle choisis en dernier sur la page Rewrite.</li>
         <li><code>th.key.*</code> dans le stockage local, pour votre clé d'API, seulement si vous avez activé Remember. Elle expire au bout de 30 jours.</li>
         <li><code>sankofa-snake/v1</code> dans le stockage local, pour votre progression et vos réglages de Sankofa Snake, comme indiqué plus haut.</li>
+        {onCloudflare && <li><code>chat</code> dans le stockage de session, pour vos questions et les réponses du chatbot dans cet onglet, jusqu'à ce que vous le fermiez ou choisissiez Recommencer.</li>}
         <li><code>comments-admin-token</code> dans le stockage de session, seulement sur la page de modération, pour mon jeton d'administrateur, jusqu'à ce que je ferme l'onglet. Les lecteurs ne voient jamais cette page.</li>
         <li>Le cache habituel de votre navigateur pour les pages, l'environnement Python et la vidéo.</li>
       </ul>

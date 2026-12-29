@@ -5,7 +5,7 @@
 // Each inline <script> is allowed by its SHA-256 hash, so script-src never needs 'unsafe-inline'.
 // Outside hosts are allowed only on the pages that use them: the AI providers on Rewrite, and
 // Web3Forms and hCaptcha on pages with the contact form, and Cloudflare Turnstile on blog posts with
-// a comment form, when a Turnstile site key is set. The comments API is on this site, so 'self' covers it.
+// a comment form, the booking form or the chat window, when a Turnstile site key is set. The comments API is on this site, so 'self' covers it.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -49,7 +49,7 @@ for (const file of pages) {
   const rewrite = html.includes('id="rw-config"');
   const contact = html.includes('id="contact-form"');
   // The comment form carries data-sitekey="" when Turnstile is off.
-  const turnstile = /id="(?:comment-form|book-form)"[^>]*data-sitekey="[^"]+"/.test(html);
+  const turnstile = /id="(?:comment-form|book-form|chat)"[^>]*data-sitekey="[^"]+"/.test(html);
   const policy = {
     "default-src": ["'self'"],
     "script-src": ["'self'", "'wasm-unsafe-eval'", ...new Set(hashes), ...(contact ? CAPTCHA : []), ...(turnstile ? [TURNSTILE] : [])],

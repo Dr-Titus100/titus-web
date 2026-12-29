@@ -1227,3 +1227,70 @@ test("the Book a call page lists open times and sends a request", async ({ page 
   await expect(page.locator("#book-form")).toBeHidden();
   expect(sent).toMatchObject({ start: slot, length: 30, platform: "meet", name: "Test Visitor", email: "visitor@example.com", lang: "en", token: "test-token" });
 });
+
+// The chat window is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers /api/chat.
+// Here the Worker is faked.
+test("the chat window answers, links site pages and offers to message Titus", async ({ page }) => {
+  await page.goto("");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  const asked: Record<string, any>[] = [];
+  let message: Record<string, unknown> | null = null;
+  await page.route("**/api/chat", async (r) => {
+    const body = r.request().postDataJSON();
+    asked.push(body);
+    if (asked.length === 1) return r.fulfill({ json: { id: 7, answer: "You can book a call with Titus on /book/. Calls last up to an hour.", intent: "booking", answered: true, offerContact: false, source: "claude" } });
+    return r.fulfill({ json: { id: 8, answer: "I don't know that one.", intent: "other", answered: false, offerContact: true, source: "backup" } });
+  });
+  await page.route("**/api/chat/message", (r) => { message = r.request().postDataJSON(); return r.fulfill({ json: { ok: true } }); });
+
+  const toggle = page.locator("#chat-toggle");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(page.locator("#chat-panel")).toBeVisible();
+  await expect(page.locator("#chat-input")).toBeFocused();
+  await expect(page.locator("#chat-notice a")).toHaveAttribute("href", /\/privacy\/#chatbot$/);
+
+  await page.locator("#chat-suggest button").nth(1).click();
+  const answer = page.locator(".chat-bot").filter({ hasText: "Calls last up to an hour" });
+  await expect(answer).toBeVisible();
+  await expect(answer.locator('a[href="/book/"]')).toHaveText("/book/");
+  expect(asked[0]).toMatchObject({ question: "How do I book a call?", lang: "en", page: "/", history: [] });
+  await expect(page.locator("#chat-suggest")).toBeHidden();
+
+  await page.fill("#chat-input", "What is your favourite colour?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".chat-offer")).toBeVisible();
+  expect(asked[1].history).toEqual([{ q: "How do I book a call?", a: "You can book a call with Titus on /book/. Calls last up to an hour." }]);
+  await page.locator(".chat-offer .chat-yes").click();
+  const form = page.locator("#chat-message-form");
+  await expect(form.locator("textarea")).toHaveValue("What is your favourite colour?");
+  await form.locator('input[name="name"]').fill("Test Visitor");
+  await form.locator('input[name="email"]').fill("visitor@example.com");
+  await passCheck(page);
+  await form.locator('button[type="submit"]').click();
+  await expect(page.locator(".chat-note").filter({ hasText: "on its way to Titus" })).toBeVisible();
+  expect(message).toMatchObject({ name: "Test Visitor", email: "visitor@example.com", message: "What is your favourite colour?", lang: "en", chatId: 8, token: "test-token" });
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#chat-panel")).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+test("the chat window speaks the page's language and keeps the conversation between pages", async ({ page }) => {
+  await page.goto("fr/");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  await page.route("**/api/chat", (r) => r.fulfill({ json: { id: 3, answer: "Titus est data scientist. Voir /fr/about/.", intent: "about", answered: true, offerContact: false, source: "claude" } }));
+  await expect(page.locator("#chat-toggle")).toHaveAttribute("aria-label", "Poser une question");
+  await page.locator("#chat-toggle").click();
+  await expect(page.locator("#chat-title")).toHaveText("Questions sur Titus et ce site");
+  await page.fill("#chat-input", "Que fait Titus ?");
+  await page.locator(".chat-send").click();
+  await expect(page.locator('.chat-bot a[href="/fr/about/"]')).toBeVisible();
+
+  await page.goto("fr/about/");
+  await page.locator("#chat-toggle").click();
+  await expect(page.locator(".chat-you")).toHaveText(/Que fait Titus/);
+  await page.locator("#chat-restart").click();
+  await expect(page.locator(".chat-you")).toHaveCount(0);
+  await expect(page.locator("#chat-suggest")).toBeVisible();
+});
