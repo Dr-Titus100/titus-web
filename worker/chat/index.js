@@ -99,12 +99,15 @@ async function chatDb(env, helpers) {
     // back or linked to the same visitor in another hour. Rows from earlier hours are removed.
     d1.prepare("CREATE TABLE IF NOT EXISTS chat_rate (hour TEXT NOT NULL, visitor TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (hour, visitor))"),
   ]);
-  // Tables made before the helpful marks lack their two columns.
+  // Tables made before the helpful marks lack their two columns. Two requests can both see them missing and both
+  // add them, so "duplicate column" from the slower one is fine.
   const cols = new Set(((await d1.prepare("PRAGMA table_info(chat_log)").all()).results || []).map((c) => c.name));
   const add = [];
-  if (!cols.has("helpful")) add.push(d1.prepare("ALTER TABLE chat_log ADD COLUMN helpful INTEGER"));
-  if (!cols.has("feedback_key")) add.push(d1.prepare("ALTER TABLE chat_log ADD COLUMN feedback_key TEXT"));
-  if (add.length) await d1.batch(add);
+  if (!cols.has("helpful")) add.push("ALTER TABLE chat_log ADD COLUMN helpful INTEGER");
+  if (!cols.has("feedback_key")) add.push("ALTER TABLE chat_log ADD COLUMN feedback_key TEXT");
+  for (const sql of add) {
+    try { await d1.prepare(sql).run(); } catch (err) { if (!/duplicate column/i.test(String(err && err.message))) throw err; }
+  }
   schemaReady = true;
   return d1;
 }

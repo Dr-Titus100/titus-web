@@ -100,6 +100,28 @@ test("a log made before the helpful marks gets their columns", async () => {
   assert.equal(d1.sql.prepare("SELECT COUNT(*) AS n FROM chat_log").get().n, 2);
 });
 
+test("two requests that migrate an old log at once both succeed", async () => {
+  const d1 = fakeD1();
+  d1.sql.exec(`CREATE TABLE chat_log (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, lang TEXT NOT NULL,
+    page TEXT NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL, intent TEXT NOT NULL, answered INTEGER NOT NULL,
+    source TEXT NOT NULL, model TEXT, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
+    cache_read_tokens INTEGER NOT NULL DEFAULT 0, cache_write_tokens INTEGER NOT NULL DEFAULT 0, cost_usd REAL NOT NULL DEFAULT 0,
+    error TEXT, contacted INTEGER NOT NULL DEFAULT 0)`);
+  const ctx = setup(d1);
+  // Both read the old column list before either adds a column, as two Workers can.
+  const prepare = d1.prepare;
+  let reads = 0;
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  d1.prepare = (q) => {
+    const s = prepare(q);
+    if (!q.startsWith("PRAGMA")) return s;
+    return { ...s, all: async () => { const out = await s.all(); if (++reads === 2) release(); await gate; return out; } };
+  };
+  const [a, b] = await Promise.all([ask(ctx, "How do I book a call?"), (forgetChatSchema(), ask(ctx, "What is titus-humanizer?"))]);
+  assert.ok(a.id && b.id);
+});
+
 test("the review page needs the admin token", async () => {
   const ctx = setup();
   assert.equal((await admin(ctx, "", { token: "wrong" })).status, 401);
