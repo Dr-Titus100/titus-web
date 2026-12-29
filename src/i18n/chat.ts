@@ -1,0 +1,158 @@
+// The chat window's words in each language. The window is in src/components/ChatWidget.astro.
+// %privacy% and %contact% become links. The answers themselves come from the Worker in the visitor's language.
+import type { Lang } from "./routes";
+
+export type ChatWords = {
+  open: string;
+  close: string;
+  title: string;
+  intro: string;
+  suggestions: string[];
+  label: string;
+  placeholder: string;
+  send: string;
+  thinking: string;
+  notice: string;
+  you: string;
+  bot: string;
+  offer: string;
+  yes: string;
+  no: string;
+  orForm: string;
+  noThanks: string;
+  formIntro: string;
+  name: string;
+  email: string;
+  message: string;
+  sendMessage: string;
+  cancel: string;
+  sending: string;
+  finishCheck: string;
+  missing: string;
+  sent: string;
+  failed: string;
+  captcha: string;
+  busy: string;
+  offline: string;
+  error: string;
+  tooLong: string;
+  restart: string;
+};
+
+export const chatWords: Record<Lang, ChatWords> = {
+  en: {
+    open: "Ask a question",
+    close: "Close the chat",
+    title: "Ask about Titus and this site",
+    intro: "Hi. I answer questions about Titus, his work and experience, the tools and game on this site, and how to book a call or get in touch. I don't answer questions on other topics.",
+    suggestions: ["What does Titus do?", "How do I book a call?", "What is titus-humanizer?"],
+    label: "Your question",
+    placeholder: "Type your question",
+    send: "Send",
+    thinking: "Writing an answer...",
+    notice: "The site saves your questions and the chatbot's answers so Titus can make the answers more accurate. Please leave out private details. The %privacy% has more.",
+    you: "You",
+    bot: "Chatbot",
+    offer: "Would you like to send Titus a message about this from here?",
+    yes: "Yes, write to Titus",
+    no: "No, thanks",
+    orForm: "You can also use the %contact%.",
+    noThanks: "No problem. Ask me something else whenever you like.",
+    formIntro: "Titus replies by email.",
+    name: "Your name",
+    email: "Your email",
+    message: "Your message",
+    sendMessage: "Send the message",
+    cancel: "Cancel",
+    sending: "Sending...",
+    finishCheck: "Please finish the spam check first.",
+    missing: "Please fill in your name, a valid email address and a message.",
+    sent: "Your message is on its way to Titus. He'll reply by email.",
+    failed: "The message didn't send. Please try again, or use the %contact%.",
+    captcha: "The spam check didn't pass. Please try it again.",
+    busy: "Too many messages came from here in a short time. Please wait a minute and try again.",
+    offline: "You seem to be offline. Check your connection and try again.",
+    error: "The chatbot couldn't answer just now. Please try again in a moment, or use the %contact%.",
+    tooLong: "Please keep your question under 500 characters.",
+    restart: "Start over",
+  },
+  es: {
+    open: "Haz una pregunta",
+    close: "Cerrar el chat",
+    title: "Pregunta sobre Titus y este sitio",
+    intro: "Hola. Respondo preguntas sobre Titus, su trabajo y su experiencia, las herramientas y el juego de este sitio, y cómo reservar una llamada o ponerte en contacto. No respondo preguntas sobre otros temas.",
+    suggestions: ["¿A qué se dedica Titus?", "¿Cómo reservo una llamada?", "¿Qué es titus-humanizer?"],
+    label: "Tu pregunta",
+    placeholder: "Escribe tu pregunta",
+    send: "Enviar",
+    thinking: "Escribiendo una respuesta...",
+    notice: "El sitio guarda tus preguntas y las respuestas del chatbot para que Titus pueda hacerlas más precisas. Por favor, no incluyas datos privados. La %privacy% tiene más detalles.",
+    you: "Tú",
+    bot: "Chatbot",
+    offer: "¿Quieres enviarle a Titus un mensaje sobre esto desde aquí?",
+    yes: "Sí, escribir a Titus",
+    no: "No, gracias",
+    orForm: "También puedes usar el %contact%.",
+    noThanks: "De acuerdo. Pregúntame otra cosa cuando quieras.",
+    formIntro: "Titus responde por correo.",
+    name: "Tu nombre",
+    email: "Tu correo",
+    message: "Tu mensaje",
+    sendMessage: "Enviar el mensaje",
+    cancel: "Cancelar",
+    sending: "Enviando...",
+    finishCheck: "Primero completa la verificación contra el spam.",
+    missing: "Escribe tu nombre, un correo válido y un mensaje.",
+    sent: "Tu mensaje va de camino a Titus. Te responderá por correo.",
+    failed: "El mensaje no se envió. Vuelve a intentarlo o usa el %contact%.",
+    captcha: "La verificación contra el spam no se completó. Vuelve a intentarlo.",
+    busy: "Llegaron demasiados mensajes desde aquí en poco tiempo. Espera un minuto y vuelve a intentarlo.",
+    offline: "Parece que no tienes conexión. Revísala y vuelve a intentarlo.",
+    error: "El chatbot no pudo responder ahora. Vuelve a intentarlo en un momento o usa el %contact%.",
+    tooLong: "Escribe una pregunta de menos de 500 caracteres.",
+    restart: "Empezar de nuevo",
+  },
+  fr: {
+    open: "Poser une question",
+    close: "Fermer le chat",
+    title: "Questions sur Titus et ce site",
+    intro: "Bonjour. Je réponds aux questions sur Titus, son travail et son expérience, les outils et le jeu de ce site, et sur la façon de réserver un appel ou de le contacter. Je ne réponds pas aux questions sur d'autres sujets.",
+    suggestions: ["Que fait Titus ?", "Comment réserver un appel ?", "Qu'est-ce que titus-humanizer ?"],
+    label: "Votre question",
+    placeholder: "Écrivez votre question",
+    send: "Envoyer",
+    thinking: "Rédaction de la réponse...",
+    notice: "Le site enregistre vos questions et les réponses du chatbot pour que Titus puisse les rendre plus justes. Merci de ne pas donner de détails privés. La %privacy% en dit plus.",
+    you: "Vous",
+    bot: "Chatbot",
+    offer: "Voulez-vous envoyer un message à Titus à ce sujet depuis ici ?",
+    yes: "Oui, écrire à Titus",
+    no: "Non, merci",
+    orForm: "Vous pouvez aussi utiliser le %contact%.",
+    noThanks: "Entendu. Posez-moi une autre question quand vous voulez.",
+    formIntro: "Titus répond par e-mail.",
+    name: "Votre nom",
+    email: "Votre e-mail",
+    message: "Votre message",
+    sendMessage: "Envoyer le message",
+    cancel: "Annuler",
+    sending: "Envoi...",
+    finishCheck: "Terminez d'abord la vérification anti-spam.",
+    missing: "Indiquez votre nom, une adresse e-mail valide et un message.",
+    sent: "Votre message est en route vers Titus. Il vous répondra par e-mail.",
+    failed: "Le message n'est pas parti. Réessayez ou utilisez le %contact%.",
+    captcha: "La vérification anti-spam n'a pas abouti. Réessayez.",
+    busy: "Trop de messages sont partis d'ici en peu de temps. Attendez une minute et réessayez.",
+    offline: "Vous semblez hors ligne. Vérifiez votre connexion et réessayez.",
+    error: "Le chatbot n'a pas pu répondre pour le moment. Réessayez dans un instant ou utilisez le %contact%.",
+    tooLong: "Écrivez une question de moins de 500 caractères.",
+    restart: "Recommencer",
+  },
+};
+
+// The link words for %privacy% and %contact%.
+export const chatLinks: Record<Lang, { privacy: string; contact: string }> = {
+  en: { privacy: "privacy page", contact: "contact form" },
+  es: { privacy: "página de privacidad", contact: "formulario de contacto" },
+  fr: { privacy: "page de confidentialité", contact: "formulaire de contact" },
+};

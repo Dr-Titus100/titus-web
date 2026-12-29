@@ -4,6 +4,7 @@ import "../styles/global.css";
 import { u } from "../lib/url";
 import { links as profileLinks } from "../data/profile";
 import { ui } from "../i18n/ui";
+import ChatWidget from "../components/ChatWidget.astro";
 import { feedPath, feedTitle } from "../lib/feed";
 import { langs, langNames, ogLocales, translated, enPath, langOf, inLang, type Lang } from "../i18n/routes";
 
@@ -214,6 +215,7 @@ const footerNote: FooterNote =
         </div>
       </div>
     </footer>
+    {onCloudflare && !noindex && <ChatWidget lang={lang} />}
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script>
       import { initSite } from "../scripts/site";

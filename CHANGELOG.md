@@ -4,6 +4,9 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-29
 
+- A chat button now sits in the bottom right corner of every page on titusnyarkonde.com, in English, Spanish and French. It suggests three questions, turns site paths in answers into links, and keeps the conversation in session storage while the visitor moves between pages. Start over clears it.
+- When the chatbot can't answer, the window offers to send Titus a message, with the Turnstile spam check, or points to the contact form.
+- The Privacy and Terms pages have new chatbot sections in all three languages.
 - The Worker can answer chatbot questions at `/api/chat`, ready for the chat window that comes next. Claude (Claude Haiku 5.5) answers from a fact sheet the build writes from the site's English pages, in the visitor's language, and labels each question with an intent such as Booking or Hiring. Each visitor can ask 25 questions an hour, and Claude spending stops at $10 a month.
 - When Claude can't answer (no API key yet, the monthly limit is reached or the service fails), about 70 fixed answers in English, Spanish and French reply instead, matched by keywords.
 - Questions about salary, visas and immigration, LGBTQI+ topics, politics or any government get a fixed reply, and Claude isn't asked.
