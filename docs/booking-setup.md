@@ -79,30 +79,50 @@ Because Google hasn't reviewed the app, the sign-in in step 4 shows a warning th
 
 ## 4. Sign in once
 
-On your Mac, in Terminal, from your copy of the titus-web folder:
+You don't need a copy of the titus-web code for this. The sign-in script is one file, and it needs only Node.js. If `node --version` in Terminal says the command isn't found, install Node.js from https://nodejs.org first.
 
-```
-GOOGLE_CLIENT_ID='paste the client id' GOOGLE_CLIENT_SECRET='paste the client secret' node scripts/google-calendar-auth.mjs
-```
+1. On your Mac, open Terminal and download the script into your Downloads folder:
 
-1. The script prints a link. Open it and pick your Gmail account.
-2. Google warns that it hasn't verified the app. It's your own app, so click **Advanced**, then **Go to titusnyarkonde.com bookings**.
-3. Allow both calendar permissions.
-4. The browser says "Done" and the Terminal prints a long refresh token. Copy it.
+   ```
+   cd ~/Downloads
+   curl -fsSLO https://raw.githubusercontent.com/Dr-Titus100/titus-web/main/scripts/google-calendar-auth.mjs
+   ```
 
-## 5. Add the Boise State calendar
+2. Run it with the client ID and secret from step 3:
 
-Google can only read calendars it holds, so the Boise State calendar has to be added to Google Calendar as a subscription.
+   ```
+   GOOGLE_CLIENT_ID='paste the client id' GOOGLE_CLIENT_SECRET='paste the client secret' node google-calendar-auth.mjs
+   ```
+
+3. The script prints a link. Open it and pick your Gmail account.
+4. Google warns that it hasn't verified the app. It's your own app, so click **Advanced**, then **Go to titusnyarkonde.com bookings**.
+5. Allow all three permissions: seeing when you're busy, managing the events the site creates, and sending email as you. If Google shows tick boxes, tick each one.
+6. The browser says "Done" and the Terminal prints a long refresh token. Copy it.
+7. You can delete `google-calendar-auth.mjs` from Downloads afterward.
+
+## 5. Share the Boise State calendar
+
+The site reads your busy times through the Gmail account you signed in with in step 4. For your Boise State meetings to block time too, your Boise State calendar has to let that Gmail account see when you're busy. If your Boise State account opens in Google Calendar, you share it there. The site only sees busy blocks, never the names or details of your meetings.
+
+1. Open https://calendar.google.com and sign in with your **Boise State** account, not your Gmail. If you're already signed in to Gmail, click your picture at the top right and switch accounts.
+2. In the left-hand list, under **My calendars**, hover over your own calendar (it has your name), click the three dots next to it, then **Settings and sharing**.
+3. Scroll to **Share with specific people or groups** and click **Add people and groups**.
+4. Type your Gmail address, the one from step 4. Under **Permissions**, choose **See only free/busy (hide details)**, then click **Send**.
+5. Scroll down to **Integrate calendar**. The **Calendar ID** at the top of that section is the calendar's ID. For your main Boise State calendar it is simply your Boise State email address. Keep it for step 6.
+
+The sharing takes effect within a few minutes, and new Boise State meetings block time on the site straight away.
+
+**If Google won't let you share outside Boise State.** Some universities turn off sharing with outside accounts. Google then shows a message when you click **Send**, or the Gmail option is missing. In that case skip this step and use just `primary` in step 6, and the site checks your Gmail calendar only. You approve every booking, so you can decline one that clashes with a Boise State meeting.
+
+**If your calendar is in Outlook instead.** This applies only if you have a Boise State Outlook mailbox. If Outlook on the web says you have no mailbox, use the Google steps above.
 
 1. In Outlook on the web, open **Settings**, then **Calendar**, then **Shared calendars**.
 2. Under **Publish a calendar**, pick your calendar, choose **Can view when I'm busy**, and click **Publish**.
 3. Copy the **ICS** link. Leave the HTML link alone.
-4. In Google Calendar, next to **Other calendars**, click **+**, then **From URL**. Paste the link and click **Add calendar**.
+4. In Google Calendar, signed in with your Gmail, click **+** next to **Other calendars**, then **From URL**. Paste the link and click **Add calendar**.
 5. Open the new calendar's **Settings**, scroll to **Integrate calendar** and copy the **Calendar ID**. It ends in `@import.calendar.google.com`.
 
-Google refreshes a subscribed calendar every few hours, so a Boise State meeting added this morning may not block time on the site until later in the day. You approve every booking, so you can decline one that clashes.
-
-If Boise State has turned off publishing, the Publish section is missing. In that case skip this step, and the site checks your Gmail calendar only.
+Google refreshes a calendar added from a URL only every few hours, so with the Outlook route a meeting added this morning may not block time on the site until later in the day.
 
 ## 6. Save the secrets in Cloudflare
 
@@ -113,7 +133,7 @@ In the Cloudflare dashboard, open **Workers & Pages**, then **titus-web**, then 
 | `GOOGLE_CLIENT_ID` | the client id from step 3 |
 | `GOOGLE_CLIENT_SECRET` | the client secret from step 3 |
 | `GOOGLE_REFRESH_TOKEN` | the refresh token from step 4 |
-| `GOOGLE_CALENDAR_IDS` | `primary,` followed by the Calendar ID from step 5, with no spaces. Just `primary` if you skipped step 5 |
+| `GOOGLE_CALENDAR_IDS` | `primary,` followed by the Calendar ID from step 5, with no spaces, for example `primary,you@school.edu`. Just `primary` if you skipped step 5 |
 
 Two more secrets turn on the Zoom and Teams choices on the Book page. Without them, visitors can pick only Google Meet. Add them the same way, as **Secret**:
 
@@ -131,7 +151,7 @@ Click **Deploy** when the dashboard asks.
 Open `https://titusnyarkonde.com/api/booking/slots?length=30`. You should see a list of dates with times in it. Times you are busy in either calendar are missing.
 
 - `{"error":"paused"}` means a secret is missing or misspelled, or the sign-in didn't work. Check the names in step 6, or run step 4 again.
-- An error page that mentions a calendar means Google can't read one of the calendars in `GOOGLE_CALENDAR_IDS`. Check the Calendar ID from step 5.
+- An error page that mentions a calendar means Google can't read one of the calendars in `GOOGLE_CALENDAR_IDS`. Check the Calendar ID from step 5, and that the Boise State calendar is still shared with your Gmail. If you can't fix it, set `GOOGLE_CALENDAR_IDS` to just `primary`.
 
 ## How a booking works
 

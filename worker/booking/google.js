@@ -6,8 +6,10 @@
 //   GOOGLE_CLIENT_SECRET   that client's secret
 //   GOOGLE_REFRESH_TOKEN   made once by scripts/google-calendar-auth.mjs, when Titus signs in
 //   GOOGLE_CALENDAR_IDS    optional, the calendars to check, separated by commas. "primary" is the Gmail
-//                          calendar. A subscribed calendar, such as the Boise State one, has an id that ends
-//                          in @import.calendar.google.com. Left out, only "primary" is checked.
+//                          calendar. Another Google calendar shared with that Gmail (free/busy is enough)
+//                          is checked by its id, which for an account's main calendar is its email address.
+//                          A calendar added from an Outlook link has an id that ends in
+//                          @import.calendar.google.com. Left out, only "primary" is checked.
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const FREEBUSY_URL = "https://www.googleapis.com/calendar/v3/freeBusy";
