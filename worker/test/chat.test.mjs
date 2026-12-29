@@ -115,6 +115,26 @@ test("a question Claude can't answer offers the contact options", async () => {
   assert.equal(r.body.contactUrl, "/about/#contact");
 });
 
+test("a visitor who wants a call gets the booking form with the topic from the chat", async () => {
+  const ctx = setup();
+  const claude = fakeClaude({ answer: "You can book a call below or at /book/.", intent: "booking", answered: true, topic: "Hiring for a data role, reach me at me@example.com" });
+  const r = await ask(ctx, { question: "Can I talk with Titus about a data science job?", lang: "en" }, { fetcher: claude.fetcher });
+  assert.equal(r.body.book, true);
+  assert.equal(r.body.topic.includes("@"), false, "an email in the topic is blanked");
+  assert.match(r.body.topic, /^Hiring for a data role/);
+  assert.ok(claude.calls[0].body.output_config.format.schema.required.includes("topic"));
+
+  const other = await ask(setup(), { question: "Who is Titus?", lang: "en" }, { fetcher: fakeClaude({ answer: "A data scientist.", intent: "about", answered: true, topic: "" }).fetcher });
+  assert.equal(other.body.book, false);
+  assert.equal(other.body.topic, "");
+
+  // The fixed answers offer the form too, with an empty topic.
+  const backup = await ask(setup({ key: "" }), { question: "How do I book a call?", lang: "en" });
+  assert.equal(backup.body.source, "backup");
+  assert.equal(backup.body.book, true);
+  assert.equal(backup.body.topic, "");
+});
+
 test("earlier turns go along, capped, and the visitor's language decides the reply language", async () => {
   const ctx = setup();
   const claude = fakeClaude();

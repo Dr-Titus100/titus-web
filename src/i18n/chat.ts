@@ -42,6 +42,12 @@ export type ChatWords = {
   notHelpful: string;
   thanks: string;
   rateFailed: string;
+  bookIntro: string;
+  bookLink: string;
+  bookHere: string;
+  bookBack: string;
+  bookTitle: string;
+  bookSent: string;
 };
 
 export const chatWords: Record<Lang, ChatWords> = {
@@ -85,6 +91,12 @@ export const chatWords: Record<Lang, ChatWords> = {
     notHelpful: "No",
     thanks: "Thanks. Titus will see this.",
     rateFailed: "That didn't save. Please try again.",
+    bookIntro: "You can book a call on the booking page, or fill in the form here.",
+    bookLink: "Book a call",
+    bookHere: "Fill in the form here",
+    bookBack: "Back to the chat",
+    bookTitle: "Book a call with Titus",
+    bookSent: "Your booking request is in. Titus will look at it soon.",
   },
   es: {
     open: "Haz una pregunta",
@@ -126,6 +138,12 @@ export const chatWords: Record<Lang, ChatWords> = {
     notHelpful: "No",
     thanks: "Gracias. Titus lo verá.",
     rateFailed: "No se guardó. Inténtalo de nuevo.",
+    bookIntro: "Puedes reservar una llamada en la página de reservas o llenar el formulario aquí.",
+    bookLink: "Reservar una llamada",
+    bookHere: "Llenar el formulario aquí",
+    bookBack: "Volver al chat",
+    bookTitle: "Reserva una llamada con Titus",
+    bookSent: "Tu solicitud de reserva llegó. Titus la revisará pronto.",
   },
   fr: {
     open: "Poser une question",
@@ -167,6 +185,12 @@ export const chatWords: Record<Lang, ChatWords> = {
     notHelpful: "Non",
     thanks: "Merci. Titus le verra.",
     rateFailed: "Ce n'est pas enregistré. Réessayez.",
+    bookIntro: "Vous pouvez réserver un appel sur la page de réservation ou remplir le formulaire ici.",
+    bookLink: "Réserver un appel",
+    bookHere: "Remplir le formulaire ici",
+    bookBack: "Retour au chat",
+    bookTitle: "Réserver un appel avec Titus",
+    bookSent: "Votre demande de réservation est bien arrivée. Titus l'examinera bientôt.",
   },
 };
 

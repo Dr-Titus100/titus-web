@@ -25,7 +25,9 @@ import { bookingsTable, heldBookings, forgetBusy, platformsOn } from "./index.js
 
 const MINUTE = 60 * 1000;
 const LANGS = ["en", "es", "fr"];
-const MAX = { name: 60, email: 254, topic: 500, guests: 300, comments: 1000 };
+const MAX = { name: 60, email: 254, topic: 500, comments: 1000 };
+// A visitor can name up to this many other people. Those with an email get the invitation too.
+const MAX_GUESTS = 5;
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
 // While these statuses hold a booking, it blocks its time and counts toward the day's limit.
 const HOLDING = "('pending', 'approved')";
@@ -34,6 +36,39 @@ const tidyLine = (v) => String(v ?? "").normalize("NFC").replace(/[\u0000-\u001F
 const tidyText = (v) => String(v ?? "").normalize("NFC").replace(/\r\n?/g, "\n")
   .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").replace(/\n{3,}/g, "\n\n").trim();
 
+// Guests arrive as [{ name, email }], where email may be empty when the visitor doesn't know it.
+// Returns the tidied list, or null when it isn't valid. The visitor's own email is dropped from the list,
+// and so is a second guest with the same email.
+export function readGuests(value, visitorEmail) {
+  if (value == null || value === "") return [];
+  if (!Array.isArray(value) || value.length > MAX_GUESTS) return null;
+  const seen = new Set([visitorEmail]);
+  const out = [];
+  for (const g of value) {
+    if (!g || typeof g !== "object") return null;
+    const name = tidyLine(g.name);
+    const email = tidyLine(g.email).toLowerCase();
+    if (!name && !email) continue;
+    if (!name || name.length > MAX.name) return null;
+    if (email && (email.length > MAX.email || !EMAIL.test(email))) return null;
+    if (email && seen.has(email)) { out.push({ name, email: "" }); continue; }
+    if (email) seen.add(email);
+    out.push({ name, email });
+  }
+  return out;
+}
+// Saved guests are JSON. Bookings made before guests had emails hold plain text, which is shown as it is.
+export function savedGuests(text) {
+  if (!text) return [];
+  try {
+    const list = JSON.parse(text);
+    if (Array.isArray(list)) return list.filter((g) => g && g.name).map((g) => ({ name: String(g.name), email: String(g.email || "") }));
+  } catch {}
+  return [{ name: String(text), email: "" }];
+}
+// "Ama Mensah (ama@example.com), Kofi Owusu" for Titus. The invitation shows names only, because
+// guests can't see each other's addresses.
+const guestLine = (list, withEmail) => list.map((g) => (withEmail && g.email ? `${g.name} (${g.email})` : g.name)).join(", ");
 
 function randomToken() {
   const b = new Uint8Array(32);
@@ -88,7 +123,6 @@ export async function requestBooking(request, url, env, ctx, helpers, fetcher = 
   const name = tidyLine(input.name);
   const email = tidyLine(input.email).toLowerCase();
   const topic = tidyText(input.topic);
-  const guests = tidyText(input.guests);
   const comments = tidyText(input.comments);
   const lang = LANGS.includes(input.lang) ? input.lang : "en";
   if (!Number.isFinite(start)) return json({ error: "time" }, 400);
@@ -97,7 +131,9 @@ export async function requestBooking(request, url, env, ctx, helpers, fetcher = 
   if (!name || name.length > MAX.name) return json({ error: "name" }, 400);
   if (email.length > MAX.email || !EMAIL.test(email)) return json({ error: "email" }, 400);
   if (!topic || topic.length > MAX.topic) return json({ error: "topic" }, 400);
-  if (guests.length > MAX.guests) return json({ error: "guests" }, 400);
+  const guestList = readGuests(input.guests, email);
+  if (!guestList) return json({ error: "guests" }, 400);
+  const guests = guestList.length ? JSON.stringify(guestList) : "";
   if (comments.length > MAX.comments) return json({ error: "comments" }, 400);
 
   if (env.TURNSTILE_SECRET && !(await helpers.turnstile(env.TURNSTILE_SECRET, String(input.token || ""), ip(request)))) {
@@ -154,7 +190,7 @@ export async function requestBooking(request, url, env, ctx, helpers, fetcher = 
       `When: ${when(start, "en")} (Boise time)`,
       `Email: ${email}`,
       `Topic: ${topic}`,
-      ...(guests ? [`Others joining: ${guests}`] : []),
+      ...(guestList.length ? [`Others joining: ${guestLine(guestList, true)}`] : []),
       ...(comments ? [`Comments: ${comments}`] : []),
       "",
       `Approve or decline it here: ${link}`,
@@ -284,7 +320,7 @@ function details(b) {
   const rows = [
     ["When", `${when(b.start_at, "en")}, Boise time (${b.length} minutes)`],
     ["Name", b.name], ["Email", b.email], ["Platform", platformName(b.platform)],
-    ["Topic", b.topic], ...(b.guests ? [["Others joining", b.guests]] : []), ...(b.comments ? [["Comments", b.comments]] : []),
+    ["Topic", b.topic], ...(b.guests ? [["Others joining", guestLine(savedGuests(b.guests), true)]] : []), ...(b.comments ? [["Comments", b.comments]] : []),
   ];
   return `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
 }
@@ -354,7 +390,7 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
   const cancelLink = `${url.origin}/api/booking/cancel?id=${b.id}&t=${cancelToken}`;
   const description = [
     `${w.topic}: ${b.topic}`,
-    ...(b.guests ? [`${w.guests}: ${b.guests}`] : []),
+    ...(b.guests ? [`${w.guests}: ${guestLine(savedGuests(b.guests), false)}`] : []),
     ...(b.comments ? [`${w.comments}: ${b.comments}`] : []),
     "",
     ...(joinLink ? [w.join(platformName(b.platform), joinLink), ""] : []),
@@ -368,12 +404,13 @@ export async function decide(request, url, env, ctx, helpers, fetcher = fetch, n
       start: b.start_at,
       end: b.end_at,
       attendee: b.email,
+      guests: savedGuests(b.guests).map((g) => g.email).filter(Boolean),
       meet: b.platform === "meet",
       requestId: `booking-${b.id}`,
       location: joinLink || undefined,
     }, fetcher);
     forgetBusy();
-    return page("Booking approved", `<p>Approved. Google is emailing the invitation to ${esc(b.email)}, and the meeting is in your calendar.</p>${details(b)}`);
+    return page("Booking approved", `<p>Approved. Google is emailing the invitation to ${esc([b.email, ...savedGuests(b.guests).map((g) => g.email).filter(Boolean)].join(", "))}, and the meeting is in your calendar.</p>${details(b)}`);
   } catch (err) {
     // Put it back, so Titus can try again.
     await d1.prepare("UPDATE bookings SET status = 'pending', cancel_hash = NULL, decided_at = NULL WHERE id = ?").bind(b.id).run();

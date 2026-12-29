@@ -1206,7 +1206,7 @@ test("the transcript button opens and closes and looks the same afterwards on a 
 test("the Book a call page lists open times and sends a request", async ({ page }) => {
   await page.goto("book/");
   await expect(page.locator("h1")).toHaveText("Book a call");
-  if (!(await page.locator("#book-form").count())) {
+  if (!(await page.locator("#bk-form").count())) {
     // Builds for GitHub Pages have no Worker, so the page links to the live site instead.
     await expect(page.locator('a[href="https://titusnyarkonde.com/book/"]').first()).toBeVisible();
     return;
@@ -1233,11 +1233,27 @@ test("the Book a call page lists open times and sends a request", async ({ page 
   await page.fill("#bk-name", "Test Visitor");
   await page.fill("#bk-email", "visitor@example.com");
   await page.fill("#bk-topic", "A question about titus-humanizer");
+  // Other people joining: one with an email, one whose email the visitor doesn't know.
+  await page.locator("#bk-add-guest").click();
+  await page.fill("#bk-guest-1-name", "Kofi Owusu");
+  await page.fill("#bk-guest-1-email", "kofi@example.com");
+  await page.locator("#bk-add-guest").click();
+  await page.fill("#bk-guest-2-name", "Ama Mensah");
+  await page.locator("#bk-guest-2-unknown").check();
+  await expect(page.locator("#bk-guest-2-email")).toBeDisabled();
   await passCheck(page);
   await page.locator("#bk-send").click();
   await expect(page.locator("#bk-status")).toContainText("Your request is in");
-  await expect(page.locator("#book-form")).toBeHidden();
-  expect(sent).toMatchObject({ start: slot, length: 30, platform: "zoom", name: "Test Visitor", email: "visitor@example.com", lang: "en", token: "test-token" });
+  await expect(page.locator("#bk-form")).toBeHidden();
+  expect(sent).toMatchObject({ start: slot, length: 30, platform: "zoom", name: "Test Visitor", email: "visitor@example.com", lang: "en", token: "test-token",
+    guests: [{ name: "Kofi Owusu", email: "kofi@example.com" }, { name: "Ama Mensah", email: "" }] });
+});
+
+// The chat's Book a call link fills in the topic on the Book page.
+test("the Book a call page takes a topic from the address", async ({ page }) => {
+  await page.goto("book/?topic=" + encodeURIComponent("Hiring for a data science role"));
+  test.skip((await page.locator("#bk-form").count()) === 0, "built without SITE_HOST=cloudflare, so there's no booking form");
+  await expect(page.locator("#bk-topic")).toHaveValue("Hiring for a data science role");
 });
 
 // The chat window is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers /api/chat.
@@ -1287,6 +1303,55 @@ test("the chat window answers, links site pages and offers to message Titus", as
   await page.keyboard.press("Escape");
   await expect(page.locator("#chat-panel")).toBeHidden();
   await expect(toggle).toBeFocused();
+});
+
+test("the chat window offers the Book a call page with the topic, or the booking form inside the chat", async ({ page }) => {
+  await page.goto("");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  const day = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const slot = new Date(`${day}T16:00:00Z`).toISOString();
+  let slotsAsked = 0;
+  let sent: Record<string, unknown> | null = null;
+  await page.route("**/api/booking/slots**", (r) => { slotsAsked += 1; return r.fulfill({ json: { timeZone: "America/Boise", length: 30, lengths: [15, 30, 45, 60], platforms: ["meet", "zoom"], days: [{ date: day, slots: [slot] }] } }); });
+  await page.route("**/api/booking/request", (r) => { sent = r.request().postDataJSON(); return r.fulfill({ status: 201, json: { status: "pending" } }); });
+  await page.route("**/api/chat", (r) => r.fulfill({ json: { id: 9, answer: "You can book a call with Titus.", intent: "booking", answered: true, offerContact: false, book: true, topic: "A data science role", source: "claude" } }));
+  await page.reload();
+  // The form inside the chat loads open times only when it opens.
+  await page.waitForTimeout(300);
+  expect(slotsAsked).toBe(0);
+
+  await page.locator("#chat-toggle").click();
+  await page.fill("#chat-input", "Can I talk with Titus about a data science role?");
+  await page.keyboard.press("Enter");
+  const choice = page.locator(".chat-book-offer");
+  await expect(choice).toContainText("fill in the form here");
+  await expect(choice.locator("a")).toHaveAttribute("href", "/book/?topic=A+data+science+role");
+
+  await choice.locator("button").click();
+  await expect(page.locator("#chat-book")).toBeVisible();
+  await expect(page.locator("#chat-log")).toBeHidden();
+  await expect(page.locator("#chat-book-back")).toBeFocused();
+  await expect(page.locator("#cbk-topic")).toHaveValue("A data science role");
+  await page.locator("#cbk-days .bk-day").first().click();
+  await page.locator("#cbk-times .bk-time").first().click();
+  await expect(page.locator('#cbk-platforms input[value="zoom"]')).toBeChecked();
+  await page.fill("#cbk-name", "Test Visitor");
+  await page.fill("#cbk-email", "visitor@example.com");
+  await passCheck(page);
+  await page.locator("#cbk-send").click();
+  await expect(page.locator("#cbk-status")).toContainText("Your request is in");
+  expect(sent).toMatchObject({ start: slot, platform: "zoom", name: "Test Visitor", email: "visitor@example.com", topic: "A data science role", token: "test-token" });
+
+  // Back to the conversation, with a note that the request went in.
+  await page.locator("#chat-book-back").click();
+  await expect(page.locator("#chat-book")).toBeHidden();
+  await expect(page.locator("#chat-log")).toContainText("Your booking request is in.");
+  await expect(page.locator("#chat-input")).toBeFocused();
+
+  // After a page change the conversation comes back with the booking choice.
+  await page.goto("about/");
+  await page.locator("#chat-toggle").click();
+  await expect(page.locator(".chat-book-offer a")).toHaveAttribute("href", "/book/?topic=A+data+science+role");
 });
 
 test("the chat window speaks the page's language and keeps the conversation between pages", async ({ page }) => {

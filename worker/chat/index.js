@@ -253,6 +253,9 @@ export async function chat(request, url, env, ctx, helpers, deps = {}) {
     // When the chatbot couldn't answer, the chat window offers to send Titus a message.
     offerContact: !reply.answered,
     contactUrl: `${langPrefix(lang)}about/#contact`,
+    // When the visitor wants a call, the chat window shows a Book a call link and the booking form.
+    book: intent === "booking",
+    topic: intent === "booking" ? redact(clean(reply.topic || "", 300)) : "",
     source,
   });
 }

@@ -215,7 +215,7 @@ const footerNote: FooterNote =
         </div>
       </div>
     </footer>
-    {onCloudflare && !noindex && <ChatWidget lang={lang} />}
+    {onCloudflare && !noindex && <ChatWidget lang={lang} onBookPage={current === "book"} />}
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script>
       import { initSite } from "../scripts/site";
