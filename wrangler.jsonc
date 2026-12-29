@@ -36,6 +36,9 @@
   "send_email": [
     { "name": "NOTIFY_EMAIL" }
   ],
+  // The chatbot's monthly spending limit for Claude, in US dollars. Set here so each deploy keeps it. A plain
+  // variable added only in the dashboard is removed by the next deploy.
+  "vars": { "CHAT_MONTHLY_USD": "10" },
   "observability": { "enabled": true },
   // A preview link for every pull request, posted on the pull request by Cloudflare.
   "previews": {}

@@ -50,8 +50,9 @@ Optional settings, added the same way:
 
 | Name | Kind | What it does |
 | --- | --- | --- |
-| `CHAT_MONTHLY_USD` | Text | The monthly spending limit for Claude in US dollars. The default is 10. |
-| `CHAT_SALT` | Secret | Any long random text. It's mixed into the hourly hash that counts each visitor's questions. |
+| `CHAT_SALT` | Secret | Any long random text. It's mixed into the hourly hash that counts each visitor's questions. Make one with `openssl rand -hex 32` in Terminal. |
+
+The monthly spending limit, `CHAT_MONTHLY_USD`, is set to 10 in `wrangler.jsonc`, so every deploy keeps it. Don't add it in the dashboard. Cloudflare removes plain text variables added there at the next deploy. To change the limit, change the number in `wrangler.jsonc`.
 
 ## How it works
 
