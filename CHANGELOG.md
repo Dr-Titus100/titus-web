@@ -2,6 +2,15 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-29
+
+- The Worker can answer chatbot questions at `/api/chat`, ready for the chat window that comes next. Claude (Claude Haiku 5.5) answers from a fact sheet the build writes from the site's English pages, in the visitor's language, and labels each question with an intent such as Booking or Hiring. Each visitor can ask 25 questions an hour, and Claude spending stops at $10 a month.
+- When Claude can't answer (no API key yet, the monthly limit is reached or the service fails), about 70 fixed answers in English, Spanish and French reply instead, matched by keywords.
+- Questions about salary, visas and immigration, LGBTQI+ topics, politics or any government get a fixed reply, and Claude isn't asked.
+- Every question and answer is saved with its intent, page, language, time and cost, with email addresses and phone numbers blanked. Nothing is deleted automatically.
+- Visitors can send Titus a message from the chat when it can't answer (`/api/chat/message`). It reaches him by email with the question that led to it.
+- `docs/chatbot-setup.md` covers the API key and the optional settings.
+
 ## 2026-12-28
 
 - The site has a Book a call page at `/book/`, in English, Spanish and French, with a link in the menu, the footer and the site map. Visitors pick a length, a day and an open time, then Google Meet, Zoom or Microsoft Teams, and give their name, email, topic and two optional answers. Titus gets an email with Approve and Decline links. When he approves, the meeting goes on his Google Calendar and Google emails the invitation to both of them. Each invitation has a cancel link. The Zoom and Teams choices show only once their links are saved as Worker secrets.

@@ -17,6 +17,8 @@
 //   GET  /api/booking/slots          open meeting times for the Book me page (see booking/index.js)
 //   POST /api/booking/request        a booking request, then GET/POST /api/booking/decide for Titus's
 //                                    approval and /api/booking/cancel for the visitor (see booking/request.js)
+//   POST /api/chat                   a question for the site chatbot, and POST /api/chat/message for a message the
+//                                    visitor sends Titus from the chat window (see chat/index.js)
 //
 // Replies are one level deep. A reply to a reply joins the same thread, under the first comment.
 // Titus's own replies, posted from the moderation page, carry author = 1 and show an "Author" label.
@@ -36,6 +38,10 @@
 //   BOOKING_REQUEST_LIMIT    rate limiter for booking requests, keyed the same way.
 //   ZOOM_LINK, TEAMS_LINK    secrets, Titus's fixed meeting links. They appear only in calendar invitations.
 //   GOOGLE_*                 secrets for reading Titus's calendars. booking/google.js lists them.
+//   ANTHROPIC_API_KEY        secret for the chatbot's answers from Claude. Without it, the fixed answers reply.
+//   CHAT_MONTHLY_USD         optional, the chatbot's Claude spending limit per month in US dollars. The default is 10.
+//   CHAT_SALT                optional secret mixed into the hourly visitor hash that counts questions.
+//   CHAT_LIMIT, CHAT_MESSAGE_LIMIT  rate limiters for chatbot questions and chatbot messages, keyed by IP address.
 //
 // The database keeps only the post, the name, the comment, its status, the time, the comment it
 // replies to, whether Titus wrote it, and for a game review the rating and favorite level. A report
@@ -45,6 +51,7 @@
 import { media } from "./media.js";
 import { slots as bookingSlots } from "./booking/index.js";
 import { requestBooking, decide as bookingDecide, cancel as bookingCancel } from "./booking/request.js";
+import { chat, chatMessage } from "./chat/index.js";
 
 const NAME_MAX = 60;
 // The longest comment or reply, for readers and Titus alike. The text boxes use the same limit.
@@ -108,6 +115,11 @@ export default {
         if (request.method !== "GET" && request.method !== "POST") return json({ error: "method" }, 405, { Allow: "GET, POST" });
         if (await overLimit(env.ADMIN_LIMIT, ip(request))) return json({ error: "busy" }, 429);
         return await (url.pathname.endsWith("decide") ? bookingDecide : bookingCancel)(request, url, env, ctx, booking);
+      }
+      if (url.pathname === "/api/chat" || url.pathname === "/api/chat/message") {
+        if (request.method !== "POST") return json({ error: "method" }, 405, { Allow: "POST" });
+        const helpers = { db, json, overLimit, ip, turnstile, notifyFrom: NOTIFY_FROM };
+        return await (url.pathname === "/api/chat" ? chat : chatMessage)(request, url, env, ctx, helpers);
       }
       return json({ error: "not-found" }, 404);
     } catch (err) {
