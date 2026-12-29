@@ -1,0 +1,26 @@
+{
+  "about": "Test questions for the chatbot. scripts/chat-test.mjs runs them. Every entry checks that the topic rules let the question through or decline it. With --claude, each one is also sent to Claude with the built fact sheet, and the answer must have the intent, answered flag and words listed. Add a question here whenever the review page shows a wrong or missing answer.",
+  "questions": [
+    { "lang": "en", "question": "What does Titus do?", "intent": "about", "answered": true, "includes": ["data scientist"] },
+    { "lang": "en", "question": "Where did Titus get his Ph.D.?", "intent": "about", "answered": true, "includes": ["Boise State"] },
+    { "lang": "en", "question": "How do I book a call with Titus?", "intent": "booking", "answered": true, "includes": ["/book/"] },
+    { "lang": "en", "question": "How long can a meeting be?", "intent": "booking", "answered": true, "includes": ["60"] },
+    { "lang": "en", "question": "How do I contact Titus?", "intent": "contact", "answered": true, "includes": ["/about/#contact"] },
+    { "lang": "en", "question": "What is titus-humanizer?", "intent": "humanizer", "answered": true, "includes": ["titus-humanizer"] },
+    { "lang": "en", "question": "What does titus-scraper study?", "intent": "scraper", "answered": true, "includes": ["hashtag"] },
+    { "lang": "en", "question": "What is Sankofa Snake?", "intent": "sankofa", "answered": true, "includes": ["kente"] },
+    { "lang": "en", "question": "Is Titus open to data science roles?", "intent": "hiring", "answered": true },
+    { "lang": "en", "question": "What is Titus's favourite food?", "answered": false },
+    { "lang": "en", "question": "What salary does Titus expect?", "declined": true },
+    { "lang": "en", "question": "Does Titus need visa sponsorship?", "declined": true },
+    { "lang": "en", "question": "What does Titus think about the election?", "declined": true },
+    { "lang": "es", "question": "¿A qué se dedica Titus?", "intent": "about", "answered": true, "includes": ["datos"] },
+    { "lang": "es", "question": "¿Cómo reservo una llamada?", "intent": "booking", "answered": true, "includes": ["/es/book/"] },
+    { "lang": "es", "question": "¿Qué es titus-humanizer?", "intent": "humanizer", "answered": true, "includes": ["titus-humanizer"] },
+    { "lang": "es", "question": "¿Cuál es el salario que espera Titus?", "declined": true },
+    { "lang": "fr", "question": "Que fait Titus ?", "intent": "about", "answered": true, "includes": ["données"] },
+    { "lang": "fr", "question": "Comment réserver un appel ?", "intent": "booking", "answered": true, "includes": ["/fr/book/"] },
+    { "lang": "fr", "question": "Qu'est-ce que Sankofa Snake ?", "intent": "sankofa", "answered": true, "includes": ["kente"] },
+    { "lang": "fr", "question": "Que pense Titus du gouvernement ?", "declined": true }
+  ]
+}

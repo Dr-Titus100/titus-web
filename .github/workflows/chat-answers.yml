@@ -1,0 +1,36 @@
+name: Chatbot answers
+
+# Asks Claude every test question in tests/chat/questions.json with the fact sheet the build writes, and fails if an
+# answer has the wrong intent or leaves out a listed word. It runs only when started by hand from the Actions tab,
+# because each run costs about two cents. It needs the ANTHROPIC_API_KEY repository secret.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE_HOST: cloudflare
+          SITE_BASE: /
+          SITE_URL: https://titusnyarkonde.com
+      - name: Ask Claude the test questions
+        run: node scripts/chat-test.mjs --claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

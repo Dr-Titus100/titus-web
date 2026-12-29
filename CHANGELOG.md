@@ -4,6 +4,10 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-29
 
+- A chatbot review page at `/admin/chats/`, opened with the same admin token as comment moderation, lists every saved question and answer, newest first. It filters by what happened (couldn't answer, marked not helpful, messaged Titus, fixed answers, Claude errors), by intent, by language and by words, shows this month's Claude spending, downloads the matching rows as a CSV file and deletes chosen rows after a second click.
+- Yes and No buttons under each chat answer let visitors mark it helpful or not. Only the browser that got the answer can mark it.
+- `tests/chat/questions.json` holds test questions in all three languages, and `scripts/chat-test.mjs` runs them. The free check runs in CI. A manual workflow, Chatbot answers, asks Claude each one with the built fact sheet.
+- The chatbot is called Kojo, and its greeting says so in all three languages.
 - A chat button now sits in the bottom right corner of every page on titusnyarkonde.com, in English, Spanish and French. It suggests three questions, turns site paths in answers into links, and keeps the conversation in session storage while the visitor moves between pages. Start over clears it.
 - When the chatbot can't answer, the window offers to send Titus a message, with the Turnstile spam check, or points to the contact form.
 - The Privacy and Terms pages have new chatbot sections in all three languages.

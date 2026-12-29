@@ -54,6 +54,22 @@ Optional settings, added the same way:
 
 The monthly spending limit, `CHAT_MONTHLY_USD`, is set to 10 in `wrangler.jsonc`, so every deploy keeps it. Don't add it in the dashboard. Cloudflare removes plain text variables added there at the next deploy. To change the limit, change the number in `wrangler.jsonc`.
 
+## 3. Review the saved questions
+
+Open `https://titusnyarkonde.com/admin/chats/` and enter the `COMMENTS_ADMIN_TOKEN` secret, the same token as the comment moderation page. The page lists every question and answer, newest first, with this month's Claude spending at the top.
+
+- **Show** picks a group, such as the questions the chatbot couldn't answer or the answers visitors marked not helpful. **Intent**, **Language** and **Words** narrow the list further. Click **Apply**.
+- **Download CSV** saves every row that matches the filters as a spreadsheet file.
+- To delete rows, tick them (or tick **Select all shown**), click **Delete selected**, then click again to confirm. To delete one visitor's records when they ask, search for words from their questions first.
+
+## 4. Improve the answers
+
+Every few weeks, look at the questions under **Couldn't answer** and **Marked not helpful**.
+
+1. When a fact is missing, add it to the page it belongs on. The build writes the chatbot's fact sheet from the site's pages, so the chatbot learns it at the next deploy.
+2. Add the question to `tests/chat/questions.json`, with the intent it should get and a few words the answer must contain.
+3. Run the test questions. `node scripts/chat-test.mjs` checks the topic rules for free, and CI runs it on every pull request. To ask Claude every question, add `ANTHROPIC_API_KEY` as a repository secret on GitHub (**Settings**, then **Secrets and variables**, then **Actions**) and start the **Chatbot answers** workflow from the **Actions** tab. Each run costs about two cents.
+
 ## How it works
 
 - Each visitor can ask 25 questions an hour, and 10 a minute at most. The count is kept under a hash of the hour

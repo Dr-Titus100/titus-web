@@ -474,6 +474,10 @@ main:has(> section.section-soft:last-of-type) + .footer { --footer-wash: var(--b
 .chat-suggest[hidden] { display: none; }
 .chat-suggest button, .chat-offer-buttons button { border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink); border-radius: 980px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .chat-suggest button:hover, .chat-offer-buttons button:hover { border-color: var(--accent); color: var(--link); }
+.chat-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 2px; font-size: 13px; color: var(--ink-mid); }
+.chat-rate button { border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink); border-radius: 980px; padding: 2px 10px; font: inherit; cursor: pointer; }
+.chat-rate button:hover { border-color: var(--accent); color: var(--link); }
+.chat-rate button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chat-offer-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
 .chat-offer-buttons .chat-yes { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chat-offer-buttons .chat-yes:hover { background: var(--accent-hover); color: var(--accent-ink); }
@@ -538,11 +542,12 @@ a.post-tag:hover { text-decoration: underline; }
 .post-tag.tag-industry { color: color-mix(in srgb, var(--tag-industry) 75%, var(--ink)); background: color-mix(in srgb, var(--tag-industry) 10%, transparent); }
 .post-tag.tag-teaching { color: color-mix(in srgb, var(--tag-teaching) 75%, var(--ink)); background: color-mix(in srgb, var(--tag-teaching) 10%, transparent); }
 
-/* Book me page: a length, a row of days, a grid of times, then the details form. */
+/* Book me page: a length, a grid of days, a grid of times, then the details form. */
 .book .bk-hours { margin: 16px 0 0; }
 .bk { margin-top: 40px; display: flex; flex-direction: column; gap: 32px; }
 .bk-h { font-size: 21px; font-weight: 600; margin: 0 0 12px; }
-.bk-days { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.bk-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.bk-day { white-space: nowrap; }
 .bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .bk-day, .bk-time {
   flex: none; font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 12px; cursor: pointer;

@@ -19,6 +19,9 @@
 //                                    approval and /api/booking/cancel for the visitor (see booking/request.js)
 //   POST /api/chat                   a question for the site chatbot, and POST /api/chat/message for a message the
 //                                    visitor sends Titus from the chat window (see chat/index.js)
+//   POST /api/chat/feedback          a visitor's helpful or not helpful mark on one answer
+//   GET  /api/chat/admin             the saved questions and answers for Titus's review page, or a CSV file, and
+//   POST /api/chat/admin             deletes chosen rows (needs the admin token, see chat/admin.js)
 //
 // Replies are one level deep. A reply to a reply joins the same thread, under the first comment.
 // Titus's own replies, posted from the moderation page, carry author = 1 and show an "Author" label.
@@ -51,7 +54,8 @@
 import { media } from "./media.js";
 import { slots as bookingSlots } from "./booking/index.js";
 import { requestBooking, decide as bookingDecide, cancel as bookingCancel } from "./booking/request.js";
-import { chat, chatMessage } from "./chat/index.js";
+import { chat, chatMessage, chatFeedback } from "./chat/index.js";
+import { chatAdmin } from "./chat/admin.js";
 
 const NAME_MAX = 60;
 // The longest comment or reply, for readers and Titus alike. The text boxes use the same limit.
@@ -116,10 +120,15 @@ export default {
         if (await overLimit(env.ADMIN_LIMIT, ip(request))) return json({ error: "busy" }, 429);
         return await (url.pathname.endsWith("decide") ? bookingDecide : bookingCancel)(request, url, env, ctx, booking);
       }
-      if (url.pathname === "/api/chat" || url.pathname === "/api/chat/message") {
+      if (url.pathname === "/api/chat/admin") {
+        if (request.method !== "GET" && request.method !== "POST") return json({ error: "method" }, 405, { Allow: "GET, POST" });
+        return await chatAdmin(request, url, env, { db, json, overLimit, ip, sameToken });
+      }
+      if (url.pathname === "/api/chat" || url.pathname === "/api/chat/message" || url.pathname === "/api/chat/feedback") {
         if (request.method !== "POST") return json({ error: "method" }, 405, { Allow: "POST" });
         const helpers = { db, json, overLimit, ip, turnstile, notifyFrom: NOTIFY_FROM };
-        return await (url.pathname === "/api/chat" ? chat : chatMessage)(request, url, env, ctx, helpers);
+        const handler = { "/api/chat": chat, "/api/chat/message": chatMessage, "/api/chat/feedback": chatFeedback }[url.pathname];
+        return await handler(request, url, env, ctx, helpers);
       }
       return json({ error: "not-found" }, 404);
     } catch (err) {

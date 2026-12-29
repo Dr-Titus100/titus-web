@@ -27,7 +27,7 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
           <button class="btn" type="button" id="mod-forget" hidden>Forget the token</button>
           <span class="small muted" id="mod-status" role="status" aria-live="polite"></span>
         </div>
-        <p class="small muted mod-note">The token is the COMMENTS_ADMIN_TOKEN secret on the Worker. This tab keeps it until you close it.</p>
+        <p class="small muted mod-note">The token is the COMMENTS_ADMIN_TOKEN secret on the Worker. This tab keeps it until you close it. The same token opens the <a href={u("/admin/chats/")}>chatbot review page</a>.</p>
       </form>
 
       <div id="mod-lists" hidden>

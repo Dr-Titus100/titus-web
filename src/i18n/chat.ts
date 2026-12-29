@@ -37,6 +37,11 @@ export type ChatWords = {
   error: string;
   tooLong: string;
   restart: string;
+  rateLabel: string;
+  helpful: string;
+  notHelpful: string;
+  thanks: string;
+  rateFailed: string;
 };
 
 export const chatWords: Record<Lang, ChatWords> = {
@@ -44,7 +49,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     open: "Ask a question",
     close: "Close the chat",
     title: "Ask about Titus and this site",
-    intro: "Hi. I answer questions about Titus, his work and experience, the tools and game on this site, and how to book a call or get in touch. I don't answer questions on other topics.",
+    intro: "Hi, I am Kojo. I answer questions about Titus, his work and experience, the tools and game on this site, and how to book a call or get in touch.",
     suggestions: ["What does Titus do?", "How do I book a call?", "What is titus-humanizer?"],
     label: "Your question",
     placeholder: "Type your question",
@@ -52,7 +57,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     thinking: "Writing an answer...",
     notice: "The site saves your questions and the chatbot's answers so Titus can make the answers more accurate. Please leave out private details. The %privacy% has more.",
     you: "You",
-    bot: "Chatbot",
+    bot: "Kojo",
     offer: "Would you like to send Titus a message about this from here?",
     yes: "Yes, write to Titus",
     no: "No, thanks",
@@ -75,12 +80,17 @@ export const chatWords: Record<Lang, ChatWords> = {
     error: "The chatbot couldn't answer just now. Please try again in a moment, or use the %contact%.",
     tooLong: "Please keep your question under 500 characters.",
     restart: "Start over",
+    rateLabel: "Was this helpful?",
+    helpful: "Yes",
+    notHelpful: "No",
+    thanks: "Thanks. Titus will see this.",
+    rateFailed: "That didn't save. Please try again.",
   },
   es: {
     open: "Haz una pregunta",
     close: "Cerrar el chat",
     title: "Pregunta sobre Titus y este sitio",
-    intro: "Hola. Respondo preguntas sobre Titus, su trabajo y su experiencia, las herramientas y el juego de este sitio, y cómo reservar una llamada o ponerte en contacto. No respondo preguntas sobre otros temas.",
+    intro: "Hola, soy Kojo. Respondo preguntas sobre Titus, su trabajo y su experiencia, las herramientas y el juego de este sitio, y cómo reservar una llamada o ponerte en contacto.",
     suggestions: ["¿A qué se dedica Titus?", "¿Cómo reservo una llamada?", "¿Qué es titus-humanizer?"],
     label: "Tu pregunta",
     placeholder: "Escribe tu pregunta",
@@ -88,7 +98,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     thinking: "Escribiendo una respuesta...",
     notice: "El sitio guarda tus preguntas y las respuestas del chatbot para que Titus pueda hacerlas más precisas. Por favor, no incluyas datos privados. La %privacy% tiene más detalles.",
     you: "Tú",
-    bot: "Chatbot",
+    bot: "Kojo",
     offer: "¿Quieres enviarle a Titus un mensaje sobre esto desde aquí?",
     yes: "Sí, escribir a Titus",
     no: "No, gracias",
@@ -111,12 +121,17 @@ export const chatWords: Record<Lang, ChatWords> = {
     error: "El chatbot no pudo responder ahora. Vuelve a intentarlo en un momento o usa el %contact%.",
     tooLong: "Escribe una pregunta de menos de 500 caracteres.",
     restart: "Empezar de nuevo",
+    rateLabel: "¿Te sirvió?",
+    helpful: "Sí",
+    notHelpful: "No",
+    thanks: "Gracias. Titus lo verá.",
+    rateFailed: "No se guardó. Inténtalo de nuevo.",
   },
   fr: {
     open: "Poser une question",
     close: "Fermer le chat",
     title: "Questions sur Titus et ce site",
-    intro: "Bonjour. Je réponds aux questions sur Titus, son travail et son expérience, les outils et le jeu de ce site, et sur la façon de réserver un appel ou de le contacter. Je ne réponds pas aux questions sur d'autres sujets.",
+    intro: "Bonjour, je suis Kojo. Je réponds aux questions sur Titus, son travail et son expérience, les outils et le jeu de ce site, et sur la façon de réserver un appel ou de le contacter.",
     suggestions: ["Que fait Titus ?", "Comment réserver un appel ?", "Qu'est-ce que titus-humanizer ?"],
     label: "Votre question",
     placeholder: "Écrivez votre question",
@@ -124,7 +139,7 @@ export const chatWords: Record<Lang, ChatWords> = {
     thinking: "Rédaction de la réponse...",
     notice: "Le site enregistre vos questions et les réponses du chatbot pour que Titus puisse les rendre plus justes. Merci de ne pas donner de détails privés. La %privacy% en dit plus.",
     you: "Vous",
-    bot: "Chatbot",
+    bot: "Kojo",
     offer: "Voulez-vous envoyer un message à Titus à ce sujet depuis ici ?",
     yes: "Oui, écrire à Titus",
     no: "Non, merci",
@@ -147,6 +162,11 @@ export const chatWords: Record<Lang, ChatWords> = {
     error: "Le chatbot n'a pas pu répondre pour le moment. Réessayez dans un instant ou utilisez le %contact%.",
     tooLong: "Écrivez une question de moins de 500 caractères.",
     restart: "Recommencer",
+    rateLabel: "Cette réponse vous a aidé ?",
+    helpful: "Oui",
+    notHelpful: "Non",
+    thanks: "Merci. Titus le verra.",
+    rateFailed: "Ce n'est pas enregistré. Réessayez.",
   },
 };
 

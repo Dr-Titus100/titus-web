@@ -35,6 +35,9 @@ jobs:
       # The Worker's /media/ handler must answer byte-range requests, or videos can't be skipped through.
       - name: Worker tests
         run: node --test worker/test/*.test.mjs
+      # The chatbot's test questions: each one must pass or hit the topic rules as tests/chat/questions.json says.
+      - name: Chatbot test questions
+        run: node scripts/chat-test.mjs
       - run: npx playwright install --with-deps chromium
       - name: Smoke tests
         run: npx playwright test
