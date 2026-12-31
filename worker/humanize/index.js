@@ -174,7 +174,11 @@ export async function humanize(request, url, env, ctx, helpers, deps = {}) {
   const skill = await (deps.loadSkill || loadSkill)(env, url.origin);
   if (!skill) return json({ error: "unavailable" }, 503);
   const run = await countRun(d1, env, address, now, ctx);
-  if (run.count > DAILY_MAX) return json({ error: "daily", max: DAILY_MAX }, 429);
+  if (run.count > DAILY_MAX) {
+    // Take this request back off the count, so a run still in progress that fails can free its place.
+    await run.giveBack();
+    return json({ error: "daily", max: DAILY_MAX }, 429);
+  }
   if (!(await reserve(d1, now, monthlyLimit(env)))) {
     await run.giveBack();
     return json({ error: "budget" }, 429);
@@ -188,18 +192,29 @@ export async function humanize(request, url, env, ctx, helpers, deps = {}) {
   const work = (async () => {
     let output = "";
     let usage = {};
+    let started = false;
+    let finished = false;
     let stop = null;
     let error = null;
     try {
       const stream = streamHumanize(env, { skill, text, mode, options }, deps.fetcher);
       for await (const event of stream) {
+        // Keep the token counts as they arrive, so a stream that breaks partway is still charged.
+        if (event.type === "message_start" && event.message) {
+          started = true;
+          usage = { ...(event.message.usage || {}) };
+        } else if (event.type === "message_delta" && event.usage) {
+          finished = true;
+          usage = { ...usage, ...event.usage };
+        }
         if (event.type === "content_block_delta" && event.delta && event.delta.type === "text_delta") {
           output += event.delta.text;
           await send({ t: "text", v: event.delta.text });
         }
       }
       const message = await stream.finalMessage();
-      usage = message.usage || {};
+      finished = true;
+      usage = message.usage || usage;
       stop = message.stop_reason;
       if (stop === "refusal") error = "refused";
       else if (stop === "max_tokens") error = "too-long";
@@ -209,7 +224,9 @@ export async function humanize(request, url, env, ctx, helpers, deps = {}) {
       error = "claude";
       console.error("humanize: Claude failed", err && err.message ? err.message : err);
     }
-    const cost = costOf(usage);
+    // A run that started but never reported its final output count may have used up to the reserve, so it
+    // keeps the reserve. A request that failed before Claude started costs nothing.
+    const cost = started && !finished ? Math.max(costOf(usage), RESERVE_USD) : costOf(usage);
     let id = null;
     try {
       await settle(d1, now, cost);

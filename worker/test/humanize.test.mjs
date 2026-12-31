@@ -21,7 +21,7 @@ function fakeD1() {
 }
 
 // A stand-in for the streaming Messages API. It records each request and streams `chunks` as text deltas.
-function fakeClaude(chunks = ["Plain ", "rewrite."], { status = 200, stop = "end_turn" } = {}) {
+function fakeClaude(chunks = ["Plain ", "rewrite."], { status = 200, stop = "end_turn", cut = false } = {}) {
   const calls = [];
   const usage = { input_tokens: 300, output_tokens: 900, cache_creation_input_tokens: 0, cache_read_input_tokens: 20000 };
   const fetcher = async (url, init) => {
@@ -33,6 +33,14 @@ function fakeClaude(chunks = ["Plain ", "rewrite."], { status = 200, stop = "end
     let body = ev("message_start", { message: { id: "msg_1", type: "message", role: "assistant", model: MODEL, content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } });
     body += ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
     for (const c of chunks) body += ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: c } });
+    if (cut) {
+      // The connection drops after the text so far, before the final counts.
+      const bytes = new TextEncoder().encode(body);
+      // Erroring a stream drops what is still queued, so the error comes on the read after the text.
+      let sent = false;
+      const stream = new ReadableStream({ pull(c) { if (!sent) { sent = true; c.enqueue(bytes); } else c.error(new Error("connection reset")); } });
+      return new Response(stream, { headers: { "content-type": "text/event-stream" } });
+    }
     body += ev("content_block_stop", { index: 0 });
     body += ev("message_delta", { delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: usage.output_tokens } });
     body += ev("message_stop", {});
@@ -228,4 +236,22 @@ test("emails and phone numbers are blanked in the log but sent to Claude as writ
 test("the reserve covers the most one run can cost", () => {
   const worst = costOf({ input_tokens: 2000, output_tokens: 8000, cache_creation_input_tokens: 22000, cache_read_input_tokens: 0 });
   assert.ok(worst < RESERVE_USD, `worst case $${worst.toFixed(3)} is under the reserve`);
+});
+
+test("a refused request takes itself back off the day's count", async () => {
+  const s = setup();
+  for (let i = 0; i < DAILY_MAX; i++) await run(s, { text: TEXT, mode: "review" });
+  for (let i = 0; i < 3; i++) assert.equal((await run(s, { text: TEXT, mode: "review" })).status, 429);
+  assert.equal(s.d1.sql.prepare("SELECT count FROM humanize_rate").get().count, DAILY_MAX);
+});
+
+test("a stream that breaks partway keeps the reserve as its cost", async () => {
+  const s = setup();
+  const r = await run(s, { text: TEXT, mode: "default" }, fakeClaude(["Half a "], { cut: true }));
+  assert.deepEqual(r.lines.at(-1), { t: "error", error: "claude" });
+  const spend = s.d1.sql.prepare("SELECT usd FROM humanize_spend").get();
+  assert.ok(Math.abs(spend.usd - RESERVE_USD) < 1e-9, `charged $${spend.usd}`);
+  const row = s.d1.sql.prepare("SELECT output, cost_usd FROM humanize_log").get();
+  assert.equal(row.output, "Half a ");
+  assert.ok(row.cost_usd >= RESERVE_USD - 1e-9);
 });
