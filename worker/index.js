@@ -22,6 +22,8 @@
 //   POST /api/chat/feedback          a visitor's helpful or not helpful mark on one answer
 //   GET  /api/chat/admin             the saved questions and answers for Titus's review page, or a CSV file, and
 //   POST /api/chat/admin             deletes chosen rows (needs the admin token, see chat/admin.js)
+//   POST /api/humanize               runs the humanizer on a visitor's text for the Checker page and streams the
+//                                    result (see humanize/index.js)
 //   POST /api/admin/translate        translates a comment or a saved chat into English for the admin pages
 //                                    (needs the admin token, see translate.js)
 //
@@ -47,6 +49,9 @@
 //   CHAT_MONTHLY_USD         optional, the chatbot's Claude spending limit per month in US dollars. The default is 10.
 //   CHAT_SALT                optional secret mixed into the hourly visitor hash that counts questions.
 //   CHAT_LIMIT, CHAT_MESSAGE_LIMIT  rate limiters for chatbot questions and chatbot messages, keyed by IP address.
+//   HUMANIZE_MONTHLY_USD     optional, the Checker page's own Claude spending limit per month in US dollars, separate
+//                            from the chatbot's. The default is 10. ANTHROPIC_API_KEY is shared with the chatbot.
+//   HUMANIZE_LIMIT           rate limiter for Humanize runs, keyed by IP address. The daily limit of 5 is in D1.
 //
 // The database keeps only the post, the name, the comment, its status, the time, the comment it
 // replies to, whether Titus wrote it, and for a game review the rating and favorite level. A report
@@ -59,6 +64,7 @@ import { requestBooking, decide as bookingDecide, cancel as bookingCancel } from
 import { chat, chatMessage, chatFeedback } from "./chat/index.js";
 import { chatAdmin } from "./chat/admin.js";
 import { adminTranslate } from "./translate.js";
+import { humanize } from "./humanize/index.js";
 import { movedTo } from "./moved.js";
 
 const NAME_MAX = 60;
@@ -140,6 +146,10 @@ export default {
         const helpers = { db, json, overLimit, ip, turnstile, notifyFrom: NOTIFY_FROM };
         const handler = { "/api/chat": chat, "/api/chat/message": chatMessage, "/api/chat/feedback": chatFeedback }[url.pathname];
         return await handler(request, url, env, ctx, helpers);
+      }
+      if (url.pathname === "/api/humanize") {
+        if (request.method !== "POST") return json({ error: "method" }, 405, { Allow: "POST" });
+        return await humanize(request, url, env, ctx, { db, json, overLimit, ip, turnstile });
       }
       return json({ error: "not-found" }, 404);
     } catch (err) {
