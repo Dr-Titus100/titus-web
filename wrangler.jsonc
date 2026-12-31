@@ -10,7 +10,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/media/*"],
+    // The old /games/sankofa-snake/ page addresses go to the Worker too, which redirects them (worker/moved.js).
+    // A test checks this list matches movedRoutes() there.
+    "run_worker_first": ["/api/*", "/media/*", "/games/sankofa-snake", "/games/sankofa-snake/*", "/es/games/sankofa-snake", "/es/games/sankofa-snake/*", "/fr/games/sankofa-snake", "/fr/games/sankofa-snake/*"],
     // dist/404.html answers unknown paths with a 404 status.
     "not_found_handling": "404-page"
   },

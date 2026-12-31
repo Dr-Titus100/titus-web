@@ -22,10 +22,10 @@ const pages = [
   "tools/titus-scraper/try/",
   "tools/titus-scraper/sources/",
   "tools/titus-scraper/install/",
-  "games/sankofa-snake/",
-  "games/sankofa-snake/play/",
-  "games/sankofa-snake/how-to-play/",
-  "games/sankofa-snake/teaching/",
+  "tools/sankofa-snake/",
+  "tools/sankofa-snake/play/",
+  "tools/sankofa-snake/how-to-play/",
+  "tools/sankofa-snake/teaching/",
   "privacy/",
   "terms/",
   "book/",
@@ -39,7 +39,7 @@ const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/",
   "tools/titus-humanizer/", "tools/titus-humanizer/checker/", "tools/titus-humanizer/rewrite/", "tools/titus-humanizer/any-chatbot/", "tools/titus-humanizer/install/",
   "tools/titus-scraper/", "tools/titus-scraper/how-to-use/", "tools/titus-scraper/terminal/", "tools/titus-scraper/plan/",
   "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/",
-  "games/sankofa-snake/", "games/sankofa-snake/play/", "games/sankofa-snake/how-to-play/", "games/sankofa-snake/teaching/",
+  "tools/sankofa-snake/", "tools/sankofa-snake/play/", "tools/sankofa-snake/how-to-play/", "tools/sankofa-snake/teaching/",
   "blog/", ...readdirSync("src/content/blog-i18n/es").filter((f) => f.endsWith(".md") && !f.startsWith("_")).map((f) => `blog/${f.slice(0, -3)}/`)];
 pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
 
@@ -222,7 +222,7 @@ test("the Scraper videos have Spanish and French subtitles on those pages only",
 
 test("Spanish Teaching runs the lessons and the labs in Spanish", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("es/games/sankofa-snake/teaching/");
+  await page.goto("es/tools/sankofa-snake/teaching/");
   await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Enseñanza");
   await expect(page.locator("[data-lang-tabs] [role=tab]")).toHaveText(["Python", "R", "TypeScript"]);
   await expect(page.locator("#python-1 h3")).toHaveText("La cuadrícula y cómo se mueve la serpiente");
@@ -239,27 +239,27 @@ test("Spanish Teaching runs the lessons and the labs in Spanish", async ({ page 
 });
 
 test("the French game pages mark the game as English and the labs speak French", async ({ page }) => {
-  await page.goto("fr/games/sankofa-snake/play/");
+  await page.goto("fr/tools/sankofa-snake/play/");
   await expect(page.locator(".subnav a[aria-current=page]")).toHaveText("Jouer");
   await expect(page.locator("[data-sankofa-snake]")).toHaveAttribute("lang", "en");
   await expect(page.locator(".english-note")).toHaveText("Le jeu et le formulaire d'avis sont en anglais pour l'instant.");
-  await page.goto("fr/games/sankofa-snake/how-to-play/");
+  await page.goto("fr/tools/sankofa-snake/how-to-play/");
   await expect(page.locator("[data-sankofa-snake]")).toHaveAttribute("lang", "en");
-  await page.goto("fr/games/sankofa-snake/teaching/");
+  await page.goto("fr/tools/sankofa-snake/teaching/");
   await page.locator("#lab-daily [data-date]").fill("2026-12-06");
   await expect(page.locator("#lab-daily [data-daily]")).toHaveText("La Ferme, avec des murs pleins, un rythme soutenu et des bonus.");
   await page.locator('#lab-map [data-preset="closed"]').click();
   await page.locator("#lab-map [data-fill]").click();
   await expect(page.locator("#lab-map [data-mapresult]")).toContainText("Les cases en rouge sont inaccessibles");
-  await page.goto("games/sankofa-snake/play/");
+  await page.goto("tools/sankofa-snake/play/");
   await expect(page.locator("[data-sankofa-snake]")).not.toHaveAttribute("lang", /./);
 });
 
 test("the Sankofa Snake video has Spanish and French subtitles on those pages only", async ({ page }) => {
-  await page.goto("games/sankofa-snake/");
+  await page.goto("tools/sankofa-snake/");
   await expect(page.locator("video track")).toHaveCount(0);
   for (const lang of ["es", "fr"]) {
-    await page.goto(`${lang}/games/sankofa-snake/`);
+    await page.goto(`${lang}/tools/sankofa-snake/`);
     await expect(page.locator("video track")).toHaveAttribute("srclang", lang);
     const vtt = await page.request.get(await page.locator("video track").getAttribute("src") as string);
     expect(vtt.status()).toBe(200);
@@ -499,7 +499,7 @@ test("the moderation page lists comments and approves one", async ({ page }) => 
 
 test("Sankofa Snake starts, runs and pauses", async ({ page, isMobile }) => {
   const errors = collectErrors(page);
-  await page.goto("games/sankofa-snake/play/?seed=1");
+  await page.goto("tools/sankofa-snake/play/?seed=1");
   const game = page.locator("[data-sankofa-snake]");
   await expect(game.getByRole("heading", { name: "Sankofa Snake", level: 2 })).toBeVisible();
   await game.getByRole("button", { name: "Play", exact: true }).click();
@@ -518,7 +518,7 @@ test("Sankofa Snake has its own menu item and the Tools card opens it", async ({
   // A click on the card's screenshot, away from the buttons, opens the game page. The title's link
   // covers the card, so it takes the click (force skips the check that the image itself is on top).
   await page.locator(".tool-feature", { hasText: "Sankofa Snake" }).locator(".tool-shot img").click({ force: true });
-  await expect(page).toHaveURL(/\/games\/sankofa-snake\/$/);
+  await expect(page).toHaveURL(/\/tools\/sankofa-snake\/$/);
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   const nav = page.getByRole("navigation", { name: "Site", exact: true });
   const item = nav.getByRole("link", { name: "Sankofa Snake" });
@@ -531,7 +531,7 @@ test("Sankofa Snake has its own menu item and the Tools card opens it", async ({
 
 test("Sankofa Snake has About, Play game, How to play and Teaching tabs", async ({ page, isMobile }) => {
   const errors = collectErrors(page);
-  await page.goto("games/sankofa-snake/");
+  await page.goto("tools/sankofa-snake/");
   const tabs = page.getByRole("navigation", { name: "Sankofa Snake" });
   // On a phone the tabs fold into a menu button.
   const open = async () => { if (isMobile) await page.getByRole("button", { name: "Open the Sankofa Snake menu" }).click(); };
@@ -542,7 +542,7 @@ test("Sankofa Snake has About, Play game, How to play and Teaching tabs", async 
   // The Play game tab has the three buttons and leaves How to play to its own tab.
   await open();
   await tabs.getByRole("link", { name: "Play game" }).click();
-  await expect(page).toHaveURL(/\/games\/sankofa-snake\/play\/$/);
+  await expect(page).toHaveURL(/\/tools\/sankofa-snake\/play\/$/);
   const game = page.locator("[data-sankofa-snake]");
   for (const name of ["Play", "Daily challenge", "Choose a level"]) {
     await expect(game.getByRole("button", { name, exact: true })).toBeVisible();
@@ -552,7 +552,7 @@ test("Sankofa Snake has About, Play game, How to play and Teaching tabs", async 
   // The How to play tab shows the rules and the switches, with no Back or Play button.
   await open();
   await tabs.getByRole("link", { name: "How to play" }).click();
-  await expect(page).toHaveURL(/\/games\/sankofa-snake\/how-to-play\/$/);
+  await expect(page).toHaveURL(/\/tools\/sankofa-snake\/how-to-play\/$/);
   const help = page.locator("[data-sankofa-snake]");
   await expect(help.getByText("Eat 20 cowrie shells to clear a level")).toBeVisible();
   await expect(help.getByRole("button", { name: "Sound", exact: true })).toBeVisible();
@@ -585,7 +585,7 @@ test("Sankofa Snake reviews show ratings, sort, and post a review and a reply", 
       ],
     }) });
   });
-  await page.goto("games/sankofa-snake/play/");
+  await page.goto("tools/sankofa-snake/play/");
   test.skip((await page.locator("#reviews").count()) === 0, "built without SITE_HOST=cloudflare, so there's no reviews section");
   const reviews = page.locator("#reviews");
   await expect(reviews.getByRole("heading", { name: /Community reviews/ })).toBeVisible();
@@ -666,7 +666,7 @@ test("readers can report a review or a reply, but not the author's notes", async
     if (sent.id === 2) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "missing" }) });
     return route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
-  await page.goto("games/sankofa-snake/play/");
+  await page.goto("tools/sankofa-snake/play/");
   test.skip((await page.locator("#reviews").count()) === 0, "built without SITE_HOST=cloudflare, so there's no reviews section");
   await expect(page.locator("#review-1 > .cm-report-btn")).toBeVisible();
   // The author's note has no Report link.
@@ -737,7 +737,7 @@ test("the moderation page lists reported comments, and Keep it clears the report
 });
 
 test("the game pages have their own link preview image", async ({ page }) => {
-  for (const path of ["games/sankofa-snake/", "games/sankofa-snake/play/", "games/sankofa-snake/how-to-play/"]) {
+  for (const path of ["tools/sankofa-snake/", "tools/sankofa-snake/play/", "tools/sankofa-snake/how-to-play/"]) {
     await page.goto(path);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/sankofa-snake\.png$/);
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /Sankofa bird logo/);
@@ -749,7 +749,7 @@ test("the game pages have their own link preview image", async ({ page }) => {
 test("the game pages load the game with its version in the address, so a new release reaches every browser", async ({ page }) => {
   const games = JSON.parse(readFileSync(new URL("../src/data/games.generated.json", import.meta.url), "utf8"));
   const version = games["sankofa-snake"].version.replace(/^v/, "").replace(/\./g, "\\.");
-  for (const path of ["games/sankofa-snake/play/", "games/sankofa-snake/how-to-play/"]) {
+  for (const path of ["tools/sankofa-snake/play/", "tools/sankofa-snake/how-to-play/"]) {
     await page.goto(path);
     await expect(page.locator('script[src*="sankofa-snake.js"]')).toHaveAttribute("src", new RegExp(`sankofa-snake\\.js\\?v=${version}$`));
     await expect(page.locator('link[href*="sankofa-snake.css"]')).toHaveAttribute("href", new RegExp(`sankofa-snake\\.css\\?v=${version}$`));
@@ -762,9 +762,9 @@ test("each part of the site has its own footer note, and only the Humanizer page
     ["tools/titus-humanizer/checker/", /The Checker runs in your browser/, /\/privacy\/$/],
     ["tools/titus-scraper/", /Try it and Plan a study run in your browser/, /\/privacy\/#titus-scraper$/],
     ["tools/titus-scraper/try/", /Try it and Plan a study run in your browser/, /\/privacy\/#titus-scraper$/],
-    ["games/sankofa-snake/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
-    ["games/sankofa-snake/play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
-    ["games/sankofa-snake/how-to-play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
+    ["tools/sankofa-snake/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
+    ["tools/sankofa-snake/play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
+    ["tools/sankofa-snake/how-to-play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
     ["blog/", /Comments are saved on this site|no analytics/, /\/privacy\/(#comments)?$/],
     ["about/", /contact form go through Web3Forms/, /\/privacy\/$/],
     ["privacy/", /ask me through the contact form/, null],
@@ -889,7 +889,7 @@ test("each video has a transcript whose button reads Close while it is open", as
     ["tools/titus-humanizer/", /titus-humanizer-live-demo-poster\.jpg/, /This is titus-humanizer/],
     ["tools/titus-scraper/", /titus-scraper-promo-poster\.jpg/, /Meet titus-scraper/],
     ["tools/titus-scraper/terminal/", /titus-scraper-live-demo-poster\.jpg/, /This is titus-scraper/],
-    ["games/sankofa-snake/", /sankofa-snake-live-demo-poster\.jpg/, /This is Sankofa Snake/],
+    ["tools/sankofa-snake/", /sankofa-snake-live-demo-poster\.jpg/, /This is Sankofa Snake/],
   ];
   for (const [path, poster, words] of videos) {
     await page.goto(path);
@@ -942,7 +942,7 @@ test("the Scraper's Codex tab has the plugin commands", async ({ page }) => {
 });
 
 test("the Teaching page has Python, R and TypeScript tabs with six lessons each", async ({ page }) => {
-  await page.goto("games/sankofa-snake/teaching/");
+  await page.goto("tools/sankofa-snake/teaching/");
   await expect(page.locator('[aria-label="Language"] [role="tab"]')).toHaveText(["Python", "R", "TypeScript"]);
   for (const id of ["python", "r", "typescript"]) await expect(page.locator(`#l-${id} article.lesson`)).toHaveCount(6);
   await expect(page.locator("#l-python")).toBeVisible();
@@ -950,12 +950,12 @@ test("the Teaching page has Python, R and TypeScript tabs with six lessons each"
   await expect(page.locator("#l-r")).toBeVisible();
   await expect(page.locator("#l-python")).toBeHidden();
   await expect(page.locator("#r-1-try")).toContainText('test_that("wraps around the top of the Farm"');
-  await page.goto("games/sankofa-snake/teaching/#typescript-4");
+  await page.goto("tools/sankofa-snake/teaching/#typescript-4");
   await expect(page.locator("#l-typescript")).toBeVisible();
 });
 
 test("the Teaching labs run the game's rules in the browser", async ({ page }) => {
-  await page.goto("games/sankofa-snake/teaching/");
+  await page.goto("tools/sankofa-snake/teaching/");
   // Lesson 1: 11 moves up from row 10 wrap to row 19.
   await page.locator('#lab-grid [data-dir="up"]').click();
   for (let i = 0; i < 11; i++) await page.locator("#lab-grid [data-step]").click();
@@ -987,7 +987,7 @@ test("a page that ends in a soft section keeps it apart from the footer", async 
 });
 
 test("the footer shows the background photo on every kind of page", async ({ page, request }) => {
-  for (const path of ["", "tools/titus-scraper/", "games/sankofa-snake/"]) {
+  for (const path of ["", "tools/titus-scraper/", "tools/sankofa-snake/"]) {
     await page.goto(path);
     const img = await page.locator("footer").evaluate((e) => getComputedStyle(e).backgroundImage);
     expect(img).toContain("footer-bg");
@@ -1180,7 +1180,7 @@ test("comments on a Spanish post speak Spanish and share the English post's thre
 });
 
 test("every page uses Titus's photo as the tab icon", async ({ page, request }) => {
-  for (const path of ["", "about/", "blog/", "es/tools/", "fr/games/sankofa-snake/"]) {
+  for (const path of ["", "about/", "blog/", "es/tools/", "fr/tools/sankofa-snake/"]) {
     await page.goto(path);
     const hrefs = await page.locator('head link[rel="icon"], head link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((e) => (e as HTMLLinkElement).href));
     expect(hrefs.map((h) => new URL(h).pathname.split("/").pop())).toEqual(["favicon.ico", "icon-64.png", "apple-touch-icon.png"]);

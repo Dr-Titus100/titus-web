@@ -14,7 +14,7 @@ export const translated = new Set([
   "/tools/titus-humanizer/any-chatbot/", "/tools/titus-humanizer/install/",
   "/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/",
   "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/",
-  "/games/sankofa-snake/", "/games/sankofa-snake/play/", "/games/sankofa-snake/how-to-play/", "/games/sankofa-snake/teaching/",
+  "/tools/sankofa-snake/", "/tools/sankofa-snake/play/", "/tools/sankofa-snake/how-to-play/", "/tools/sankofa-snake/teaching/",
   "/blog/", ...translatedPosts(),
 ]);
 

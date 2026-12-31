@@ -5,7 +5,7 @@ description: "Sankofa Snake, un juego gratuito de la serpiente con nueve niveles
 
 Sankofa Snake ya se puede jugar en la web. Es un juego gratuito de la serpiente que funciona en el navegador de un ordenador, un teléfono o una tableta, sin instalar nada ni crear una cuenta. Guías por el tablero una serpiente hecha de bloques de kente tejido y recoges conchas de cauri. El juego tiene nueve niveles, y cada uno te lleva a un mundo nuevo con una regla nueva que aprender.
 
-Puedes jugar ahora en [titusnyarkonde.com/es/games/sankofa-snake](https://titusnyarkonde.com/es/games/sankofa-snake/). Las pantallas del juego están en inglés por ahora.
+Puedes jugar ahora en [titusnyarkonde.com/es/tools/sankofa-snake](https://titusnyarkonde.com/es/tools/sankofa-snake/). Las pantallas del juego están en inglés por ahora.
 
 <img src="../../../media/sankofa-snake-promo-highlights.gif" alt="Momentos de Sankofa Snake: los nueve mundos de los niveles, una disposición nueva del Mercado en cada partida y la escala de cinco notas que suenan los cauris" width="720" height="405" style="height: auto" loading="lazy">
 
@@ -103,7 +103,7 @@ La página del juego en mi sitio web también tiene un espacio para reseñas, do
 
 Aquí puedes encontrar el juego, su código y las guías que lo acompañan.
 
-- [La página del juego](https://titusnyarkonde.com/es/games/sankofa-snake/) en mi sitio web tiene el juego, una página de cómo jugar y las reseñas de la comunidad.
+- [La página del juego](https://titusnyarkonde.com/es/tools/sankofa-snake/) en mi sitio web tiene el juego, una página de cómo jugar y las reseñas de la comunidad.
 - [El código en GitHub](https://github.com/Dr-Titus100/sankofa-snake) está abierto para que cualquiera lo lea, junto con los archivos de los niveles y las pruebas. También puedes ver cada cambio que he hecho.
 - Las guías didácticas son seis lecciones que usan el propio código del juego para enseñar programación. Tratan la cuadrícula y cómo se mueve la serpiente, las reglas como funciones, los niveles como datos, el azar y las semillas, el bucle del juego y el tiempo, y la detección de choques. Cada lección empieza con algo que los alumnos ven mientras juegan, y luego tiene preguntas para responder en papel, ejercicios con el teclado y notas para el profesor con las respuestas. Sirven para una clase de bachillerato, un primer curso universitario o un club de programación.
 - El juego también existe en una versión de escritorio en Python, hecha con Pygame, y en una versión para el navegador en R, hecha con Shiny. Las dos se juegan exactamente igual que el juego web, con los mismos nueve niveles, el mismo desafío diario y los mismos sonidos. Las guías didácticas están en TypeScript para el juego web, y en Python y R para las versiones de Pygame y Shiny, respectivamente.
@@ -125,4 +125,4 @@ La versión web es el primer paso. Tengo dos más previstos.
 
 ## Por dónde empezar
 
-Abre [el juego](https://titusnyarkonde.com/es/games/sankofa-snake/), empieza en la Granja y mira hasta dónde llegas. Prueba los desafíos diarios y mira si consigues empezar una racha. Si te gusta, o si algo no funciona como esperas, deja una reseña en la página del juego. Me encantaría saber cuál es tu nivel favorito.
+Abre [el juego](https://titusnyarkonde.com/es/tools/sankofa-snake/), empieza en la Granja y mira hasta dónde llegas. Prueba los desafíos diarios y mira si consigues empezar una racha. Si te gusta, o si algo no funciona como esperas, deja una reseña en la página del juego. Me encantaría saber cuál es tu nivel favorito.

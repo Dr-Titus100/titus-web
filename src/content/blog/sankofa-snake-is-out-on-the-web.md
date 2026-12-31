@@ -7,7 +7,7 @@ tags: ["Release"]
 
 Sankofa Snake is now ready to play on the web. It's a free snake game that runs in your browser on a computer, a phone or a tablet, with nothing to install and no account to make. You steer a snake made of woven kente blocks around the board and collect cowrie shells. The game has nine levels, and each one takes you to a new world with one new rule to learn.
 
-You can play it now at [titusnyarkonde.com/games/sankofa-snake](https://titusnyarkonde.com/games/sankofa-snake/).
+You can play it now at [titusnyarkonde.com/tools/sankofa-snake](https://titusnyarkonde.com/tools/sankofa-snake/).
 
 <img src="../../media/sankofa-snake-promo-highlights.gif" alt="Highlights from Sankofa Snake: the nine level worlds, a new Market layout on every run and the five-note scale that cowries play" width="720" height="405" style="height: auto" loading="lazy">
 
@@ -105,7 +105,7 @@ The game's page on my website also has a place for reviews, where you can say wh
 
 Here's where to find the game, its code and the guides that come with it.
 
-- [The game's page](https://titusnyarkonde.com/games/sankofa-snake/) on my website has the game itself, a How to play page and the community reviews.
+- [The game's page](https://titusnyarkonde.com/tools/sankofa-snake/) on my website has the game itself, a How to play page and the community reviews.
 - [The code on GitHub](https://github.com/Dr-Titus100/sankofa-snake) is open for anyone to read, along with the level files and the tests. You can also see every change I've made.
 - The teaching guides are six lessons that use the game's own code to teach programming. They cover the grid and how the snake moves, rules as functions, levels as data, randomness and seeds, the game loop and timing, and collision checks. Each lesson starts with something students see while they play, then has questions to answer on paper, exercises at the keyboard and notes for the teacher with the answers. They suit an upper secondary class, a first university course or a coding club.
 - The game also comes as a desktop version in Python, made with Pygame, and as a browser version in R, made with Shiny. Both play exactly like the web game, with the same nine levels, the same daily challenge and the same sounds. The teaching guides come in TypeScript for the web game, and in Python and R for the Pygame and Shiny versions, respectively.
@@ -127,4 +127,4 @@ The web version is the first step. I have two more planned.
 
 ## Where to start
 
-Open [the game](https://titusnyarkonde.com/games/sankofa-snake/), start on the Farm and see how far you get. Try the daily challenges and see if you can start a streak. If you enjoy it, or if something doesn't work the way you expect, leave a review on the game's page. I'd love to hear which level is your favorite.
+Open [the game](https://titusnyarkonde.com/tools/sankofa-snake/), start on the Farm and see how far you get. Try the daily challenges and see if you can start a streak. If you enjoy it, or if something doesn't work the way you expect, leave a review on the game's page. I'd love to hear which level is your favorite.

@@ -2,6 +2,11 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2026-12-31
+
+- Sankofa Snake's pages moved from `/games/sankofa-snake/` to `/tools/sankofa-snake/`, in English, Spanish and French. Every old address redirects permanently to the new one, keeping any `?seed=` or `#section`, and the old github.io address forwards straight to the new pages. The game's reviews and leaderboard keep their post key, `games/sankofa-snake`, so nothing stored is lost.
+- The wording check now also fails the build if any page links to an old `/games/sankofa-snake/` page.
+
 ## 2026-12-29
 
 - A chatbot review page at `/admin/chats/`, opened with the same admin token as comment moderation, lists every saved question and answer, newest first. It filters by what happened (couldn't answer, marked not helpful, messaged Titus, fixed answers, Claude errors), by intent, by language and by words, shows this month's Claude spending, downloads the matching rows as a CSV file and deletes chosen rows after a second click.
