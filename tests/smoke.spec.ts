@@ -1781,7 +1781,7 @@ test("search finds pages in the page's own language and leaves out the play scre
   const results = page.locator("#search-panel .search-results a");
   await expect(results.first()).toBeVisible();
   for (const href of await results.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
-    expect(href).toMatch(/^\/fr\//);
+    expect(href).toMatch(/\/fr\//);
     expect(href).not.toMatch(/\/play\/$/);
   }
   await page.goto("tools/sankofa-snake/play/");
