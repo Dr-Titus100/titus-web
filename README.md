@@ -5,16 +5,21 @@ The website for Titus Nyarko Nde: skills, plugins, experience and blog posts. It
 ## What's on it
 
 - **Home** (`/`). A short intro, cards that lead to Tools, Blog and Experience, the latest blog posts and a short About me section.
-- **Tools** (`/tools/`). One card for each skill or plugin, read from `src/data/tools.ts`.
+- **Top menu.** Tools, Blog, Experience, About and Book a call, then the search button and the language picker. On a laptop, resting the pointer on Tools (or clicking it, or pressing the down arrow) opens a full-width panel with the Overview and a column of pages for each tool. On phones and tablets, the menu button opens a full-screen list, and Tools slides in its own list with a Back button. The columns come from `toolPages` in `src/layouts/Base.astro`.
+- **Search.** The magnifying glass opens a panel with nine Quick links and a search box. Results appear as you type, in the page's language. [Pagefind](https://pagefind.app) builds the index into `dist/pagefind/` after `astro build`, from each page's `<main>`, and the search runs in the browser. To keep a page out of the index, pass `search={false}` to the `Base` layout (the play screen and the 404 page do) or mark it `noindex`. To leave part of a page out of the excerpts, add `data-pagefind-ignore` to it.
+- **Tools** (`/tools/`). The Overview, with one card for each skill, plugin or game, read from `src/data/tools.ts`.
 - **Humanizer** (`/tools/titus-humanizer/`), with its own row of tabs:
   - **Overview.** The live demo, four ways to use the skill, the promo video, how it works, the rules it applies and before-and-after examples.
   - **Checker.** Paste text and see its 0 to 1 score, each pattern highlighted in place and the hidden characters removed. Quoted text stays out of the score and gets a dashed underline instead of highlights. It runs the real `titus_tools.py` in the browser with [Pyodide](https://pyodide.org), so the text never leaves the visitor's device.
   - **Rewrite.** Visitors bring their own Gemini, Claude or OpenAI key. The page sends `SKILL.md` as the instructions, straight from the browser to the provider, then scores the original and the rewrite.
   - **Any chatbot.** Copy-ready rules and short guides for Gemini, Copilot, Perplexity and others.
   - **Install.** Steps for Claude, ChatGPT, Claude Code and Codex, the zip download, the promo video and the examples.
+- **Scraper** (`/tools/titus-scraper/`), with its own row of tabs: Overview, How to use, Terminal, Plan, Try it, Sources and Install.
+- **Sankofa Snake** (`/tools/sankofa-snake/`), with its own row of tabs: About the game, Play, How to play and Teaching. The game's script, styles and logo stay in `public/games/sankofa-snake/`.
 - **Experience** (`/experience/`). Work history with filters for AI, research, industry and teaching, plus education, publications, talks, awards, leadership and skills.
 - **About** (`/about/`). Titus's story, newest chapter first, his photo and the contact form.
 - **Blog** (`/blog/`). Posts from `src/content/blog/`. Each post shows its tags, such as "Research" and "AI", and the list has a filter for them. A tag on a post opens the list filtered to it (`/blog/?tag=research`). Stories carry a "Fiction" tag so readers know they are reading fiction. On Cloudflare, each post ends with reader comments, which show up after Titus approves them on `/admin/comments/`. See [Blog comments](#blog-comments).
+- **Book a call** (`/book/`). Visitors ask for a meeting time, and Titus approves or declines it. See `docs/booking-setup.md`.
 - **Privacy** (`/privacy/`) and **Terms** (`/terms/`). What each part of the site sends and stores, and the terms for the tools. Update the date at the top of each page when you change it.
 
 ## How the skill files get here
@@ -129,7 +134,11 @@ A `NOTE` line starts a new section of the transcript, and its text becomes the s
 - **A new skill or plugin.**
   1. Add an entry to `src/data/tools.ts`. Its card then shows up on the Tools page.
   2. Add it to `skills.config.json` if the site should pull its files from its releases. Run `node scripts/update-skills.mjs` to fill in the tag and checksums.
-  3. Add its pages under `src/pages/tools/<name>/`. Copy `src/components/ToolNav.astro` if it needs its own row of tabs, and add it to the top menu in `src/layouts/Base.astro` if it should have one.
+  3. Add its pages under `src/pages/tools/<name>/`. Copy `src/components/ToolNav.astro` if it needs its own row of tabs, and add its pages to `toolPages` in `src/layouts/Base.astro` so they get a column in the Tools menu and the footer.
+
+## Moved pages
+
+When a page moves, add its old and new folders to `MOVED` in `worker/moved.js`. On titusnyarkonde.com the Worker answers every old address with a permanent redirect (301) to the new one, in all three languages and with any `?query` kept. `scripts/make-forwarders.mjs` reads the same list, so the old github.io address also sends visitors straight to the new page. Old links in posts, on social media and in search results keep working. The wording check fails the build if a page on the site still links to an old address. Sankofa Snake moved from `/games/sankofa-snake/` to `/tools/sankofa-snake/` this way.
 
 ## Custom domain on Cloudflare
 
