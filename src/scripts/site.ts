@@ -195,7 +195,7 @@ function search() {
     }
     return engine;
   };
-  function setOpen(open: boolean, from?: HTMLButtonElement) {
+  function setOpen(open: boolean, from?: HTMLButtonElement, refocus = true) {
     if (open === isOpen()) return;
     if (open && navEl!.classList.contains("open")) navEl!.querySelector<HTMLButtonElement>(".nav-toggle")?.click();
     navEl!.classList.toggle("search-open", open);
@@ -204,7 +204,7 @@ function search() {
       opener = from ?? null;
       input!.focus();
       load().catch(() => {});
-    } else {
+    } else if (refocus) {
       (opener && opener.getClientRects().length ? opener : buttons.find((b) => b.getClientRects().length))?.focus();
     }
   }
@@ -251,7 +251,20 @@ function search() {
 
   buttons.forEach((b) => b.addEventListener("click", () => setOpen(!isOpen(), b)));
   panel.querySelector(".search-close")?.addEventListener("click", () => setOpen(false));
-  panel.querySelector("form")?.addEventListener("submit", (e) => { e.preventDefault(); links()[0]?.click(); });
+  panel.querySelector("form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    // Run the search for what is in the box now, so Enter never opens a Quick link or an older result.
+    window.clearTimeout(timer);
+    if (!input!.value.trim()) return;
+    await run();
+    results!.querySelector<HTMLAnchorElement>("a")?.click();
+  });
+  // When focus moves to something outside the panel (Tab past the last link), close it so focus stays visible.
+  panel.addEventListener("focusout", (e) => {
+    const to = (e as FocusEvent).relatedTarget as Node | null;
+    if (!to || panel.contains(to) || buttons.some((b) => b === to)) return;
+    setOpen(false, undefined, false);
+  });
   input.addEventListener("input", () => { window.clearTimeout(timer); timer = window.setTimeout(run, 120); });
   panel.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); return; }

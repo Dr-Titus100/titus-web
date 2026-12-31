@@ -1789,3 +1789,19 @@ test("search finds pages in the page's own language and leaves out the play scre
   await page.goto("admin/comments/");
   await expect(page.locator("main[data-pagefind-body]")).toHaveCount(0);
 });
+
+test("Enter right after typing opens a search result, and Tab past the panel closes it", async ({ page, isMobile }) => {
+  await page.goto("about/");
+  await page.locator(isMobile ? ".nav-search-phone .search-btn" : ".nav-search-wide .search-btn").click();
+  const input = page.locator("#search-input");
+  await input.fill("Sankofa");
+  await input.press("Enter");
+  await expect(page).not.toHaveURL(/\/book\/$/);
+  await expect(page).toHaveURL(/sankofa/);
+  await page.goto("about/");
+  await page.locator(isMobile ? ".nav-search-phone .search-btn" : ".nav-search-wide .search-btn").click();
+  const quick = page.locator("#search-panel .search-quick a");
+  await quick.last().focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#search-panel")).toBeHidden();
+});
