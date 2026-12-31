@@ -4,6 +4,8 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-31
 
+- The chat's Yes and No pills, and the message form's Send and Cancel pills, now share the site's outlined look and fill in blue on hover. None starts filled.
+- "Send Titus a message" is a new suggested question in the chat. It offers the message form in the chat, with a link to the contact form.
 - The Checker has a new Humanize it panel under the paste box. It runs titus-humanizer with Claude in seven modes (Light edit with an optional full rewrite, Review, Feedback, Short and simple, Rare-word boost, Paraphrase and Target length) and streams the result in. Rewrites come with Copy and Show changes buttons and the score before and after. The Word rarity check runs in the browser and sends nothing. The Privacy and Terms pages have new Humanize sections in all three languages, and the Humanizer footer note now mentions it.
 - The Worker has a new `/api/humanize` route for the Checker page, which a later change will connect. It runs the titus-humanizer skill with Claude Opus 5.6 in the Default, Review, Feedback, Short and simple, Rare-word boost, Paraphrase and Target length modes and streams the result back. Each visitor gets 5 runs a day, texts can be up to 1,000 words and the runs have their own $10 monthly spending limit, separate from the chatbot's. Each run is saved for review with emails and phone numbers blanked.
 - On a laptop, the row of tabs on each tool's pages (Humanizer, Scraper and Sankofa Snake) now starts directly under Tools in the top menu, so the first tab lines up with it.

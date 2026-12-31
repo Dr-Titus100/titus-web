@@ -39,6 +39,7 @@ const bookUrl = u(inLang(lang, "/book/"));
       <p class="chat-msg chat-bot"><span class="sr-only">{w.bot}: </span>{w.intro}</p>
       <div class="chat-suggest" id="chat-suggest">
         {w.suggestions.map((s) => <button type="button" data-question={s}>{s}</button>)}
+        <button type="button" data-contact="1">{w.contactAsk}</button>
       </div>
     </div>
     <form class="chat-form" id="chat-form" novalidate>
@@ -63,7 +64,7 @@ const bookUrl = u(inLang(lang, "/book/"));
 
 <script>
   type Words = Record<string, any>;
-  type Turn = { q: string; a: string; id?: number | null; key?: string | null; rated?: boolean | null; offer?: boolean; book?: boolean; topic?: string };
+  type Turn = { q: string; a: string; id?: number | null; key?: string | null; rated?: boolean | null; offer?: boolean; book?: boolean; topic?: string; local?: boolean };
   const KEY = "chat";
   const root = document.getElementById("chat");
   if (root) {
@@ -387,7 +388,7 @@ const bookUrl = u(inLang(lang, "/book/"));
           method: "POST",
           signal: controller.signal,
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ question, lang, page: location.pathname, history: turns.slice(-3).map(({ q, a }) => ({ q, a })) }),
+          body: JSON.stringify({ question, lang, page: location.pathname, history: turns.filter((t) => !t.local).slice(-3).map(({ q, a }) => ({ q, a })) }),
         });
         const out = await res.json().catch(() => ({}));
         wait.remove();
@@ -418,24 +419,41 @@ const bookUrl = u(inLang(lang, "/book/"));
 
     form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
     suggest.addEventListener("click", (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-contact]");
+      if (c) { contact(c.textContent || words.contactAsk); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-question]");
       if (b) ask(b.dataset.question || "");
     });
 
     // When the chatbot can't answer, it offers to send Titus a message from the chat.
-    const offer = (turn: Turn) => {
+    // "Send Titus a message" needs no answer from the chatbot. It offers the message form here, with a link to
+    // the contact page.
+    const contact = (q: string) => {
+      if (busy) return;
+      suggest.hidden = true;
+      restart.hidden = false;
+      addMsg("you", q);
+      addMsg("bot", words.contactReply, true);
+      const turn: Turn = { q, a: words.contactReply, offer: true, local: true };
+      turns.push(turn);
+      save();
+      offer(turn, words.contactOffer);
+    };
+    const offer = (turn: Turn, prompt = words.offer) => {
       const box = document.createElement("div");
       box.className = "chat-msg chat-bot chat-offer";
       const p = document.createElement("p");
-      p.textContent = words.offer;
+      p.textContent = prompt;
       const row = document.createElement("div");
       row.className = "chat-offer-buttons";
       const yes = document.createElement("button");
       yes.type = "button";
-      yes.className = "chat-yes";
+      // All four choices here and in the message form are the site's outlined pills. None starts filled.
+      yes.className = "btn btn-small chat-yes";
       yes.textContent = words.yes;
       const no = document.createElement("button");
       no.type = "button";
+      no.className = "btn btn-small chat-no";
       no.textContent = words.no;
       row.append(yes, no);
       box.append(p, row, withLinks(words.orForm, document.createElement("p")));
@@ -495,7 +513,7 @@ const bookUrl = u(inLang(lang, "/book/"));
       const message = document.createElement("textarea");
       message.rows = 3;
       message.maxLength = 3000;
-      message.value = turn.q;
+      message.value = turn.local ? "" : turn.q;
       const check = document.createElement("div");
       check.className = "chat-check";
       const status = document.createElement("p");
@@ -505,10 +523,11 @@ const bookUrl = u(inLang(lang, "/book/"));
       buttons.className = "chat-offer-buttons";
       const go = document.createElement("button");
       go.type = "submit";
-      go.className = "chat-yes";
+      go.className = "btn btn-small chat-yes";
       go.textContent = words.sendMessage;
       const cancel = document.createElement("button");
       cancel.type = "button";
+      cancel.className = "btn btn-small chat-no";
       cancel.textContent = words.cancel;
       buttons.append(go, cancel);
       f.append(intro, field("name", words.name, name), field("email", words.email, email), field("message", words.message, message), check, buttons, status);

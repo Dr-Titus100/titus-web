@@ -16,6 +16,9 @@ export type ChatWords = {
   you: string;
   bot: string;
   offer: string;
+  contactAsk: string;
+  contactReply: string;
+  contactOffer: string;
   yes: string;
   no: string;
   orForm: string;
@@ -66,6 +69,9 @@ export const chatWords: Record<Lang, ChatWords> = {
     you: "You",
     bot: "Kojo",
     offer: "Would you like to send Titus a message about this from here?",
+    contactAsk: "Send Titus a message",
+    contactReply: "You can write to Titus here in the chat, and he replies by email.",
+    contactOffer: "Would you like to fill in the message form here?",
     yes: "Yes, write to Titus",
     no: "No, thanks",
     orForm: "You can also use the %contact%.",
@@ -114,6 +120,9 @@ export const chatWords: Record<Lang, ChatWords> = {
     you: "Tú",
     bot: "Kojo",
     offer: "¿Quieres enviarle a Titus un mensaje sobre esto desde aquí?",
+    contactAsk: "Enviar un mensaje a Titus",
+    contactReply: "Puedes escribirle a Titus aquí en el chat, y él responde por correo.",
+    contactOffer: "¿Quieres rellenar el formulario de mensaje aquí?",
     yes: "Sí, escribir a Titus",
     no: "No, gracias",
     orForm: "También puedes usar el %contact%.",
@@ -162,6 +171,9 @@ export const chatWords: Record<Lang, ChatWords> = {
     you: "Vous",
     bot: "Kojo",
     offer: "Voulez-vous envoyer un message à Titus à ce sujet depuis ici ?",
+    contactAsk: "Envoyer un message à Titus",
+    contactReply: "Vous pouvez écrire à Titus ici, dans le chat, et il répond par e-mail.",
+    contactOffer: "Voulez-vous remplir le formulaire de message ici ?",
     yes: "Oui, écrire à Titus",
     no: "Non, merci",
     orForm: "Vous pouvez aussi utiliser le %contact%.",
