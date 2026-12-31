@@ -12,3 +12,9 @@ test-results/
 playwright-report/
 .wrangler/
 dist-forward/
+# Local secrets for wrangler dev and other tools. Real secrets live in Cloudflare, never in Git.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*

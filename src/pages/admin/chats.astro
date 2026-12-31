@@ -9,9 +9,9 @@ import { u } from "../../lib/url";
   <section class="section">
     <div class="wrap wrap-narrow">
       <h1 class="h1">Chatbot review</h1>
-      <p class="lead">Every question visitors asked the chatbot, with its answer, newest first. Look at the unanswered ones and the ones marked not helpful to see which facts the chatbot is missing. To delete one visitor's records when they ask, search for words from their questions, tick the rows and delete them.</p>
+      <p class="lead">Every question visitors asked the chatbot, with its answer, newest first. Look at the unanswered ones and the ones marked not helpful to see which facts the chatbot is missing. To delete one visitor's records when they ask, search for words from their questions, tick the rows and delete them. Translate to English shows an English version of a question and its answer. Each translation costs a fraction of a cent and counts toward the chatbot's monthly spending limit.</p>
 
-      <form class="card mod-login" id="chat-login" data-api={u("/api/chat/admin")} novalidate>
+      <form class="card mod-login" id="chat-login" data-api={u("/api/chat/admin")} data-translate={u("/api/admin/translate")} novalidate>
         <div class="field">
           <label for="chat-token">Admin token</label>
           <input type="password" id="chat-token" autocomplete="current-password" required />
@@ -100,10 +100,12 @@ import { u } from "../../lib/url";
 </style>
 
 <script>
+  import { translateButton } from "../../lib/adminTranslate";
   type Row = { id: number; created: string; lang: string; page: string; question: string; answer: string; intent: string;
     answered: number; source: string; helpful: number | null; contacted: number; cost: number; error: string | null };
   const login = document.getElementById("chat-login") as HTMLFormElement;
   const api = login.dataset.api!;
+  const translateApi = login.dataset.translate!;
   const tokenInput = document.getElementById("chat-token") as HTMLInputElement;
   const forget = document.getElementById("chat-forget") as HTMLButtonElement;
   const status = document.getElementById("chat-status")!;
@@ -193,6 +195,10 @@ import { u } from "../../lib/url";
     if (r.error) body.append(Object.assign(document.createElement("p"), { className: "chat-err", textContent: `Claude didn't answer: ${r.error}` }));
     row.append(tick, body);
     li.append(row);
+    // Questions in English need no translation, but a visitor can write in any language, so every row has the button.
+    const tools = Object.assign(document.createElement("div"), { className: "btn-row chat-tools" });
+    tools.append(translateButton({ api: translateApi, token: () => token, parts: () => [{ label: "Question", text: r.question }, { label: "Answer", text: r.answer }], into: li }));
+    li.append(tools);
     return li;
   }
 
@@ -211,7 +217,7 @@ import { u } from "../../lib/url";
       const s = out.spend || {};
       document.getElementById("chat-sum")!.textContent =
         `${c.all_rows} saved questions. ${c.unanswered} the chatbot couldn't answer, ${c.unhelpful} marked not helpful, ${c.helpful} marked helpful and ${c.contacted} that led to a message. ` +
-        `This month Claude has spent $${Number(s.usd || 0).toFixed(2)} of the $${Number(s.limit ?? 10).toFixed(2)} limit on ${s.calls || 0} answers.`;
+        `This month Claude has spent $${Number(s.usd || 0).toFixed(2)} of the $${Number(s.limit ?? 10).toFixed(2)} limit on ${s.calls || 0} answers and translations.`;
       if (!append) list.replaceChildren();
       list.append(...(out.rows || []).map(item));
       next = out.next ?? null;

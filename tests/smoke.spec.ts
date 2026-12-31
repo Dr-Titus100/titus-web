@@ -1029,14 +1029,16 @@ test("the translated pages set their language, link to the other languages and s
     for (const l of ["en", "es", "fr"]) {
       await expect(page.locator(`head link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l === "en" ? "" : l + "/"}about/$`));
     }
-    await expect(page.locator(".nav-lang [aria-current=true]")).toHaveText(lang.toUpperCase());
+    await expect(page.locator(".nav-lang [aria-current=true]")).toContainText(`(${lang.toUpperCase()})`);
   }
   await page.goto("about/");
   if (isMobile) await page.locator(".nav-toggle").click();
+  else await page.locator(".lang-btn").click();
   await page.locator(".nav-lang a[hreflang=es]").click();
   await expect(page).toHaveURL(/\/es\/about\/$/);
   await expect(page.locator("label[for=cf-name]")).toHaveText("Tu nombre");
   if (isMobile) await page.locator(".nav-toggle").click();
+  else await page.locator(".lang-btn").click();
   await page.locator(".nav-lang a[hreflang=fr]").click();
   await expect(page).toHaveURL(/\/fr\/about\/$/);
   await expect(page.locator("footer")).toContainText("Confidentialité");
@@ -1547,4 +1549,131 @@ test("the chatbot review page lists, filters, exports and deletes saved question
   await expect(page.locator("#chat-status")).toHaveText("Deleted 1.");
   expect(deletes).toEqual([[2]]);
   await expect(page.locator("#chat-empty")).toBeVisible();
+});
+
+test("the home page has mission and vision in each language", async ({ page }) => {
+  for (const [path, title] of [["", "Mission and vision"], ["es/", "Misión y visión"], ["fr/", "Mission et vision"]]) {
+    await page.goto(path);
+    const section = page.locator("#mission");
+    await expect(section.locator("h2")).toHaveText(title);
+    await expect(section.locator(".card")).toHaveCount(2);
+    // It sits between the introduction and the tools.
+    expect(await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("main section")].map((s) => s.id);
+      return ids.indexOf("mission") < ids.indexOf("work");
+    })).toBe(true);
+  }
+});
+
+test("the admin pages translate a comment and a saved chat into English", async ({ page }) => {
+  const errors = collectErrors(page);
+  const sent: any[] = [];
+  await page.route(/\/api\/admin\/translate$/, async (route) => {
+    const req = route.request();
+    expect(req.headers()["authorization"]).toBe("Bearer right-token");
+    const body = req.postDataJSON();
+    sent.push(body.texts);
+    const english: Record<string, [string, string]> = {
+      "Me encantó la historia.": ["Spanish", "I loved the story."],
+      "¿Qué hace Titus?": ["Spanish", "What does Titus do?"],
+      "Titus es científico de datos.": ["Spanish", "Titus is a data scientist."],
+      "Great story.": ["English", "Great story."],
+    };
+    return route.fulfill({ json: { translations: body.texts.map((t: string) => ({ from: english[t][0], english: english[t][1] })) } });
+  });
+  await page.route(/\/api\/comments\/admin$/, (route) => route.fulfill({ json: { comments: [
+    { id: 1, post: "the-exercise-book", name: "Ana", body: "Me encantó la historia.", status: "approved", created: "2026-11-12T10:00:00.000Z", parent: null, parentName: null, author: false },
+    { id: 2, post: "the-exercise-book", name: "Kofi", body: "Great story.", status: "approved", created: "2026-11-12T11:00:00.000Z", parent: null, parentName: null, author: false },
+  ] } }));
+  await page.goto("admin/comments/");
+  await page.fill("#mod-token", "right-token");
+  await page.click("#mod-login button[type=submit]");
+  const ana = page.locator(".mod-item", { hasText: "Me encantó" });
+  await ana.getByRole("button", { name: "Translate to English" }).click();
+  await expect(ana.locator(".mod-trans")).toHaveText("From Spanish: I loved the story.");
+  const kofi = page.locator(".mod-item", { hasText: "Great story." });
+  await kofi.getByRole("button", { name: "Translate to English" }).click();
+  await expect(kofi.locator(".mod-trans")).toHaveText("This is already in English.");
+
+  await page.route(/\/api\/chat\/admin(\?.*)?$/, (route) => route.fulfill({ json: {
+    rows: [{ id: 5, created: "2026-12-01T10:00:00.000Z", lang: "es", page: "/es/", question: "¿Qué hace Titus?", answer: "Titus es científico de datos.", intent: "about", answered: 1, source: "claude", helpful: null, contacted: 0, cost: 0.001, error: null }],
+    counts: {}, spend: { usd: 0.5, limit: 10 }, more: false,
+  } }));
+  await page.goto("admin/chats/");
+  test.skip((await page.locator("#chat-login").count()) === 0, "no chat review page in this build");
+  await page.fill("#chat-token", "right-token");
+  await page.click("#chat-login button[type=submit]");
+  const row = page.locator("#chat-list .mod-item").first();
+  await row.getByRole("button", { name: "Translate to English" }).click();
+  await expect(row.locator(".mod-trans p")).toHaveText(["Question, from Spanish: What does Titus do?", "Answer, from Spanish: Titus is a data scientist."]);
+  // The click doesn't tick the row's delete box.
+  await expect(row.locator("input[type=checkbox]")).not.toBeChecked();
+  expect(sent).toEqual([["Me encantó la historia."], ["Great story."], ["¿Qué hace Titus?", "Titus es científico de datos."]]);
+  expect(errors).toEqual([]);
+});
+
+test("the reply box translates Titus's reply and can post the English under it", async ({ page }) => {
+  const errors = collectErrors(page);
+  const posted: any[] = [];
+  const asked: any[] = [];
+  await page.route(/\/api\/admin\/translate$/, async (route) => {
+    const body = route.request().postDataJSON();
+    asked.push(body);
+    return route.fulfill({ json: { translations: [{ from: "English", english: body.to === "fr" ? "Merci, Jean." : "Gracias, Ana." }] } });
+  });
+  await page.route(/\/api\/comments\/admin$/, async (route) => {
+    if (route.request().method() === "POST") { posted.push(route.request().postDataJSON()); return route.fulfill({ json: { ok: true } }); }
+    return route.fulfill({ json: { comments: [
+      { id: 1, post: "the-exercise-book", name: "Ana", body: "Me encantó la historia, gracias.", status: "approved", created: "2026-11-12T10:00:00.000Z", parent: null, parentName: null, author: false },
+      { id: 2, post: "the-exercise-book", name: "Jean", body: "J'ai adoré, merci pour cette histoire.", status: "approved", created: "2026-11-12T11:00:00.000Z", parent: null, parentName: null, author: false },
+    ] } });
+  });
+  await page.goto("admin/comments/");
+  await page.fill("#mod-token", "right-token");
+  await page.click("#mod-login button[type=submit]");
+  // The language menu starts on the comment's language.
+  await page.locator(".mod-item", { hasText: "J'ai adoré" }).getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(page.locator("#mod-reply-lang-2")).toHaveValue("fr");
+  await page.locator(".mod-item", { hasText: "J'ai adoré" }).getByRole("button", { name: "Cancel" }).click();
+
+  const ana = page.locator(".mod-item", { hasText: "Me encantó" });
+  await ana.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(page.locator("#mod-reply-lang-1")).toHaveValue("es");
+  await page.fill("#mod-reply-1", "Thank you, Ana.");
+  await ana.getByRole("button", { name: "Translate my reply" }).click();
+  await expect(page.locator("#mod-reply-1")).toHaveValue("Gracias, Ana.");
+  await expect(ana.locator(".mod-reply .mod-trans")).toContainText("Your English: Thank you, Ana.");
+  await ana.getByRole("button", { name: "Post reply" }).click();
+  await expect(page.locator("#mod-status")).toHaveText("Reply posted.");
+  expect(asked).toEqual([{ texts: ["Thank you, Ana."], to: "es" }]);
+  expect(posted[0]).toMatchObject({ action: "reply", id: 1, body: "Gracias, Ana.\n\nIn English: Thank you, Ana." });
+  expect(errors).toEqual([]);
+});
+
+test("the tool cards on the Tools page have a gap between them", async ({ page }) => {
+  await page.goto("tools/");
+  const boxes = await page.locator(".tool-feature").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+  expect(boxes.length).toBeGreaterThan(1);
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].top - boxes[i - 1].bottom).toBeGreaterThanOrEqual(16);
+});
+
+test("the language button opens a panel with the three languages and closes again", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones list the languages inside the menu");
+  await page.goto("es/about/");
+  const btn = page.locator(".lang-btn");
+  const panel = page.locator("#lang-panel");
+  await expect(btn).toHaveText("ES");
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(".lang-opt")).toHaveText(["English (EN)", "Español (ES)", "Français (FR)"]);
+  await expect(panel.locator(".lang-opt[aria-current=true]")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(btn).toBeFocused();
+  await btn.click();
+  await page.locator("h1").click();
+  await expect(panel).toBeHidden();
 });

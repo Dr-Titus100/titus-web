@@ -136,7 +136,7 @@ const monthOf = (now) => new Date(now).toISOString().slice(0, 7);
 // is more than one answer can cost (about $0.004 with a full prompt and a long reply). After the call, settle()
 // swaps it for what the answer cost.
 export const RESERVE_USD = 0.01;
-async function reserve(d1, now, limit) {
+export async function reserve(d1, now, limit) {
   const row = await d1.prepare(
     `INSERT INTO chat_spend (month, usd, calls) SELECT ?1, ?2, 1 WHERE ?2 <= ?3
      ON CONFLICT (month) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1 WHERE usd + excluded.usd <= ?3
@@ -144,10 +144,10 @@ async function reserve(d1, now, limit) {
   ).bind(monthOf(now), RESERVE_USD, limit).first();
   return Boolean(row);
 }
-async function settle(d1, now, cost) {
+export async function settle(d1, now, cost) {
   await d1.prepare("UPDATE chat_spend SET usd = MAX(0, usd + ?) WHERE month = ?").bind(cost - RESERVE_USD, monthOf(now)).run();
 }
-const monthlyLimit = (env) => {
+export const monthlyLimit = (env) => {
   const n = Number(env.CHAT_MONTHLY_USD);
   return Number.isFinite(n) && n >= 0 ? n : MONTHLY_USD;
 };

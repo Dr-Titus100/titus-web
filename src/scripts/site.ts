@@ -163,6 +163,26 @@ function productBar() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bar.classList.contains("open")) { setOpen(false); toggle.focus(); } });
 }
 
+// The language button opens a panel of the three languages. A click outside, Escape, or moving focus
+// out of it closes the panel. On phones the panel is part of the open menu and the button is hidden.
+function langMenu() {
+  const box = document.querySelector<HTMLElement>(".nav-lang");
+  const btn = box?.querySelector<HTMLButtonElement>(".lang-btn");
+  if (!box || !btn) return;
+  const isOpen = () => box.classList.contains("open");
+  const setOpen = (open: boolean) => {
+    box.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.addEventListener("click", () => {
+    setOpen(!isOpen());
+    if (isOpen()) box.querySelector<HTMLAnchorElement>('.lang-opt[aria-current="true"]')?.focus();
+  });
+  document.addEventListener("click", (e) => { if (isOpen() && !box.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { setOpen(false); btn.focus(); } });
+  box.addEventListener("focusout", (e) => { if (isOpen() && !box.contains(e.relatedTarget as Node)) setOpen(false); });
+}
+
 // The footer's site-map columns are open on wide screens and fold into a list of headings on phones.
 function footerColumns() {
   const cols = [...document.querySelectorAll<HTMLDetailsElement>(".footer-col")];
@@ -177,6 +197,7 @@ export function initSite() {
   nav();
   navAway();
   productBar();
+  langMenu();
   footerColumns();
   revealOnScroll();
   copyButtons();

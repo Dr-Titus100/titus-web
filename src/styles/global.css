@@ -235,11 +235,24 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .nav-links a { display: inline-block; white-space: nowrap; color: var(--ink); opacity: 0.8; font-size: 12px; padding: 6px 0; transition: opacity 0.2s; }
 .nav-links a:hover { opacity: 1; text-decoration: none; }
 /* The page you are on, and the subpage in a tool's product bar, carry a blue underline. */
-.nav-links a[aria-current="page"] { opacity: 1; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nav-links a[aria-current="page"] { opacity: 1; font-weight: 600; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 /* The language switcher sits at the end of the menu, on pages that have a Spanish and a French version. */
-.nav-lang { display: flex; align-items: center; gap: 12px; padding-left: 20px; border-left: 1px solid var(--line); }
-.nav-links .nav-lang a { opacity: 0.6; letter-spacing: 0.02em; }
-.nav-links .nav-lang a[aria-current="true"] { opacity: 1; font-weight: 600; }
+/* A button shows the current language. It opens a panel listing all three, with the current one marked. */
+.nav-lang { position: relative; display: flex; align-items: center; padding-left: 20px; border-left: 1px solid var(--line); }
+.lang-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px 0; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink); opacity: 0.8; cursor: pointer; transition: opacity 0.2s; }
+.lang-btn:hover, .nav-lang.open .lang-btn { opacity: 1; }
+.lang-caret { width: 5px; height: 5px; margin: 0 2px 3px 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.2s var(--ease); }
+.nav-lang.open .lang-caret { transform: translateY(3px) rotate(225deg); }
+.lang-panel { display: none; position: absolute; top: calc(100% + 12px); right: -12px; width: 240px; padding: 16px 20px 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); z-index: 60; }
+.lang-panel::before { content: ""; position: absolute; top: -7px; right: 24px; width: 12px; height: 12px; background: var(--bg); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+.nav-lang.open .lang-panel, .no-js .nav-lang:hover .lang-panel, .no-js .nav-lang:focus-within .lang-panel { display: block; }
+.lang-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.nav-links .lang-opt { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 14px; opacity: 1; color: var(--ink); white-space: nowrap; }
+.nav-links .lang-opt + .lang-opt { border-top: 1px solid var(--line-soft); }
+.nav-links .lang-opt:hover { color: var(--link); text-decoration: none; }
+.lang-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ink-mid); background: var(--bg); }
+.lang-opt[aria-current="true"] .lang-radio { border-color: var(--link); background: radial-gradient(circle, var(--link) 0 4px, var(--bg) 4.5px); }
+.nav-links .lang-opt[aria-current="true"] { font-weight: 600; }
 .nav-toggle { display: none; background: none; border: 0; width: 44px; height: 44px; margin-right: -12px; cursor: pointer; color: var(--ink); }
 .nav-toggle span { display: block; width: 17px; height: 1.5px; background: currentColor; margin: 5px auto; transition: transform 0.3s var(--ease); }
 @media (max-width: 834px) { .nav-inner, .nav-links { gap: 24px; } }
@@ -258,9 +271,13 @@ html.menu-open, html.menu-open body { overflow: hidden; }
   .nav-links a { display: block; font-size: 28px; font-weight: 600; padding: 8px 0; opacity: 1; }
   .nav-links a:not([aria-current="page"]) { color: var(--ink-mid); }
   .nav.open .nav-links { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0s; }
-  .nav-lang { gap: 20px; padding: 24px 0 0; margin-top: 16px; border-left: 0; border-top: 1px solid var(--line); }
-  .nav-links .nav-lang a { font-size: 17px; opacity: 1; }
-  .nav-links .nav-lang a[aria-current="true"] { color: var(--ink); }
+  /* In the phone menu the three languages are always listed, so the button isn't needed. */
+  .nav-lang { display: block; padding: 24px 0 0; margin-top: 16px; border-left: 0; border-top: 1px solid var(--line); }
+  .lang-btn { display: none; }
+  .lang-panel, .nav-lang.open .lang-panel { display: block; position: static; width: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+  .lang-panel::before { content: none; }
+  .nav-links .lang-opt { font-size: 17px; font-weight: 400; padding: 12px 0; color: var(--ink); }
+  .nav-links .lang-opt[aria-current="true"] { font-weight: 600; }
   .nav.open { background: var(--bg); }
   .nav.open .nav-toggle span:first-child { transform: translateY(3.25px) rotate(45deg); }
   .nav.open .nav-toggle span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
@@ -280,7 +297,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .subnav-links { display: flex; gap: 24px; align-items: center; margin: 0; padding: 0; list-style: none; }
 .subnav-links a { font-size: 12px; color: var(--ink); opacity: 0.8; white-space: nowrap; }
 .subnav-links a:hover { opacity: 1; text-decoration: none; }
-.subnav-links a[aria-current="page"] { opacity: 1; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.subnav-links a[aria-current="page"] { opacity: 1; font-weight: 600; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .subnav-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -10px 0 -14px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .subnav-toggle svg { transition: transform 0.3s var(--ease); }
 .subnav.open .subnav-toggle svg { transform: rotate(180deg); }
@@ -601,3 +618,12 @@ textarea.bk-short { min-height: 110px; }
 @media (max-width: 480px) {
   #bk-lengths { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
 }
+
+/* The English version under a comment or a saved chat on the admin pages. */
+.mod-trans { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-soft); }
+.mod-trans p { margin: 0 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.mod-trans p:last-child { margin: 0; }
+.chat-tools { margin-top: 12px; }
+.mod-reply-trans { align-items: center; }
+.mod-reply-trans select { width: auto; }
+.mod-trans label { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
