@@ -49,16 +49,20 @@ function revealOnScroll() {
 
 // The phone menu: a full-screen panel. While it's open, the page behind it can't scroll or take focus,
 // Tab cycles inside the menu, and Escape, a link or a switch to the desktop layout closes it.
+// It shares its focus handling with the Tools panel, which is a second screen inside it.
 function nav() {
   const navEl = document.getElementById("nav");
   const toggle = navEl?.querySelector<HTMLButtonElement>(".nav-toggle");
   const list = document.getElementById("nav-links");
   if (!navEl || !toggle || !list) return;
-  const phone = window.matchMedia("(max-width: 734px)");
+  const phone = window.matchMedia("(max-width: 834px)");
+  const tools = toolsMenu(navEl, phone);
   const behind = () => [...document.body.children].filter((el) => el !== navEl && !el.contains(navEl) && el.tagName !== "SCRIPT") as HTMLElement[];
-  const links = () => [...list.querySelectorAll<HTMLAnchorElement>("a")];
+  const shown = (el: HTMLElement) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("[inert]");
+  const links = () => [...list.querySelectorAll<HTMLElement>("a, button")].filter(shown);
 
   function setOpen(open: boolean, restoreFocus = true) {
+    if (!open) tools?.close(false);
     navEl!.classList.toggle("open", open);
     document.documentElement.classList.toggle("menu-open", open);
     toggle!.setAttribute("aria-expanded", String(open));
@@ -68,10 +72,17 @@ function nav() {
     else if (restoreFocus) toggle!.focus();
   }
   toggle.addEventListener("click", () => setOpen(!navEl.classList.contains("open")));
-  list.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a") && navEl.classList.contains("open")) setOpen(false, false); });
+  list.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement).closest("a");
+    if (a && !a.classList.contains("nav-tools-link") && navEl.classList.contains("open")) setOpen(false, false);
+  });
   document.addEventListener("keydown", (e) => {
     if (!navEl.classList.contains("open")) return;
-    if (e.key === "Escape") { e.preventDefault(); setOpen(false); return; }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (tools?.isOpen()) tools.close(true); else setOpen(false);
+      return;
+    }
     if (e.key !== "Tab") return;
     const items = [toggle, ...links()];
     const first = items[0], last = items[items.length - 1];
@@ -79,6 +90,80 @@ function nav() {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   phone.addEventListener("change", () => { if (!phone.matches && navEl.classList.contains("open")) setOpen(false, false); });
+}
+
+// The Tools panel. On a laptop it opens when the pointer rests on Tools for a fifth of a second, and
+// closes when the pointer leaves, on Escape, or on a click outside. A tap or Enter on Tools opens it, and
+// a second one goes to the Overview. The down arrow opens it too. In the phone menu, Tools slides in the
+// panel as a second screen, and its Back button returns to the menu.
+function toolsMenu(navEl: HTMLElement, phone: MediaQueryList) {
+  const item = navEl.querySelector<HTMLElement>(".nav-tools");
+  const trigger = item?.querySelector<HTMLAnchorElement>(".nav-tools-link");
+  const panel = document.getElementById("tools-panel");
+  const back = panel?.querySelector<HTMLButtonElement>(".tools-back");
+  const scrim = document.querySelector<HTMLElement>(".nav-scrim");
+  if (!item || !trigger || !panel) return null;
+  const others = () => [...(item.parentElement?.children ?? [])].filter((el) => el !== item) as HTMLElement[];
+  const firstLink = () => panel.querySelector<HTMLAnchorElement>("a");
+  const isOpen = () => navEl.classList.contains("tools-open");
+  let timer = 0;
+  let pointer = "";
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-controls", panel.id);
+
+  function setOpen(open: boolean) {
+    window.clearTimeout(timer);
+    if (open === isOpen()) return;
+    navEl.classList.toggle("tools-open", open);
+    trigger!.setAttribute("aria-expanded", String(open));
+    scrim?.classList.toggle("show", open && !phone.matches);
+    // In the phone menu the rest of the menu sits under the second screen, so it can't take focus.
+    others().forEach((el) => { el.inert = open && phone.matches; });
+    if (open && phone.matches) panel!.scrollTop = 0;
+  }
+  function close(restoreFocus: boolean) {
+    const was = isOpen();
+    setOpen(false);
+    if (was && restoreFocus) trigger!.focus();
+  }
+
+  trigger.addEventListener("pointerdown", (e) => { pointer = e.pointerType; });
+  trigger.addEventListener("click", (e) => {
+    const how = e.detail === 0 ? "keyboard" : pointer || "mouse";
+    pointer = "";
+    if (phone.matches) {
+      e.preventDefault();
+      setOpen(true);
+      back?.focus();
+      return;
+    }
+    // A mouse has already opened the panel by resting on Tools, so its click goes to the Overview.
+    if (how !== "mouse" && !isOpen()) {
+      e.preventDefault();
+      setOpen(true);
+      if (how === "keyboard") firstLink()?.focus();
+    }
+  });
+  trigger.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && !phone.matches) { e.preventDefault(); setOpen(true); firstLink()?.focus(); }
+  });
+  back?.addEventListener("click", () => close(true));
+  item.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse" || phone.matches) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => setOpen(true), 200);
+  });
+  item.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse" || phone.matches) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => setOpen(false), 150);
+  });
+  scrim?.addEventListener("click", () => setOpen(false));
+  document.addEventListener("click", (e) => { if (isOpen() && !phone.matches && !item.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen() && !phone.matches) { e.preventDefault(); close(true); } });
+  item.addEventListener("focusout", (e) => { if (isOpen() && !phone.matches && !item.contains(e.relatedTarget as Node)) setOpen(false); });
+  phone.addEventListener("change", () => setOpen(false));
+  return { isOpen, close };
 }
 
 function copyButtons() {

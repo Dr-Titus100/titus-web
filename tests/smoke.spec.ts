@@ -513,20 +513,84 @@ test("Sankofa Snake starts, runs and pauses", async ({ page, isMobile }) => {
   expect(errors).toEqual([]);
 });
 
-test("Sankofa Snake has its own menu item and the Tools card opens it", async ({ page, isMobile }) => {
+test("Sankofa Snake is in the Tools panel and the Tools card opens it", async ({ page, isMobile }) => {
   await page.goto("tools/");
   // A click on the card's screenshot, away from the buttons, opens the game page. The title's link
   // covers the card, so it takes the click (force skips the check that the image itself is on top).
   await page.locator(".tool-feature", { hasText: "Sankofa Snake" }).locator(".tool-shot img").click({ force: true });
   await expect(page).toHaveURL(/\/tools\/sankofa-snake\/$/);
-  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   const nav = page.getByRole("navigation", { name: "Site", exact: true });
-  const item = nav.getByRole("link", { name: "Sankofa Snake" });
-  await expect(item).toHaveAttribute("aria-current", "page");
-  const labels = await nav.locator(".nav-links a").allTextContents();
-  expect(labels.indexOf("Scraper")).toBe(labels.indexOf("Humanizer") + 1);
-  expect(labels.indexOf("Sankofa Snake")).toBe(labels.indexOf("Scraper") + 1);
-  expect(labels.indexOf("Blog")).toBe(labels.indexOf("Sankofa Snake") + 1);
+  await expect(nav.locator(".nav-tools-link")).toHaveAttribute("aria-current", "true");
+  const panel = page.locator("#tools-panel");
+  await expect(panel.locator(".tools-head")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake"]);
+  await expect(panel.locator(".tools-link", { hasText: "About the game" })).toHaveAttribute("aria-current", "page");
+});
+
+test("the top menu has five items and Tools opens a panel of every tool page", async ({ page, isMobile }) => {
+  const errors = collectErrors(page);
+  await page.goto("tools/titus-humanizer/checker/");
+  const nav = page.getByRole("navigation", { name: "Site", exact: true });
+  await expect(nav.locator(".nav-top")).toHaveText(["Tools", "Blog", "Experience", "About", "Book a call"]);
+  const tools = nav.locator(".nav-tools-link");
+  const panel = page.locator("#tools-panel");
+  await expect(tools).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  if (isMobile) {
+    // The phone menu: Tools slides in a second screen, and Back returns to the menu.
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await tools.click();
+    await expect(page).toHaveURL(/\/checker\/$/);
+    await expect(panel).toBeVisible();
+    await expect(page.locator(".tools-back")).toBeFocused();
+    await page.locator(".tools-back").click();
+    await expect(panel).toBeHidden();
+    await expect(tools).toBeFocused();
+    await tools.click();
+    await panel.getByRole("link", { name: "Teaching" }).click();
+    await expect(page).toHaveURL(/\/tools\/sankofa-snake\/teaching\/$/);
+    await expect(page.locator("#nav")).not.toHaveClass(/open/);
+  } else {
+    // Resting the pointer on Tools opens the panel, and moving away closes it.
+    await tools.hover();
+    await expect(panel).toBeVisible();
+    await expect(tools).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".nav-scrim")).toBeVisible();
+    await expect(panel.locator(".tools-overview")).toHaveText("Overview");
+    await expect(panel.locator(".tools-col").nth(1).locator(".tools-link")).toHaveText(["Overview", "Checker", "Rewrite", "Any chatbot", "Install"]);
+    await expect(panel.locator(".tools-col").nth(2).locator(".tools-link")).toHaveText(["Overview", "How to use", "Terminal", "Plan a study", "Try it", "Sources", "Install"]);
+    await expect(panel.locator(".tools-col").nth(3).locator(".tools-link")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
+    await expect(panel.locator('[aria-current="page"]')).toHaveText("Checker");
+    await page.mouse.move(640, 700);
+    await expect(panel).toBeHidden();
+    // From the keyboard: Enter opens it and moves to Overview, Escape closes it and returns to Tools.
+    await tools.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(".tools-overview")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(tools).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(panel.locator(".tools-overview")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tools\/$/);
+    await expect(nav.locator(".nav-tools-link")).toHaveAttribute("aria-current", "page");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("a tap on Tools opens the panel and a second tap goes to the Overview", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 1024, height: 768 }, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto("fr/blog/");
+  const tools = page.locator(".nav-tools-link");
+  await tools.tap();
+  await expect(page.locator("#tools-panel")).toBeVisible();
+  await expect(page).toHaveURL(/\/fr\/blog\/$/);
+  await expect(page.locator(".tools-back")).toBeHidden();
+  await tools.tap();
+  await expect(page).toHaveURL(/\/fr\/tools\/$/);
+  await ctx.close();
 });
 
 test("Sankofa Snake has About, Play game, How to play and Teaching tabs", async ({ page, isMobile }) => {
@@ -787,8 +851,8 @@ test("the Scraper has its own menu item and tabs, and the Tools page lists it", 
   await page.goto("tools/");
   await expect(page.locator(".tool-feature", { hasText: "titus-scraper" })).toBeVisible();
   await page.goto("tools/titus-scraper/");
-  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
-  await expect(page.getByRole("navigation", { name: "Site", exact: true }).getByRole("link", { name: "Scraper" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".nav-tools-link")).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("#tools-panel .tools-link", { hasText: "Overview" }).nth(1)).toHaveAttribute("aria-current", "page");
   const tabs = page.getByRole("navigation", { name: "Scraper" });
   await expect(tabs.locator(".subnav-links a")).toHaveText(["Overview", "How to use", "Terminal", "Plan a study", "Try it", "Sources", "Install"]);
   await expect(tabs.locator(".subnav-links a", { hasText: "Overview" })).toHaveAttribute("aria-current", "page");
