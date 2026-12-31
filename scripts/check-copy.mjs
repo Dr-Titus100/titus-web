@@ -28,4 +28,16 @@ for (const f of files) {
   });
 }
 if (bad) { console.error(`${bad} line(s) use an em dash or a semicolon.`); process.exit(1); }
+
+// Sankofa Snake's pages moved to /tools/sankofa-snake/ (worker/moved.js). No page may still link to an
+// old /games/sankofa-snake/ page address. The game's own files keep that folder, so those links pass.
+const oldLink = /(?:href|content)="[^"]*\/games\/sankofa-snake\/(?:play\/|how-to-play\/|teaching\/)?(?:[?#][^"]*)?"/g;
+let old = 0;
+for (const f of files) {
+  for (const m of readFileSync(f, "utf8").match(oldLink) ?? []) {
+    console.log(`${f.replace(dist, "")}: links to an old address, ${m}`);
+    old++;
+  }
+}
+if (old) { console.error(`${old} link(s) still point at /games/sankofa-snake/. Use /tools/sankofa-snake/.`); process.exit(1); }
 console.log(`Wording check passed on ${files.length} pages.`);

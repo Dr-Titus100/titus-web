@@ -160,9 +160,9 @@ export const ENTRIES = [
       fr: ["sankofa", "serpent", "jeu", "jouer", "kente"],
     },
     a: {
-      en: "Sankofa Snake is a free snake game in kente colors. You steer a snake of woven kente blocks to collect cowrie shells, and each level adds a new world and one new rule. Play it at {p}games/sankofa-snake/",
-      es: "Sankofa Snake es un juego gratuito de la serpiente con colores kente. Diriges una serpiente de bloques de kente para recoger conchas de cauri, y cada nivel añade un mundo nuevo y una regla nueva. Juega en {p}games/sankofa-snake/",
-      fr: "Sankofa Snake est un jeu du serpent gratuit aux couleurs du kente. Vous dirigez un serpent de blocs de kente tissé pour ramasser des cauris, et chaque niveau ajoute un nouveau monde et une nouvelle règle. Jouez sur {p}games/sankofa-snake/",
+      en: "Sankofa Snake is a free snake game in kente colors. You steer a snake of woven kente blocks to collect cowrie shells, and each level adds a new world and one new rule. Play it at {p}tools/sankofa-snake/",
+      es: "Sankofa Snake es un juego gratuito de la serpiente con colores kente. Diriges una serpiente de bloques de kente para recoger conchas de cauri, y cada nivel añade un mundo nuevo y una regla nueva. Juega en {p}tools/sankofa-snake/",
+      fr: "Sankofa Snake est un jeu du serpent gratuit aux couleurs du kente. Vous dirigez un serpent de blocs de kente tissé pour ramasser des cauris, et chaque niveau ajoute un nouveau monde et une nouvelle règle. Jouez sur {p}tools/sankofa-snake/",
     },
   },
   {

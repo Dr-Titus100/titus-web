@@ -19,7 +19,7 @@ const PAGES = [
   ["tools/", "Tools"],
   ["tools/titus-humanizer/", "titus-humanizer"],
   ["tools/titus-scraper/", "titus-scraper"],
-  ["games/sankofa-snake/", "Sankofa Snake"],
+  ["tools/sankofa-snake/", "Sankofa Snake"],
   ["book/", "Book a call"],
   ["blog/", "Blog (list of posts)"],
 ];

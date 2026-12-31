@@ -7,6 +7,7 @@
 // Reads dist/ (built for github.io) and writes dist-forward/.
 import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { movedPages } from "../worker/moved.js";
 
 const target = (process.env.NEW_SITE_URL || "").replace(/\/+$/, "");
 if (!/^https:\/\/[a-z0-9.-]+$/i.test(target)) throw new Error("Set NEW_SITE_URL to the new address, such as https://example.com");
@@ -23,12 +24,16 @@ const walk = (d) => readdirSync(d).forEach((f) => {
   else if (p.endsWith(".html")) pages.push(relative(dist, p));
 });
 walk(dist);
+// Pages that moved (worker/moved.js) aren't in dist/ at their old path any more. Each old path gets
+// a forwarding page straight to the new address, so the visitor skips a second redirect.
+const movedFrom = new Map(movedPages().map(({ from, to }) => [from.replace(/^\//, "") + "index.html", to]));
+pages.push(...movedFrom.keys());
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 for (const page of pages) {
   // about/index.html -> /about/ and index.html -> /. GitHub Pages shows 404.html for any address it
   // doesn't have, so that page forwards to the same path on the new domain, or to the home page without scripts.
-  const path = page === "404.html" ? "/" : "/" + page.replace(/index\.html$/, "");
+  const path = page === "404.html" ? "/" : movedFrom.get(page) ?? "/" + page.replace(/index\.html$/, "");
   const to = target + path;
   const html = `<!doctype html>
 <html lang="en">

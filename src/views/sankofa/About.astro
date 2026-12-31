@@ -17,7 +17,7 @@ const app = {
   name: "Sankofa Snake",
   description: R("appDescription"),
   inLanguage: lang,
-  url: new URL(L("/games/sankofa-snake/"), Astro.site).href,
+  url: new URL(L("/tools/sankofa-snake/"), Astro.site).href,
   applicationCategory: "GameApplication",
   gamePlatform: "Web browser",
   softwareVersion: version,
@@ -37,9 +37,9 @@ const app = {
       <p class="lead" set:html={R("k3")}></p>
       {englishNote && <p class="english-note">{englishNote}</p>}
       <div class="btn-row">
-        <a class="btn" href={L("/games/sankofa-snake/play/")} set:html={R("k4")}></a>
-        <a class="btn" href={L("/games/sankofa-snake/how-to-play/")} set:html={R("k5")}></a>
-        <a class="btn" href={L("/games/sankofa-snake/play/#reviews")} set:html={R("k6")}></a>
+        <a class="btn" href={L("/tools/sankofa-snake/play/")} set:html={R("k4")}></a>
+        <a class="btn" href={L("/tools/sankofa-snake/how-to-play/")} set:html={R("k5")}></a>
+        <a class="btn" href={L("/tools/sankofa-snake/play/#reviews")} set:html={R("k6")}></a>
       </div>
     </div>
   </section>

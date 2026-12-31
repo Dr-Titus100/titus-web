@@ -124,7 +124,7 @@ if (want("sankofa-snake")) {
   });
   const play = await game.newPage();
   await play.route(/\/api\/comments/, (route) => route.fulfill({ contentType: "application/json", body: '{"comments":[]}' }));
-  await play.goto(`${base}/games/sankofa-snake/play/?seed=11`);
+  await play.goto(`${base}/tools/sankofa-snake/play/?seed=11`);
   await play.addStyleTag({ content: "#nav, .nav, .subnav { display: none !important; }" });
   await play.getByRole("button", { name: "Choose a level" }).click();
   await play.locator("[data-level='7']").click();

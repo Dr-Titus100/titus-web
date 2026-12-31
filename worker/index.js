@@ -1,5 +1,5 @@
 // The Cloudflare Worker for titusnyarkonde.com. Static files in dist/ are served as before. This
-// script answers /api/* (see run_worker_first in wrangler.jsonc), which is the comments API for
+// script answers /api/* (see run_worker_first in wrangler.jsonc), the old Sankofa Snake addresses (see moved.js), which is the comments API for
 // blog posts and the reviews of games, and /media/*, so videos can be skipped forward and back (see media()).
 //
 // A "post" is a blog post's slug, such as my-first-post, or a game, such as games/sankofa-snake. A
@@ -59,6 +59,7 @@ import { requestBooking, decide as bookingDecide, cancel as bookingCancel } from
 import { chat, chatMessage, chatFeedback } from "./chat/index.js";
 import { chatAdmin } from "./chat/admin.js";
 import { adminTranslate } from "./translate.js";
+import { movedTo } from "./moved.js";
 
 const NAME_MAX = 60;
 // The longest comment or reply, for readers and Titus alike. The text boxes use the same limit.
@@ -84,7 +85,8 @@ const REPORT_MAX = 1000;
 const validPost = (post) => SLUG.test(post) || GAME.test(post);
 const isGame = (post) => GAME.test(post);
 // The page a post's comments show on.
-const pagePath = (post) => (isGame(post) ? `/${post}/play/` : `/blog/${post}/`);
+// A game's post key keeps its old folder, games/<name>, but its pages now live under /tools/<name>/.
+const pagePath = (post) => (isGame(post) ? `/tools/${post.replace(/^games\//, "")}/play/` : `/blog/${post}/`);
 // The name on Titus's replies from the moderation page.
 const AUTHOR_NAME = "Titus Nyarko Nde";
 // The sender of the new-comment emails. titusnyarkonde.com must be set up for sending in Email Service.
@@ -93,6 +95,8 @@ const NOTIFY_FROM = { email: "comments@titusnyarkonde.com", name: "titusnyarkond
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const to = movedTo(url.pathname);
+    if (to) return Response.redirect(new URL(to + url.search, url.origin).href, 301);
     if (url.pathname.startsWith("/media/")) return media(request, env);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
