@@ -127,3 +127,11 @@ def compare(original, rewrite):
         "after": _score_dict(tt.score(clean_new)),
         "spans_after": _pattern_spans(clean_new),
     })
+
+def rarity(original, rewrite=""):
+    # The skill's word rarity check, the same report the script's rarity command prints.
+    try:
+        common = tt.load_common_words("/home/pyodide/common_words.txt")
+    except OSError:
+        return json.dumps({"report": None})
+    return json.dumps({"report": tt.rarity_report(original, rewrite or None, common)})

@@ -70,6 +70,8 @@ export interface Comparison { report: string; cleaned_rewrite: string; before: S
 
 export const analyze = (text: string) => call<Analysis>("analyze", text);
 export const compare = (original: string, rewrite: string) => call<Comparison>("compare", original, rewrite);
+// The skill's word rarity check. report is null when the common-word list couldn't load.
+export const rarity = (original: string, rewrite = "") => call<{ report: string | null }>("rarity", original, rewrite);
 
 // Groups for coloring highlights. Labels the list doesn't know fall back to "tone".
 const GROUPS: Record<string, string> = {

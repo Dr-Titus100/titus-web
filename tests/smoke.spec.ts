@@ -822,8 +822,9 @@ test("the game pages load the game with its version in the address, so a new rel
 
 test("each part of the site has its own footer note, and only the Humanizer pages mention the Checker", async ({ page }) => {
   const notes: [string, RegExp, RegExp | null][] = [
-    ["tools/titus-humanizer/", /The Checker runs in your browser/, /\/privacy\/$/],
-    ["tools/titus-humanizer/checker/", /The Checker runs in your browser/, /\/privacy\/$/],
+    // On Cloudflare the note also covers the Checker's Humanize button and links to its privacy section.
+    ["tools/titus-humanizer/", /The Checker runs in your browser/, /\/privacy\/(#humanize)?$/],
+    ["tools/titus-humanizer/checker/", /The Checker runs in your browser/, /\/privacy\/(#humanize)?$/],
     ["tools/titus-scraper/", /Try it and Plan a study run in your browser/, /\/privacy\/#titus-scraper$/],
     ["tools/titus-scraper/try/", /Try it and Plan a study run in your browser/, /\/privacy\/#titus-scraper$/],
     ["tools/sankofa-snake/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
@@ -1814,4 +1815,124 @@ test("on a laptop, each tool's first tab starts directly under Tools", async ({ 
     await expect(page.locator(".subnav-right")).toHaveClass(/aligned/);
     expect(Math.abs((await textLeft(".subnav-links a")) - (await textLeft(".nav-tools-link")))).toBeLessThanOrEqual(1);
   }
+});
+
+// The Checker's Humanize panel is built only for Cloudflare (SITE_HOST=cloudflare), where the Worker answers
+// /api/humanize. Here the API is faked: it streams JSON lines like the Worker, so no test spends anything.
+const humanizeReply = (chunks: string[], end: object = { t: "done", id: 1, stop: "end_turn" }) =>
+  [...chunks.map((v) => JSON.stringify({ t: "text", v })), JSON.stringify(end)].join("\n") + "\n";
+
+async function openHumanize(page: Page, text: string) {
+  await page.goto("tools/titus-humanizer/checker/");
+  const panel = page.locator("#hz");
+  test.skip((await panel.count()) === 0, "built without SITE_HOST=cloudflare, so there's no Humanize panel");
+  await page.fill("#input", text);
+  await panel.hover();
+  await page.locator("#hz-mode").focus();
+  await passCheck(page);
+}
+
+const HZ_TEXT = "This groundbreaking onboarding checklist seamlessly empowers every new hire to navigate their first week with confidence and clarity.";
+
+test("Humanize streams a light edit, shows notes, copies it and marks the changes", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = collectErrors(page);
+  const sent: any[] = [];
+  await page.route(/\/api\/humanize$/, (route) => {
+    sent.push(route.request().postDataJSON());
+    route.fulfill({ contentType: "application/x-ndjson", body: humanizeReply(["The onboarding checklist helps ", "each new hire through their first week.", "\n===NOTES===\nLight edit."]) });
+  });
+  await openHumanize(page, HZ_TEXT);
+  await expect(page.locator("#hz-full-row")).toBeVisible();
+  await expect(page.locator("#hz-target")).toBeHidden();
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-text")).toHaveText("The onboarding checklist helps each new hire through their first week.");
+  await expect(page.locator("#hz-notes-text")).toHaveText("Light edit.");
+  expect(sent[0]).toMatchObject({ text: HZ_TEXT, mode: "default", options: { full: false }, lang: "en", token: "test-token" });
+  await expect(page.locator("#hz-copy")).toBeVisible();
+  await page.click("#hz-diff-btn");
+  await expect(page.locator("#hz-diff del").first()).toBeVisible();
+  await expect(page.locator("#hz-diff ins").first()).toBeVisible();
+  await expect(page.locator("#hz-diff-btn")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#hz-compare")).toBeVisible({ timeout: 150_000 });
+  await expect(page.locator("#hz-report")).toContainText(/score/i);
+  expect(errors).toEqual([]);
+});
+
+test("Humanize sends the target length and shows the result's length", async ({ page }) => {
+  const sent: any[] = [];
+  await page.route(/\/api\/humanize$/, (route) => {
+    sent.push(route.request().postDataJSON());
+    route.fulfill({ contentType: "application/x-ndjson", body: humanizeReply(["Short and plain."]) });
+  });
+  await openHumanize(page, HZ_TEXT);
+  await page.selectOption("#hz-mode", "target");
+  await expect(page.locator("#hz-target")).toBeVisible();
+  await expect(page.locator("#hz-full-row")).toBeHidden();
+  await page.fill("#hz-length", "40");
+  await page.selectOption("#hz-unit", "characters");
+  await page.selectOption("#hz-bound", "exact");
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-length-line")).toHaveText("The result has 3 words and 16 characters.");
+  expect(sent[0]).toMatchObject({ mode: "target", options: { length: 40, unit: "characters", exact: true } });
+});
+
+test("Humanize shows a review as text without a Show changes button", async ({ page }) => {
+  await page.route(/\/api\/humanize$/, (route) => route.fulfill({ contentType: "application/x-ndjson", body: humanizeReply(["**groundbreaking**: promotional. Try <new>."]) }));
+  await openHumanize(page, HZ_TEXT);
+  await page.selectOption("#hz-mode", "review");
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-out-title")).toHaveText("Review");
+  await expect(page.locator("#hz-text strong")).toHaveText("groundbreaking");
+  await expect(page.locator("#hz-text")).toContainText("Try <new>.");
+  await expect(page.locator("#hz-diff-btn")).toBeHidden();
+  await expect(page.locator("#hz-compare")).toBeHidden();
+});
+
+test("Humanize explains the daily limit and a failed run, with a link to Rewrite", async ({ page }) => {
+  let answer = { status: 429, contentType: "application/json", body: '{"error":"daily","max":5}' };
+  await page.route(/\/api\/humanize$/, (route) => route.fulfill(answer));
+  await openHumanize(page, HZ_TEXT);
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-text .hz-error")).toContainText("You've used today's 5 runs");
+  await expect(page.locator("#hz-text .hz-error a")).toHaveAttribute("href", /\/tools\/titus-humanizer\/rewrite\/$/);
+  answer = { status: 200, contentType: "application/x-ndjson", body: humanizeReply(["Half a "], { t: "error", error: "claude" }) };
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-text .hz-error")).toContainText("The run stopped before it finished");
+  await expect(page.locator("#hz-copy")).toBeHidden();
+});
+
+test("the word rarity check runs in the browser and sends nothing", async ({ page }) => {
+  test.setTimeout(180_000);
+  let calls = 0;
+  await page.route(/\/api\/humanize$/, (route) => { calls++; route.abort(); });
+  await openHumanize(page, "The meticulous committee will delve into the multifaceted tapestry of policy.");
+  await page.selectOption("#hz-mode", "rarity");
+  await expect(page.locator("#hz-note")).toBeHidden();
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-report")).toContainText("Rare-word share", { timeout: 150_000 });
+  await expect(page.locator("#hz-out-title")).toHaveText("Word rarity");
+  expect(calls).toBe(0);
+});
+
+test("the Spanish Humanize panel speaks Spanish", async ({ page }) => {
+  await page.goto("es/tools/titus-humanizer/checker/");
+  test.skip((await page.locator("#hz").count()) === 0, "built without SITE_HOST=cloudflare, so there's no Humanize panel");
+  await expect(page.locator("#hz-go")).toHaveText("Humanizar");
+  await expect(page.locator("#hz-mode option[value=paraphrase]")).toHaveText("Paráfrasis");
+  await expect(page.locator("#hz-note a")).toHaveAttribute("href", /\/es\/privacy\/#humanize$/);
+});
+
+test("Humanize says the run failed when the stream breaks partway", async ({ page }) => {
+  await openHumanize(page, HZ_TEXT);
+  // A stream that sends one line and then drops, which page.route can't fake.
+  await page.evaluate(() => {
+    const real = window.fetch;
+    window.fetch = (u, i) => String(u).includes("/api/humanize")
+      ? Promise.resolve(new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"t":"text","v":"Half a "}\n')); setTimeout(() => c.error(new Error("reset")), 50); } }), { headers: { "Content-Type": "application/x-ndjson" } }))
+      : real(u, i);
+  });
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-text .hz-error")).toContainText("The run stopped before it finished");
+  await expect(page.locator("#hz-copy")).toBeHidden();
 });

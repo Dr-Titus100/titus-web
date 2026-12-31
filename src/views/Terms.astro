@@ -6,9 +6,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
 const copy = {
-  en: { title: "Terms", updated: "Last updated December 29, 2026", description: "The terms for using this website, the titus-humanizer tools and Sankofa Snake, and the rules for comments and reviews." },
-  es: { title: "Condiciones", updated: "Última actualización: 29 de diciembre de 2026", description: "Las condiciones de uso de este sitio, de las herramientas de titus-humanizer y de Sankofa Snake, y las reglas para comentarios y reseñas." },
-  fr: { title: "Conditions", updated: "Dernière mise à jour : 29 décembre 2026", description: "Les conditions d'utilisation de ce site, des outils titus-humanizer et de Sankofa Snake, et les règles des commentaires et des avis." },
+  en: { title: "Terms", updated: "Last updated December 31, 2026", description: "The terms for using this website, the titus-humanizer tools and Sankofa Snake, and the rules for comments and reviews." },
+  es: { title: "Condiciones", updated: "Última actualización: 31 de diciembre de 2026", description: "Las condiciones de uso de este sitio, de las herramientas de titus-humanizer y de Sankofa Snake, y las reglas para comentarios y reseñas." },
+  fr: { title: "Conditions", updated: "Dernière mise à jour : 31 décembre 2026", description: "Les conditions d'utilisation de ce site, des outils titus-humanizer et de Sankofa Snake, et les règles des commentaires et des avis." },
 }[lang];
 ---
 <Base title={copy.title} current="" lang={lang} description={copy.description}>
@@ -56,6 +56,9 @@ const copy = {
       <h2 id="chatbot">The chatbot</h2>
       <p>The chatbot answers general questions about me, my work, my tools and this site from a fact sheet built from the site's own pages. It can still get things wrong, so check anything important on the page it points you to, or ask me through the <a href={u("/about/#contact")}>contact form</a>. Its answers aren't professional, legal or career advice, and they don't make promises or offers on my behalf. It doesn't answer questions on other topics.</p>
       <p>Each visitor can ask 25 questions an hour. Please don't use it to send spam, to try to make it say things it isn't meant to, or to type other people's personal details. I may limit or turn off the chatbot at any time. The <a href={u("/privacy/#chatbot")}>privacy page</a> explains what it saves.</p>
+
+      <h2 id="humanize">Humanize on the Checker</h2>
+      <p>The Humanize button on the Checker uses Claude, paid for by me, so each visitor gets 5 runs a day for texts up to 1,000 words, and all runs stop for the rest of a month once that month's budget is used up. Claude can make mistakes, drop a detail or change a meaning, so read every result before you use it. You're responsible for what you do with it. Don't paste private or confidential text, other people's personal details or text you don't have the right to share. I may limit or turn off Humanize at any time. The <a href={u("/privacy/#humanize")}>privacy page</a> explains what each run saves.</p>
 
       <h2>Fair use of the site</h2>
       <p>Please don't overload the site, the contact form, the chatbot or the comment and report forms, send spam through them or try to break the tools.</p>
@@ -108,6 +111,9 @@ const copy = {
       <p>El chatbot responde preguntas generales sobre mí, mi trabajo, mis herramientas y este sitio a partir de una ficha de datos sacada de las propias páginas del sitio. Aun así puede equivocarse, así que comprueba lo importante en la página a la que te dirige, o pregúntame con el <a href={L("/about/#contact")}>formulario de contacto</a>. Sus respuestas no son asesoramiento profesional, legal ni laboral, y no hacen promesas ni ofertas en mi nombre. No responde preguntas sobre otros temas.</p>
       <p>Cada visitante puede hacer 25 preguntas por hora. Por favor, no lo uses para enviar spam, para intentar que diga cosas que no debe ni para escribir datos personales de otras personas. Puedo limitar o desactivar el chatbot en cualquier momento. La <a href={L("/privacy/#chatbot")}>página de privacidad</a> explica lo que guarda.</p>
 
+      <h2 id="humanize">Humanizar en el Checker</h2>
+      <p>El botón Humanizar del Checker usa Claude, que pago yo, así que cada visitante tiene 5 usos al día para textos de hasta 1.000 palabras, y todos los usos se detienen el resto del mes cuando se agota el presupuesto de ese mes. Claude puede equivocarse, perder un detalle o cambiar un significado, así que lee cada resultado antes de usarlo. Eres responsable de lo que hagas con él. No pegues textos privados o confidenciales, datos personales de otras personas ni textos que no tengas derecho a compartir. Puedo limitar o desactivar Humanizar en cualquier momento. La <a href={L("/privacy/#humanize")}>página de privacidad</a> explica lo que guarda cada uso.</p>
+
       <h2>Uso justo del sitio</h2>
       <p>Por favor, no sobrecargues el sitio, el formulario de contacto, el chatbot ni los formularios de comentarios y denuncias, no envíes spam con ellos y no intentes romper las herramientas.</p>
 
@@ -158,6 +164,9 @@ const copy = {
       <h2 id="chatbot">Le chatbot</h2>
       <p>Le chatbot répond aux questions générales sur moi, mon travail, mes outils et ce site à partir d'une fiche tirée des pages du site. Il peut tout de même se tromper, alors vérifiez ce qui compte sur la page qu'il vous indique, ou posez-moi la question via le <a href={L("/about/#contact")}>formulaire de contact</a>. Ses réponses ne sont pas des conseils professionnels, juridiques ou de carrière, et elles ne font aucune promesse ni offre en mon nom. Il ne répond pas aux questions sur d'autres sujets.</p>
       <p>Chaque visiteur peut poser 25 questions par heure. Merci de ne pas l'utiliser pour envoyer du spam, pour essayer de lui faire dire ce qu'il ne doit pas dire ou pour écrire les informations personnelles d'autres personnes. Je peux limiter ou désactiver le chatbot à tout moment. La <a href={L("/privacy/#chatbot")}>page de confidentialité</a> explique ce qu'il enregistre.</p>
+
+      <h2 id="humanize">Humaniser dans le Checker</h2>
+      <p>Le bouton Humaniser du Checker utilise Claude, que je paie, donc chaque visiteur a 5 passages par jour pour des textes de 1 000 mots au plus, et tous les passages s'arrêtent pour le reste du mois une fois le budget de ce mois épuisé. Claude peut se tromper, perdre un détail ou changer un sens, alors relisez chaque résultat avant de l'utiliser. Vous êtes responsable de ce que vous en faites. Ne collez pas de texte privé ou confidentiel, d'informations personnelles sur d'autres personnes ni de texte que vous n'avez pas le droit de partager. Je peux limiter ou désactiver Humaniser à tout moment. La <a href={L("/privacy/#humanize")}>page de confidentialité</a> explique ce que chaque passage enregistre.</p>
 
       <h2>Usage raisonnable du site</h2>
       <p>Merci de ne pas surcharger le site, le formulaire de contact, le chatbot ou les formulaires de commentaires et de signalement, de ne pas envoyer de spam par ces formulaires et de ne pas chercher à casser les outils.</p>

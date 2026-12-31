@@ -41,6 +41,15 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
       <h2>The Checker</h2>
       <p>The Checker runs the titus-humanizer scoring script inside your browser. Your browser downloads the Python runtime and the script from this site once, about 14 MB, and keeps them in its cache. The text you check stays in your browser. It isn't sent to this site or anywhere else, and the site doesn't save it.</p>
 
+      {onCloudflare && (
+        <>
+          <h2 id="humanize">Humanize on the Checker</h2>
+          <p>The Humanize panel on the Checker is the one part of the Checker that sends your text. When you press Humanize, your browser sends your text, the mode you picked, any length you set and the page's language to this site's Worker on Cloudflare, with a Turnstile spam check. The Worker sends your text, as you wrote it, to Anthropic's Claude API with the titus-humanizer instructions, and streams the answer back to your browser. Anthropic handles that text under its <a href="https://www.anthropic.com/legal/privacy">privacy policy</a> and its commercial terms, which say it doesn't train its models on what the API receives. The scores before and after are worked out in your browser, as for the rest of the Checker. The Word rarity check also runs in your browser and sends nothing.</p>
+          <p>The Worker saves each run in the same Cloudflare D1 database as the comments, so I can check that the results are good. A saved run holds the time, the mode, the language, the number of words, your text, the answer, the token counts and what the run cost. Before it saves anything, the Worker replaces email addresses and phone numbers in your text and in the answer with a placeholder. Runs aren't deleted automatically. They hold no IP address. Ask me through the <a href={u("/about/#contact")}>contact form</a> and I'll delete a run, if you tell me roughly when you made it and what the text was about.</p>
+          <p>To limit each visitor to 5 runs a day, the Worker keeps a count under a scrambled code made from your IP address and the date. The code changes every day and isn't stored with your runs, and the Worker deletes the counts from earlier days.</p>
+        </>
+      )}
+
       <h2 id="search">Search</h2>
       <p>The search box runs in your browser. The first time you open it, your browser downloads a small index of this site's pages from this site and looks up your words on your device. Nothing you type in the search box is sent to this site or anywhere else.</p>
 
@@ -148,6 +157,15 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
       <h2>El Checker</h2>
       <p>El Checker ejecuta el script de puntuación de titus-humanizer dentro de tu navegador. Tu navegador descarga una vez desde este sitio el entorno de Python y el script, unos 14 MB, y los guarda en su caché. El texto que revisas se queda en tu navegador. No se envía a este sitio ni a ningún otro lugar, y el sitio no lo guarda.</p>
 
+      {onCloudflare && (
+        <>
+          <h2 id="humanize">Humanizar en el Checker</h2>
+          <p>El panel Humanizar del Checker es la única parte del Checker que envía tu texto. Cuando pulsas Humanizar, tu navegador envía tu texto, el modo que elegiste, la longitud que indicaste y el idioma de la página al Worker de este sitio en Cloudflare, con una comprobación de Turnstile contra el spam. El Worker envía tu texto, tal como lo escribiste, a la API de Claude de Anthropic con las instrucciones de titus-humanizer, y te devuelve la respuesta a medida que se escribe. Anthropic trata ese texto según su <a href="https://www.anthropic.com/legal/privacy">política de privacidad</a> y sus condiciones comerciales, que dicen que no entrena sus modelos con lo que recibe la API. Las puntuaciones de antes y después se calculan en tu navegador, como el resto del Checker. La revisión de rareza de palabras también se hace en tu navegador y no envía nada.</p>
+          <p>El Worker guarda cada uso en la misma base de datos D1 de Cloudflare que los comentarios, para que yo pueda comprobar que los resultados son buenos. Cada uso guardado incluye la hora, el modo, el idioma, el número de palabras, tu texto, la respuesta, los tokens y lo que costó. Antes de guardar nada, el Worker cambia las direcciones de correo y los números de teléfono de tu texto y de la respuesta por un marcador. Los usos no se borran automáticamente. No incluyen ninguna dirección IP. Pídemelo con el <a href={L("/about/#contact")}>formulario de contacto</a> y borraré un uso, si me dices más o menos cuándo lo hiciste y de qué trataba el texto.</p>
+          <p>Para limitar a cada visitante a 5 usos al día, el Worker lleva una cuenta bajo un código cifrado hecho con tu dirección IP y la fecha. El código cambia cada día y no se guarda con tus usos, y el Worker borra las cuentas de días anteriores.</p>
+        </>
+      )}
+
       <h2 id="search">Búsqueda</h2>
       <p>La búsqueda funciona en tu navegador. La primera vez que la abres, tu navegador descarga desde este sitio un pequeño índice de sus páginas y busca tus palabras en tu dispositivo. Nada de lo que escribes en el cuadro de búsqueda se envía a este sitio ni a ningún otro lugar.</p>
 
@@ -254,6 +272,15 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
 
       <h2>Le Checker</h2>
       <p>Le Checker exécute le script de notation de titus-humanizer dans votre navigateur. Votre navigateur télécharge une fois depuis ce site l'environnement Python et le script, environ 14 Mo, et les garde dans son cache. Le texte que vous vérifiez reste dans votre navigateur. Il n'est envoyé ni à ce site ni ailleurs, et le site ne le garde pas.</p>
+
+      {onCloudflare && (
+        <>
+          <h2 id="humanize">Humaniser dans le Checker</h2>
+          <p>Le panneau Humaniser du Checker est la seule partie du Checker qui envoie votre texte. Quand vous appuyez sur Humaniser, votre navigateur envoie votre texte, le mode choisi, la longueur indiquée et la langue de la page au Worker de ce site sur Cloudflare, avec une vérification anti-spam Turnstile. Le Worker envoie votre texte, tel que vous l'avez écrit, à l'API Claude d'Anthropic avec les instructions de titus-humanizer, et vous renvoie la réponse au fur et à mesure. Anthropic traite ce texte selon sa <a href="https://www.anthropic.com/legal/privacy">politique de confidentialité</a> et ses conditions commerciales, qui indiquent qu'elle n'entraîne pas ses modèles sur ce que reçoit l'API. Les scores avant et après sont calculés dans votre navigateur, comme pour le reste du Checker. La vérification de rareté des mots se fait aussi dans votre navigateur et n'envoie rien.</p>
+          <p>Le Worker enregistre chaque passage dans la même base de données Cloudflare D1 que les commentaires, pour que je puisse vérifier la qualité des résultats. Un passage enregistré contient l'heure, le mode, la langue, le nombre de mots, votre texte, la réponse, les tokens et ce qu'il a coûté. Avant d'enregistrer quoi que ce soit, le Worker remplace les adresses e-mail et les numéros de téléphone de votre texte et de la réponse par un repère. Les passages ne sont pas supprimés automatiquement. Ils ne contiennent aucune adresse IP. Demandez-le-moi via le <a href={L("/about/#contact")}>formulaire de contact</a> et je supprimerai un passage, si vous me dites à peu près quand vous l'avez fait et de quoi parlait le texte.</p>
+          <p>Pour limiter chaque visiteur à 5 passages par jour, le Worker tient un compte sous un code brouillé tiré de votre adresse IP et de la date. Le code change chaque jour et n'est pas enregistré avec vos passages, et le Worker supprime les comptes des jours précédents.</p>
+        </>
+      )}
 
       <h2 id="search">Recherche</h2>
       <p>La recherche fonctionne dans votre navigateur. La première fois que vous l'ouvrez, votre navigateur télécharge depuis ce site un petit index de ses pages et cherche vos mots sur votre appareil. Rien de ce que vous tapez dans le champ de recherche n'est envoyé à ce site ni ailleurs.</p>
