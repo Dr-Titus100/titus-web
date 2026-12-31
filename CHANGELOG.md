@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-31
 
+- A search button now sits in the top menu on every page, before the language picker. It opens a panel with a search box and nine quick links. Results appear as you type, in the page's language, with up to eight pages, a short excerpt and the section each page belongs to. The arrow keys move through the results and Escape closes the panel. Pagefind builds the index at build time and the search runs in the browser, so nothing typed leaves the visitor's device. The Privacy page says so in all three languages.
 - The top menu now has five items: Tools, Blog, Experience, About and Book a call. On a laptop, resting the pointer on Tools opens a full-width panel with the Overview and a column for each tool's pages, and the page behind it dims. A tap or Enter opens it too, and a second one goes to the Overview. On phones and upright tablets, Tools opens a second screen in the menu with a Back button. The page you're on is bold and underlined in blue inside the panel.
 - Sankofa Snake's pages moved from `/games/sankofa-snake/` to `/tools/sankofa-snake/`, in English, Spanish and French. Every old address redirects permanently to the new one, keeping any `?seed=` or `#section`, and the old github.io address forwards straight to the new pages. The game's reviews and leaderboard keep their post key, `games/sankofa-snake`, so nothing stored is lost.
 - The wording check now also fails the build if any page links to an old `/games/sankofa-snake/` page.

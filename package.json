@@ -8,7 +8,7 @@
     "copy-pyodide": "node scripts/copy-pyodide.mjs",
     "prepare-site": "npm run fetch-skills && npm run fetch-games && npm run copy-pyodide",
     "dev": "npm run prepare-site && astro dev",
-    "build": "npm run prepare-site && astro build && node scripts/build-chat-facts.mjs && node scripts/add-csp.mjs && node scripts/check-i18n.mjs",
+    "build": "npm run prepare-site && astro build && pagefind --site dist --output-subdir pagefind && node scripts/build-chat-facts.mjs && node scripts/add-csp.mjs && node scripts/check-i18n.mjs",
     "preview": "astro preview",
     "share-images": "node scripts/make-share-images.mjs",
     "icons": "node scripts/make-icons.mjs",
@@ -34,6 +34,7 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "pagefind": "^1.6.0"
   }
 }
