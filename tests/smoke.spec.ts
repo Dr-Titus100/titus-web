@@ -1548,3 +1548,64 @@ test("the chatbot review page lists, filters, exports and deletes saved question
   expect(deletes).toEqual([[2]]);
   await expect(page.locator("#chat-empty")).toBeVisible();
 });
+
+test("the home page has mission and vision in each language", async ({ page }) => {
+  for (const [path, title] of [["", "Mission and vision"], ["es/", "Misión y visión"], ["fr/", "Mission et vision"]]) {
+    await page.goto(path);
+    const section = page.locator("#mission");
+    await expect(section.locator("h2")).toHaveText(title);
+    await expect(section.locator(".card")).toHaveCount(2);
+    // It sits between the introduction and the tools.
+    expect(await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("main section")].map((s) => s.id);
+      return ids.indexOf("mission") < ids.indexOf("work");
+    })).toBe(true);
+  }
+});
+
+test("the admin pages translate a comment and a saved chat into English", async ({ page }) => {
+  const errors = collectErrors(page);
+  const sent: any[] = [];
+  await page.route(/\/api\/admin\/translate$/, async (route) => {
+    const req = route.request();
+    expect(req.headers()["authorization"]).toBe("Bearer right-token");
+    const body = req.postDataJSON();
+    sent.push(body.texts);
+    const english: Record<string, [string, string]> = {
+      "Me encantó la historia.": ["Spanish", "I loved the story."],
+      "¿Qué hace Titus?": ["Spanish", "What does Titus do?"],
+      "Titus es científico de datos.": ["Spanish", "Titus is a data scientist."],
+      "Great story.": ["English", "Great story."],
+    };
+    return route.fulfill({ json: { translations: body.texts.map((t: string) => ({ from: english[t][0], english: english[t][1] })) } });
+  });
+  await page.route(/\/api\/comments\/admin$/, (route) => route.fulfill({ json: { comments: [
+    { id: 1, post: "the-exercise-book", name: "Ana", body: "Me encantó la historia.", status: "approved", created: "2026-11-12T10:00:00.000Z", parent: null, parentName: null, author: false },
+    { id: 2, post: "the-exercise-book", name: "Kofi", body: "Great story.", status: "approved", created: "2026-11-12T11:00:00.000Z", parent: null, parentName: null, author: false },
+  ] } }));
+  await page.goto("admin/comments/");
+  await page.fill("#mod-token", "right-token");
+  await page.click("#mod-login button[type=submit]");
+  const ana = page.locator(".mod-item", { hasText: "Me encantó" });
+  await ana.getByRole("button", { name: "Translate to English" }).click();
+  await expect(ana.locator(".mod-trans")).toHaveText("From Spanish: I loved the story.");
+  const kofi = page.locator(".mod-item", { hasText: "Great story." });
+  await kofi.getByRole("button", { name: "Translate to English" }).click();
+  await expect(kofi.locator(".mod-trans")).toHaveText("This is already in English.");
+
+  await page.route(/\/api\/chat\/admin(\?.*)?$/, (route) => route.fulfill({ json: {
+    rows: [{ id: 5, created: "2026-12-01T10:00:00.000Z", lang: "es", page: "/es/", question: "¿Qué hace Titus?", answer: "Titus es científico de datos.", intent: "about", answered: 1, source: "claude", helpful: null, contacted: 0, cost: 0.001, error: null }],
+    counts: {}, spend: { usd: 0.5, limit: 10 }, more: false,
+  } }));
+  await page.goto("admin/chats/");
+  test.skip((await page.locator("#chat-login").count()) === 0, "no chat review page in this build");
+  await page.fill("#chat-token", "right-token");
+  await page.click("#chat-login button[type=submit]");
+  const row = page.locator("#chat-list .mod-item").first();
+  await row.getByRole("button", { name: "Translate to English" }).click();
+  await expect(row.locator(".mod-trans p")).toHaveText(["Question, from Spanish: What does Titus do?", "Answer, from Spanish: Titus is a data scientist."]);
+  // The click doesn't tick the row's delete box.
+  await expect(row.locator("input[type=checkbox]")).not.toBeChecked();
+  expect(sent).toEqual([["Me encantó la historia."], ["Great story."], ["¿Qué hace Titus?", "Titus es científico de datos."]]);
+  expect(errors).toEqual([]);
+});

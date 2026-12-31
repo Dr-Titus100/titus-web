@@ -22,6 +22,8 @@
 //   POST /api/chat/feedback          a visitor's helpful or not helpful mark on one answer
 //   GET  /api/chat/admin             the saved questions and answers for Titus's review page, or a CSV file, and
 //   POST /api/chat/admin             deletes chosen rows (needs the admin token, see chat/admin.js)
+//   POST /api/admin/translate        translates a comment or a saved chat into English for the admin pages
+//                                    (needs the admin token, see translate.js)
 //
 // Replies are one level deep. A reply to a reply joins the same thread, under the first comment.
 // Titus's own replies, posted from the moderation page, carry author = 1 and show an "Author" label.
@@ -56,6 +58,7 @@ import { slots as bookingSlots } from "./booking/index.js";
 import { requestBooking, decide as bookingDecide, cancel as bookingCancel } from "./booking/request.js";
 import { chat, chatMessage, chatFeedback } from "./chat/index.js";
 import { chatAdmin } from "./chat/admin.js";
+import { adminTranslate } from "./translate.js";
 
 const NAME_MAX = 60;
 // The longest comment or reply, for readers and Titus alike. The text boxes use the same limit.
@@ -119,6 +122,10 @@ export default {
         if (request.method !== "GET" && request.method !== "POST") return json({ error: "method" }, 405, { Allow: "GET, POST" });
         if (await overLimit(env.ADMIN_LIMIT, ip(request))) return json({ error: "busy" }, 429);
         return await (url.pathname.endsWith("decide") ? bookingDecide : bookingCancel)(request, url, env, ctx, booking);
+      }
+      if (url.pathname === "/api/admin/translate") {
+        if (request.method !== "POST") return json({ error: "method" }, 405, { Allow: "POST" });
+        return await adminTranslate(request, url, env, { db, json, overLimit, ip, sameToken });
       }
       if (url.pathname === "/api/chat/admin") {
         if (request.method !== "GET" && request.method !== "POST") return json({ error: "method" }, 405, { Allow: "GET, POST" });
