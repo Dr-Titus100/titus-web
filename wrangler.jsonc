@@ -31,16 +31,18 @@
     { "name": "BOOKING_LIMIT", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } },
     { "name": "BOOKING_REQUEST_LIMIT", "namespace_id": "1005", "simple": { "limit": 3, "period": 60 } },
     { "name": "CHAT_LIMIT", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } },
-    { "name": "CHAT_MESSAGE_LIMIT", "namespace_id": "1007", "simple": { "limit": 3, "period": 60 } }
+    { "name": "CHAT_MESSAGE_LIMIT", "namespace_id": "1007", "simple": { "limit": 3, "period": 60 } },
+    { "name": "HUMANIZE_LIMIT", "namespace_id": "1008", "simple": { "limit": 3, "period": 60 } }
   ],
   // Email Service, for the email about each new comment. The recipient is the NOTIFY_TO secret, set in
   // the dashboard, so the address never appears in this repo. Cloudflare sends only to verified addresses.
   "send_email": [
     { "name": "NOTIFY_EMAIL" }
   ],
-  // The chatbot's monthly spending limit for Claude, in US dollars. Set here so each deploy keeps it. A plain
-  // variable added only in the dashboard is removed by the next deploy.
-  "vars": { "CHAT_MONTHLY_USD": "10" },
+  // The monthly spending limits for Claude, in US dollars: the chatbot's and the Checker page's Humanize runs,
+  // counted separately. Set here so each deploy keeps them. A plain variable added only in the dashboard is
+  // removed by the next deploy.
+  "vars": { "CHAT_MONTHLY_USD": "10", "HUMANIZE_MONTHLY_USD": "10" },
   "observability": { "enabled": true },
   // A preview link for every pull request, posted on the pull request by Cloudflare.
   "previews": {}

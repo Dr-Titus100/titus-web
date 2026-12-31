@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-31
 
+- The Worker has a new `/api/humanize` route for the Checker page, which a later change will connect. It runs the titus-humanizer skill with Claude Opus 5.6 in the Default, Review, Feedback, Short and simple, Rare-word boost, Paraphrase and Target length modes and streams the result back. Each visitor gets 5 runs a day, texts can be up to 1,000 words and the runs have their own $10 monthly spending limit, separate from the chatbot's. Each run is saved for review with emails and phone numbers blanked.
 - On a laptop, the row of tabs on each tool's pages (Humanizer, Scraper and Sankofa Snake) now starts directly under Tools in the top menu, so the first tab lines up with it.
 - The README now describes the new top menu, the search and how to keep a page out of it, the Scraper, Sankofa Snake and Book a call pages, and how to move a page with `worker/moved.js` so old links keep working.
 - A search button now sits in the top menu on every page, before the language picker. It opens a panel with a search box and nine quick links. Results appear as you type, in the page's language, with up to eight pages, a short excerpt and the section each page belongs to. The arrow keys move through the results and Escape closes the panel. Pagefind builds the index at build time and the search runs in the browser, so nothing typed leaves the visitor's device. The Privacy page says so in all three languages.
