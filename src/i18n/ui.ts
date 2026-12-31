@@ -4,6 +4,7 @@ import type { Lang } from "./routes";
 
 const en = {
   skip: "Skip to content",
+  back: "Back",
   home: "Titus Nyarko Nde, home",
   openMenu: "Open menu",
   closeMenu: "Close menu",
@@ -73,6 +74,7 @@ type UI = typeof en;
 
 const es: UI = {
   skip: "Ir al contenido",
+  back: "Volver",
   home: "Titus Nyarko Nde, inicio",
   openMenu: "Abrir el menú",
   closeMenu: "Cerrar el menú",
@@ -140,6 +142,7 @@ const es: UI = {
 
 const fr: UI = {
   skip: "Aller au contenu",
+  back: "Retour",
   home: "Titus Nyarko Nde, accueil",
   openMenu: "Ouvrir le menu",
   closeMenu: "Fermer le menu",

@@ -47,11 +47,8 @@ const here = enPath(Astro.url.pathname);
 const hasVersions = translated.has(here);
 const versionUrl = (l: Lang) => new URL(u(inLang(l, here)), Astro.site).href;
 const L = (path: string) => u(inLang(lang, path));
+// The top menu. Tools opens a panel with the Overview and each tool's pages, so the tools aren't listed here.
 const links = [
-  { href: "/tools/", key: "tools" },
-  { href: "/tools/titus-humanizer/", key: "humanizer" },
-  { href: "/tools/titus-scraper/", key: "scraper" },
-  { href: "/tools/sankofa-snake/", key: "sankofa-snake" },
   { href: "/blog/", key: "blog" },
   { href: "/experience/", key: "experience" },
   { href: "/about/", key: "about" },
@@ -59,29 +56,36 @@ const links = [
 ] as const;
 const year = new Date().getFullYear();
 const k = t.links;
+// Each tool's pages, listed in the Tools panel of the top menu and in the footer.
+const toolPages = [
+  { name: "titus-humanizer", col: t.cols.humanizer, pages: [
+    ["/tools/titus-humanizer/", k.overview],
+    ["/tools/titus-humanizer/checker/", k.checker],
+    ["/tools/titus-humanizer/rewrite/", k.rewrite],
+    ["/tools/titus-humanizer/any-chatbot/", k.anyChatbot],
+    ["/tools/titus-humanizer/install/", k.install],
+  ] },
+  { name: "titus-scraper", col: t.cols.scraper, pages: [
+    ["/tools/titus-scraper/", k.overview],
+    ["/tools/titus-scraper/how-to-use/", k.howToUse],
+    ["/tools/titus-scraper/terminal/", k.terminal],
+    ["/tools/titus-scraper/plan/", k.plan],
+    ["/tools/titus-scraper/try/", k.tryIt],
+    ["/tools/titus-scraper/sources/", k.sources],
+    ["/tools/titus-scraper/install/", k.install],
+  ] },
+  { name: "Sankofa Snake", col: t.cols.snake, pages: [
+    ["/tools/sankofa-snake/", k.aboutGame],
+    ["/tools/sankofa-snake/play/", k.playGame],
+    ["/tools/sankofa-snake/how-to-play/", k.howToPlay],
+    ["/tools/sankofa-snake/teaching/", k.teaching],
+  ] },
+] as const;
+// Tools is marked as the current section on the Overview and on every tool's pages.
+const toolsCurrent = current === "tools" ? "page" : ["humanizer", "scraper", "sankofa-snake"].includes(current ?? "") ? "true" : undefined;
+const here_ = (path: string) => (here === path ? "page" : undefined);
 const footerCols = [
-  { title: t.cols.humanizer, links: [
-    { href: L("/tools/titus-humanizer/"), label: k.overview },
-    { href: L("/tools/titus-humanizer/checker/"), label: k.checker },
-    { href: L("/tools/titus-humanizer/rewrite/"), label: k.rewrite },
-    { href: L("/tools/titus-humanizer/any-chatbot/"), label: k.anyChatbot },
-    { href: L("/tools/titus-humanizer/install/"), label: k.install },
-  ] },
-  { title: t.cols.scraper, links: [
-    { href: L("/tools/titus-scraper/"), label: k.overview },
-    { href: L("/tools/titus-scraper/how-to-use/"), label: k.howToUse },
-    { href: L("/tools/titus-scraper/terminal/"), label: k.terminal },
-    { href: L("/tools/titus-scraper/plan/"), label: k.plan },
-    { href: L("/tools/titus-scraper/try/"), label: k.tryIt },
-    { href: L("/tools/titus-scraper/sources/"), label: k.sources },
-    { href: L("/tools/titus-scraper/install/"), label: k.install },
-  ] },
-  { title: t.cols.snake, links: [
-    { href: L("/tools/sankofa-snake/"), label: k.aboutGame },
-    { href: L("/tools/sankofa-snake/play/"), label: k.playGame },
-    { href: L("/tools/sankofa-snake/how-to-play/"), label: k.howToPlay },
-    { href: L("/tools/sankofa-snake/teaching/"), label: k.teaching },
-  ] },
+  ...toolPages.map((tool) => ({ title: tool.col, links: tool.pages.map(([href, label]) => ({ href: L(href), label })) })),
   { title: t.cols.work, links: [
     { href: L("/tools/"), label: k.tools },
     { href: L("/blog/"), label: k.blog },
@@ -175,8 +179,32 @@ const footerNote: FooterNote =
         <a class="brand" href={L("/")} aria-label={t.home} aria-current={current === "home" ? "page" : undefined}>TN</a>
         <button class="nav-toggle" type="button" aria-label={t.openMenu} data-open-label={t.openMenu} data-close-label={t.closeMenu} aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
         <ul class="nav-links" id="nav-links">
+          {/* Tools opens a panel: full width on laptops, and a second screen with a Back button in the phone menu.
+              Without JavaScript it is a plain link to the Overview. */}
+          <li class="nav-tools">
+            <a class="nav-top nav-tools-link" href={L("/tools/")} aria-current={toolsCurrent}>{t.nav.tools}<span class="nav-chev" aria-hidden="true"></span></a>
+            <div class="tools-panel" id="tools-panel" role="group" aria-label={t.nav.tools}>
+              <div class="wrap tools-inner">
+                <button class="tools-back" type="button"><span class="nav-chev back" aria-hidden="true"></span>{t.back}</button>
+                <div class="tools-col tools-col-main">
+                  <p class="tools-eyebrow">{t.nav.tools}</p>
+                  <a class="tools-overview" href={L("/tools/")} aria-current={here_("/tools/")}>{k.overview}</a>
+                </div>
+                {toolPages.map((tool) => (
+                  <div class="tools-col">
+                    <a class="tools-head" href={L(tool.pages[0][0])}>{tool.name}</a>
+                    <ul>
+                      {tool.pages.map(([href, label]) => (
+                        <li><a class="tools-link" href={L(href)} aria-current={here_(href)}>{label}</a></li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </li>
           {links.map((l) => (
-            <li><a href={L(l.href)} aria-current={current === l.key ? "page" : undefined}>{t.nav[l.key]}</a></li>
+            <li><a class="nav-top" href={L(l.href)} aria-current={current === l.key ? "page" : undefined}>{t.nav[l.key]}</a></li>
           ))}
           {hasVersions && (
             <li class="nav-lang">
@@ -197,6 +225,7 @@ const footerNote: FooterNote =
         </ul>
       </nav>
     </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
     <slot name="subnav" />
     <main id="main" tabindex="-1">
       <slot />
