@@ -44,6 +44,9 @@ async function init() {
   if (!res.ok) throw new Error("Could not load titus_tools.py");
   py.FS.mkdirTree("/home/pyodide");
   py.FS.writeFile("/home/pyodide/titus_tools.py", await res.text());
+  // The word list for the word rarity check. The check still loads without it and says the list is missing.
+  const words = await fetch(base + "skills/titus-humanizer/common_words.txt").catch(() => null);
+  if (words && words.ok) py.FS.writeFile("/home/pyodide/common_words.txt", await words.text());
   const glue = await fetch(base + "js/titus_glue.py");
   if (!glue.ok) throw new Error("Could not load titus_glue.py");
   py.runPython(await glue.text());

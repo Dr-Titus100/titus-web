@@ -6,11 +6,19 @@ import { u } from "../../lib/url";
 import skills from "../../data/skills.generated.json";
 import { inLang, type Lang } from "../../i18n/routes";
 import { checker } from "../../i18n/checker";
+import { humanize } from "../../i18n/humanize";
+import { commentsTurnstileKey } from "../../data/profile";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
 const skill = skills["titus-humanizer"];
 const t = checker[lang].page;
+const h = humanize[lang];
+// The Humanize panel needs the Worker, which runs only on Cloudflare (SITE_HOST=cloudflare).
+const onCloudflare = process.env.SITE_HOST === "cloudflare";
+const MODES = ["default", "review", "feedback", "short", "rarity", "boost", "paraphrase", "target"] as const;
+const modeName = { default: h.mDefault, review: h.mReview, feedback: h.mFeedback, short: h.mShort, rarity: h.mRarity, boost: h.mBoost, paraphrase: h.mParaphrase, target: h.mTarget };
+const modeHelp = { default: h.hDefault, review: h.hReview, feedback: h.hFeedback, short: h.hShort, rarity: h.hRarity, boost: h.hBoost, paraphrase: h.hParaphrase, target: h.hTarget };
 ---
 <Base fullTitle={t.fullTitle} title={t.title} current="humanizer" lang={lang} image="/og/titus-humanizer.png" imageAlt={t.imageAlt} description={t.description}>
   <ToolNav slot="subnav" current="checker" />
@@ -46,9 +54,67 @@ const t = checker[lang].page;
         </div>
         <div class="notice checker-notice">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3Zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4Z"/></svg>
-          <span>{t.stays} <a href={L("/privacy/")}>{t.privacy}</a></span>
+          <span>{onCloudflare ? h.stays : t.stays} <a href={L("/privacy/")}>{t.privacy}</a></span>
         </div>
       </div>
+
+      {onCloudflare && (
+        <div class="card hz-card" id="hz" data-api={u("/api/humanize")} data-sitekey={commentsTurnstileKey} data-lang={lang} data-rewrite={L("/tools/titus-humanizer/rewrite/")} data-words={JSON.stringify(h)} data-help={JSON.stringify(modeHelp)}>
+          <h2 class="h3">{h.title}</h2>
+          <p class="muted hz-lead">{h.lead}</p>
+          <div class="hz-grid">
+            <div class="field">
+              <label for="hz-mode">{h.mode}</label>
+              <select id="hz-mode" aria-describedby="hz-help">
+                {MODES.map((m) => <option value={m}>{modeName[m]}</option>)}
+              </select>
+              <p class="small muted hz-help" id="hz-help">{modeHelp.default}</p>
+            </div>
+            <div class="hz-extra" id="hz-full-row">
+              <label class="hz-check"><input type="checkbox" id="hz-full" /> <span>{h.full}</span></label>
+            </div>
+            <div class="hz-extra hz-target" id="hz-target" hidden>
+              <div class="field"><label for="hz-length">{h.length}</label><input type="number" id="hz-length" min="1" max="12000" step="1" value="150" inputmode="numeric" /></div>
+              <div class="field"><label for="hz-unit">{h.unit}</label><select id="hz-unit"><option value="words">{h.uWords}</option><option value="characters">{h.uCharacters}</option><option value="pages">{h.uPages}</option></select></div>
+              <div class="field"><label for="hz-bound">{h.bound}</label><select id="hz-bound"><option value="atmost">{h.atMost}</option><option value="exact">{h.exact}</option></select></div>
+            </div>
+          </div>
+          <p class="small muted hz-note" id="hz-note">{h.note} <a href={L("/privacy/#humanize")}>{h.privacy}</a></p>
+          <div class="hz-turnstile" id="hz-turnstile"></div>
+          <div class="btn-row hz-actions">
+            <button class="btn" id="hz-go" type="button">{h.go}</button>
+            <span class="small muted" id="hz-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      )}
+      {onCloudflare && (
+        <div class="hz-out" id="hz-out" hidden>
+          <div class="card">
+            <div class="out-head">
+              <h2 class="h3" id="hz-out-title">{h.outRewrite}</h2>
+              <div class="btn-row">
+                <button class="btn btn-small" id="hz-diff-btn" type="button" aria-pressed="false" hidden>{h.showChanges}</button>
+                <button class="btn btn-small" id="hz-copy" type="button" hidden>{h.copy}</button>
+              </div>
+            </div>
+            <div class="hz-text" id="hz-text" aria-live="off"></div>
+            <div class="hz-diff" id="hz-diff" hidden></div>
+            <p class="small muted" id="hz-diff-note" hidden>{h.changesNote}</p>
+            <div class="hz-notes" id="hz-notes" hidden><h3 class="h4">{h.notes}</h3><div id="hz-notes-text"></div></div>
+            <p class="small muted" id="hz-length-line" hidden></p>
+          </div>
+          <div class="card hz-compare" id="hz-compare" hidden>
+            <div class="compare-rings">
+              <div><ScoreRing id="hz-ring-before" size={132} label={h.before} /><p class="small muted center">{h.before}</p></div>
+              <div class="arrow" aria-hidden="true">
+                <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h36M30 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div><ScoreRing id="hz-ring-after" size={132} label={h.after} /><p class="small muted center">{h.after}</p></div>
+            </div>
+            <pre class="report" id="hz-report" lang="en"></pre>
+          </div>
+        </div>
+      )}
 
       <p class="sr-only" id="announce" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="results" id="results" hidden>
@@ -180,6 +246,7 @@ const t = checker[lang].page;
   import { setRing } from "../../scripts/ring";
   import { copyText, toast } from "../../scripts/site";
   import { initTabs } from "../../scripts/tabs";
+  import { initHumanize } from "../../scripts/humanize-panel";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   // The page's words, from src/i18n/checker.ts. f() fills in {name} slots.
@@ -404,8 +471,38 @@ const t = checker[lang].page;
   function selectView(name: string) {
     viewTabs.select(viewTabs.tabs.find((t) => t.dataset.view === name)!);
   }
+
+  initHumanize(input);
 </script>
 
 <style is:global>
   .legend[hidden] { display: none; }
+  .hz-card { padding: 28px; margin-top: 24px; }
+  .hz-lead { margin: 8px 0 18px; }
+  .hz-grid { display: grid; gap: 14px; }
+  .hz-help { margin: 8px 0 0; }
+  .hz-extra[hidden] { display: none; }
+  .hz-check { display: inline-flex; gap: 10px; align-items: center; font-weight: 400; cursor: pointer; }
+  .hz-check input { width: 18px; height: 18px; margin: 0; }
+  .hz-target { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .hz-target { grid-template-columns: 1fr; } }
+  .hz-note { margin: 18px 0 0; }
+  .hz-turnstile:not(:empty) { margin-top: 14px; }
+  .hz-actions { margin-top: 16px; align-items: center; }
+  .hz-out { margin-top: 24px; display: grid; gap: 20px; animation: resultsIn 0.8s var(--ease); }
+  .hz-out[hidden] { display: none; }
+  .hz-out .out-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hz-text, .hz-diff { white-space: pre-wrap; word-wrap: break-word; font-size: 18px; line-height: 1.65; }
+  .hz-text.typing::after { content: ""; display: inline-block; width: 2px; height: 1.1em; background: var(--accent); vertical-align: -3px; margin-left: 2px; animation: hzBlink 1s steps(1) infinite; }
+  @keyframes hzBlink { 50% { opacity: 0; } }
+  .hz-text .hz-error { color: var(--bad); }
+  .hz-diff del { color: var(--bad); text-decoration: line-through; background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  .hz-diff ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .hz-notes { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink-soft); font-size: 15px; }
+  .hz-notes h3 { margin: 0 0 6px; font-size: 15px; }
+  #hz-notes-text { white-space: pre-wrap; }
+  .hz-compare .compare-rings { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
+  .hz-compare .arrow { color: var(--ink-faint); }
+  .hz-compare .report { margin-top: 22px; white-space: pre-wrap; }
+  #hz-length-line { margin: 16px 0 0; }
 </style>

@@ -135,7 +135,7 @@ const n = t.notes;
 type FooterNote = { text: string; privacy?: string; contact?: boolean };
 const footerNote: FooterNote =
   current === "humanizer"
-    ? { text: n.humanizer, privacy: "" }
+    ? onCloudflare ? { text: n.humanizerHz, privacy: "#humanize" } : { text: n.humanizer, privacy: "" }
     : current === "scraper"
       ? { text: n.scraper, privacy: "#titus-scraper" }
     : current === "sankofa-snake"

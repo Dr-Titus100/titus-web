@@ -28,6 +28,7 @@ const en = {
   },
   notes: {
     humanizer: "The Checker runs in your browser. Rewrites go only to the AI provider you choose, and contact messages go through Web3Forms.",
+    humanizerHz: "The Checker runs in your browser, and its Humanize button sends your text to Anthropic through this site. Rewrite sends it only to the AI provider you choose, and contact messages go through Web3Forms.",
     scraper: "Try it and Plan a study run in your browser. Your posts and files stay on your computer and are never uploaded.",
     snake: "Sankofa Snake runs in your browser and keeps your progress only on this device.",
     snakeReviews: " This site keeps reviews with the name you give.",
@@ -103,6 +104,7 @@ const es: UI = {
   },
   notes: {
     humanizer: "El Checker funciona en tu navegador. Las reescrituras van solo al proveedor de IA que elijas, y los mensajes de contacto pasan por Web3Forms.",
+    humanizerHz: "El Checker funciona en tu navegador, y su botón Humanizar envía tu texto a Anthropic a través de este sitio. Rewrite lo envía solo al proveedor de IA que elijas, y los mensajes de contacto pasan por Web3Forms.",
     scraper: "Pruébalo y Planear un estudio funcionan en tu navegador. Tus publicaciones y archivos se quedan en tu computadora y nunca se suben.",
     snake: "Sankofa Snake funciona en tu navegador y guarda tu progreso solo en este dispositivo.",
     snakeReviews: " Este sitio guarda las reseñas con el nombre que des.",
@@ -176,6 +178,7 @@ const fr: UI = {
   },
   notes: {
     humanizer: "Le Checker fonctionne dans votre navigateur. Les réécritures vont seulement au fournisseur d'IA que vous choisissez, et les messages de contact passent par Web3Forms.",
+    humanizerHz: "Le Checker fonctionne dans votre navigateur, et son bouton Humaniser envoie votre texte à Anthropic par ce site. Rewrite l'envoie seulement au fournisseur d'IA que vous choisissez, et les messages de contact passent par Web3Forms.",
     scraper: "Essayer et Préparer une étude fonctionnent dans votre navigateur. Vos publications et vos fichiers restent sur votre ordinateur et ne sont jamais envoyés.",
     snake: "Sankofa Snake fonctionne dans votre navigateur et garde votre progression seulement sur cet appareil.",
     snakeReviews: " Ce site garde les avis avec le nom que vous donnez.",
