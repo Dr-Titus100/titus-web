@@ -1609,3 +1609,41 @@ test("the admin pages translate a comment and a saved chat into English", async 
   expect(sent).toEqual([["Me encantó la historia."], ["Great story."], ["¿Qué hace Titus?", "Titus es científico de datos."]]);
   expect(errors).toEqual([]);
 });
+
+test("the reply box translates Titus's reply and can post the English under it", async ({ page }) => {
+  const errors = collectErrors(page);
+  const posted: any[] = [];
+  const asked: any[] = [];
+  await page.route(/\/api\/admin\/translate$/, async (route) => {
+    const body = route.request().postDataJSON();
+    asked.push(body);
+    return route.fulfill({ json: { translations: [{ from: "English", english: body.to === "fr" ? "Merci, Jean." : "Gracias, Ana." }] } });
+  });
+  await page.route(/\/api\/comments\/admin$/, async (route) => {
+    if (route.request().method() === "POST") { posted.push(route.request().postDataJSON()); return route.fulfill({ json: { ok: true } }); }
+    return route.fulfill({ json: { comments: [
+      { id: 1, post: "the-exercise-book", name: "Ana", body: "Me encantó la historia, gracias.", status: "approved", created: "2026-11-12T10:00:00.000Z", parent: null, parentName: null, author: false },
+      { id: 2, post: "the-exercise-book", name: "Jean", body: "J'ai adoré, merci pour cette histoire.", status: "approved", created: "2026-11-12T11:00:00.000Z", parent: null, parentName: null, author: false },
+    ] } });
+  });
+  await page.goto("admin/comments/");
+  await page.fill("#mod-token", "right-token");
+  await page.click("#mod-login button[type=submit]");
+  // The language menu starts on the comment's language.
+  await page.locator(".mod-item", { hasText: "J'ai adoré" }).getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(page.locator("#mod-reply-lang-2")).toHaveValue("fr");
+  await page.locator(".mod-item", { hasText: "J'ai adoré" }).getByRole("button", { name: "Cancel" }).click();
+
+  const ana = page.locator(".mod-item", { hasText: "Me encantó" });
+  await ana.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(page.locator("#mod-reply-lang-1")).toHaveValue("es");
+  await page.fill("#mod-reply-1", "Thank you, Ana.");
+  await ana.getByRole("button", { name: "Translate my reply" }).click();
+  await expect(page.locator("#mod-reply-1")).toHaveValue("Gracias, Ana.");
+  await expect(ana.locator(".mod-reply .mod-trans")).toContainText("Your English: Thank you, Ana.");
+  await ana.getByRole("button", { name: "Post reply" }).click();
+  await expect(page.locator("#mod-status")).toHaveText("Reply posted.");
+  expect(asked).toEqual([{ texts: ["Thank you, Ana."], to: "es" }]);
+  expect(posted[0]).toMatchObject({ action: "reply", id: 1, body: "Gracias, Ana.\n\nIn English: Thank you, Ana." });
+  expect(errors).toEqual([]);
+});

@@ -235,7 +235,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .nav-links a { display: inline-block; white-space: nowrap; color: var(--ink); opacity: 0.8; font-size: 12px; padding: 6px 0; transition: opacity 0.2s; }
 .nav-links a:hover { opacity: 1; text-decoration: none; }
 /* The page you are on, and the subpage in a tool's product bar, carry a blue underline. */
-.nav-links a[aria-current="page"] { opacity: 1; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nav-links a[aria-current="page"] { opacity: 1; font-weight: 600; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 /* The language switcher sits at the end of the menu, on pages that have a Spanish and a French version. */
 .nav-lang { display: flex; align-items: center; gap: 12px; padding-left: 20px; border-left: 1px solid var(--line); }
 .nav-links .nav-lang a { opacity: 0.6; letter-spacing: 0.02em; }
@@ -280,7 +280,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .subnav-links { display: flex; gap: 24px; align-items: center; margin: 0; padding: 0; list-style: none; }
 .subnav-links a { font-size: 12px; color: var(--ink); opacity: 0.8; white-space: nowrap; }
 .subnav-links a:hover { opacity: 1; text-decoration: none; }
-.subnav-links a[aria-current="page"] { opacity: 1; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.subnav-links a[aria-current="page"] { opacity: 1; font-weight: 600; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .subnav-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -10px 0 -14px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .subnav-toggle svg { transition: transform 0.3s var(--ease); }
 .subnav.open .subnav-toggle svg { transform: rotate(180deg); }
@@ -607,3 +607,6 @@ textarea.bk-short { min-height: 110px; }
 .mod-trans p { margin: 0 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
 .mod-trans p:last-child { margin: 0; }
 .chat-tools { margin-top: 12px; }
+.mod-reply-trans { align-items: center; }
+.mod-reply-trans select { width: auto; }
+.mod-trans label { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }

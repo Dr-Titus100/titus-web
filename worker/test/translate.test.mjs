@@ -105,3 +105,31 @@ test("translateTexts asks Claude Haiku and reads its structured reply", async ()
   assert.match(sent.messages[0].content, /<text n="1">\nBonjour\n<\/text>/);
   assert.deepEqual(out.translations, [{ from: "French", english: "Hello" }]);
 });
+
+test("a reply can go into Spanish or French, and other targets are refused", async () => {
+  const { env, helpers } = setup();
+  let target;
+  const res = await run(env, helpers, post({ texts: ["Thank you, Ana."], to: "es" }), {
+    translate: async (e, texts, fetcher, to) => { target = to; return { translations: [{ from: "English", english: "Gracias, Ana." }], usage: {} }; },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(target, "es");
+  assert.equal((await res.json()).translations[0].english, "Gracias, Ana.");
+  for (const to of ["de", "", "toString", 3]) {
+    const bad = await run(env, helpers, post({ texts: ["Hi"], to }), { translate: async () => assert.fail("no call") });
+    assert.equal(bad.status, 400, String(to));
+  }
+});
+
+test("translateTexts asks for the target language in the prompt", async () => {
+  let sent;
+  const fetcher = async (url, init) => {
+    sent = JSON.parse(init.body);
+    const body = { id: "m", type: "message", role: "assistant", model: MODEL, stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 5 },
+      content: [{ type: "text", text: JSON.stringify({ translations: [{ from: "English", english: "Merci" }] }) }] };
+    return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  await translateTexts({ ANTHROPIC_API_KEY: "sk-test" }, ["Thanks"], fetcher, "fr");
+  assert.match(sent.messages[0].content, /into French/);
+  assert.match(JSON.stringify(sent.system), /friendly French/);
+});

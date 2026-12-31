@@ -65,3 +65,26 @@ export function translateButton({ api, token, parts, into }: Options) {
   });
   return button;
 }
+
+// Translates Titus's English reply into Spanish or French for the reply box on the moderation page. Returns the
+// translation, or throws an Error whose message is a sentence to show.
+export async function translateReply(api: string, token: string, text: string, to: "es" | "fr") {
+  const res = await fetch(api, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ texts: [text], to }),
+  });
+  const out = await res.json().catch(() => ({}));
+  const english = res.ok && out.translations && out.translations[0] ? String(out.translations[0].english || "") : "";
+  if (!english) throw new Error(PROBLEMS[out.error] || "The translation didn't work. Try again in a minute.");
+  return english;
+}
+
+// A first guess at the language a comment is written in, for the reply box's language menu. Titus can change it.
+export function guessLanguage(text: string): "es" | "fr" | "" {
+  const t = ` ${text.toLowerCase()} `;
+  const fr = (t.match(/[àâçèêëîïôûùœ]| (je|vous|merci|c'est|très|avec|pour|est|les|des) /g) || []).length;
+  const es = (t.match(/[ñ¿¡áíóú]| (gracias|muy|para|con|está|es|los|las|una|que) /g) || []).length;
+  if (!fr && !es) return "";
+  return fr > es ? "fr" : "es";
+}

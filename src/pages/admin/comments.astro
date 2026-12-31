@@ -15,7 +15,7 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
       <h1 class="h1">Comment moderation</h1>
       <p class="lead">{commentsTurnstileKey
         ? "New comments and replies show on their post as soon as they pass the spam check, and they're listed here under Approved. Older ones from before the check may still wait for you."
-        : "New comments and replies wait here until you approve them. Approved ones show under their post."} Reviews of Sankofa Snake are listed here too, with their rating. You can reply to any comment or start your own, and deleting a comment deletes its replies too. When a reader reports a comment, it shows under Reported with the reasons, and you can keep it or delete it. Translate to English shows an English version of a comment, and it counts toward the chatbot's monthly spending limit.</p>
+        : "New comments and replies wait here until you approve them. Approved ones show under their post."} Reviews of Sankofa Snake are listed here too, with their rating. You can reply to any comment or start your own, and deleting a comment deletes its replies too. When a reader reports a comment, it shows under Reported with the reasons, and you can keep it or delete it. Translate to English shows an English version of a comment. In the reply box, Translate my reply turns your English into Spanish or French for you to check before you post. Both count toward the chatbot's monthly spending limit.</p>
 
       <form class="card mod-login" id="mod-login" data-api={u("/api/comments/admin")} data-blog={u("/blog/")} data-root={u("/")} novalidate data-translate={u("/api/admin/translate")}>
         <div class="field">
@@ -87,7 +87,7 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
 </style>
 
 <script>
-  import { translateButton } from "../../lib/adminTranslate";
+  import { translateButton, translateReply, guessLanguage } from "../../lib/adminTranslate";
   type Row = { id: number; post: string; name: string; body: string; status: "pending" | "approved"; created: string;
     parent: number | null; parentName: string | null; author: boolean; rating?: number | null; favorite?: string | null;
     reports?: Record<string, number> };
@@ -206,12 +206,58 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
         const post = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-small", textContent: "Post reply" });
         const cancel = Object.assign(document.createElement("button"), { type: "button", className: "btn-link", textContent: "Cancel" });
         cancel.addEventListener("click", () => box.remove());
+
+        // Translate my reply: write in English, get Claude's Spanish or French in the box, check it, then post it,
+        // with your English under it if you like. Nothing is posted until you press Post reply.
+        const trans = document.createElement("div");
+        trans.className = "btn-row mod-reply-trans";
+        const langLabel = Object.assign(document.createElement("label"), { htmlFor: `mod-reply-lang-${c.id}`, className: "small", textContent: "Translate into" });
+        const lang = Object.assign(document.createElement("select"), { id: `mod-reply-lang-${c.id}` });
+        lang.append(new Option("Spanish", "es"), new Option("French", "fr"));
+        lang.value = guessLanguage(c.body) || "es";
+        const translate = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-small", textContent: "Translate my reply" });
+        trans.append(langLabel, lang, translate);
+        const kept = Object.assign(document.createElement("div"), { className: "mod-trans" });
+        kept.hidden = true;
+        let english = "";
+        const keepBox = Object.assign(document.createElement("input"), { type: "checkbox", id: `mod-reply-keep-${c.id}`, checked: true });
+        const showKept = () => {
+          kept.replaceChildren();
+          const p = document.createElement("p");
+          p.append(Object.assign(document.createElement("strong"), { textContent: "Your English: " }), english);
+          const keepLabel = Object.assign(document.createElement("label"), { htmlFor: keepBox.id, className: "small" });
+          keepLabel.append(keepBox, " Also post my English under the translation");
+          const undo = Object.assign(document.createElement("button"), { type: "button", className: "btn-link", textContent: "Back to my English" });
+          undo.addEventListener("click", () => { text.value = english; english = ""; kept.hidden = true; translate.textContent = "Translate my reply"; text.focus(); });
+          kept.append(p, keepLabel, undo);
+          kept.hidden = false;
+        };
+        translate.addEventListener("click", async () => {
+          const source = english || text.value.trim();
+          if (!source) { text.focus(); return; }
+          translate.disabled = true;
+          translate.textContent = "Translating...";
+          try {
+            text.value = await translateReply(translateApi, token, source, lang.value as "es" | "fr");
+            english = source;
+            showKept();
+            status.textContent = `Check the ${lang.value === "fr" ? "French" : "Spanish"} in the box, then post it.`;
+            translate.textContent = "Translate again";
+          } catch (err: any) {
+            status.textContent = err.message;
+            translate.textContent = english ? "Translate again" : "Translate my reply";
+          }
+          translate.disabled = false;
+        });
+
         post.addEventListener("click", () => {
           if (!text.value.trim()) { text.focus(); return; }
-          act("reply", c.id, post, text.value);
+          const body = english && keepBox.checked ? `${text.value.trim()}\n\nIn English: ${english}` : text.value;
+          if (body.length > 3000) { status.textContent = "The reply and your English together are too long. Shorten it or untick your English."; return; }
+          act("reply", c.id, post, body);
         });
         buttons.append(post, cancel);
-        box.append(label, text, buttons);
+        box.append(label, text, trans, kept, buttons);
         li.append(box);
         text.focus();
       });
