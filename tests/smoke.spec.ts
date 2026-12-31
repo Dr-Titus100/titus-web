@@ -1647,3 +1647,10 @@ test("the reply box translates Titus's reply and can post the English under it",
   expect(posted[0]).toMatchObject({ action: "reply", id: 1, body: "Gracias, Ana.\n\nIn English: Thank you, Ana." });
   expect(errors).toEqual([]);
 });
+
+test("the tool cards on the Tools page have a gap between them", async ({ page }) => {
+  await page.goto("tools/");
+  const boxes = await page.locator(".tool-feature").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+  expect(boxes.length).toBeGreaterThan(1);
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].top - boxes[i - 1].bottom).toBeGreaterThanOrEqual(16);
+});
