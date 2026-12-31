@@ -9,7 +9,7 @@ import { u } from "../../lib/url";
   <section class="section">
     <div class="wrap wrap-narrow">
       <h1 class="h1">Chatbot review</h1>
-      <p class="lead">Every question visitors asked the chatbot, with its answer, newest first. Look at the unanswered ones and the ones marked not helpful to see which facts the chatbot is missing. To delete one visitor's records when they ask, search for words from their questions, tick the rows and delete them. Translate to English shows an English version of a question and its answer. Each translation costs a fraction of a cent and counts toward the chatbot's monthly spending limit.</p>
+      <p class="lead">Every question visitors asked the chatbot, with its answer, newest first. Look at the unanswered ones and the ones marked not helpful to see which facts the chatbot is missing. To delete one visitor's records when they ask, search for words from their questions, tick the rows and delete them. Translate to English shows an English version of a question and its answer. Each translation costs a fraction of a cent and counts toward the site's monthly spending limit, which the chatbot and Humanize share.</p>
 
       <form class="card mod-login" id="chat-login" data-api={u("/api/chat/admin")} data-translate={u("/api/admin/translate")} novalidate>
         <div class="field">
@@ -217,7 +217,8 @@ import { u } from "../../lib/url";
       const s = out.spend || {};
       document.getElementById("chat-sum")!.textContent =
         `${c.all_rows} saved questions. ${c.unanswered} the chatbot couldn't answer, ${c.unhelpful} marked not helpful, ${c.helpful} marked helpful and ${c.contacted} that led to a message. ` +
-        `This month Claude has spent $${Number(s.usd || 0).toFixed(2)} of the $${Number(s.limit ?? 10).toFixed(2)} limit on ${s.calls || 0} answers and translations.`;
+        `This month Claude has spent $${Number(s.usd || 0).toFixed(2)} of the shared $${Number(s.limit ?? 10).toFixed(2)} limit. ` +
+        `The chatbot and translations used $${Number(s.chat?.usd || 0).toFixed(2)} on ${s.chat?.calls || 0} ${s.chat?.calls === 1 ? "call" : "calls"}, and Humanize used $${Number(s.humanize?.usd || 0).toFixed(2)} on ${s.humanize?.calls || 0} ${s.humanize?.calls === 1 ? "run" : "runs"}.`;
       if (!append) list.replaceChildren();
       list.append(...(out.rows || []).map(item));
       next = out.next ?? null;

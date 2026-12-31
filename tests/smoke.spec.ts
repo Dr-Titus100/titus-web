@@ -1579,7 +1579,7 @@ test("the chatbot review page lists, filters, exports and deletes saved question
     }
     gets.push(url.search);
     const shown = url.searchParams.get("show") === "unhelpful" ? rows.filter((r) => r.helpful === 0) : rows;
-    return route.fulfill({ json: { rows: shown, next: null, total: shown.length, counts: { all_rows: rows.length, unanswered: 1, unhelpful: 1, helpful: 1, contacted: 0 }, spend: { month: "2026-12", usd: 0.42, calls: 120, limit: 10 }, intents: { booking: "Booking", off_topic: "Off-topic or abuse" } } });
+    return route.fulfill({ json: { rows: shown, next: null, total: shown.length, counts: { all_rows: rows.length, unanswered: 1, unhelpful: 1, helpful: 1, contacted: 0 }, spend: { month: "2026-12", usd: 0.42, calls: 121, limit: 10, chat: { usd: 0.12, calls: 120 }, humanize: { usd: 0.3, calls: 1 } }, intents: { booking: "Booking", off_topic: "Off-topic or abuse" } } });
   });
   await page.goto("admin/chats/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -1590,7 +1590,7 @@ test("the chatbot review page lists, filters, exports and deletes saved question
   await page.fill("#chat-token", "right-token");
   await page.click("#chat-login button[type=submit]");
   await expect(page.locator("#chat-list .mod-item")).toHaveCount(2);
-  await expect(page.locator("#chat-sum")).toContainText("$0.42 of the $10.00 limit on 120 answers");
+  await expect(page.locator("#chat-sum")).toContainText("$0.42 of the shared $10.00 limit. The chatbot and translations used $0.12 on 120 calls, and Humanize used $0.30 on 1 run.");
   await expect(page.locator("#chat-list .mod-item").first()).toContainText("Not helpful");
   await expect(page.locator("#chat-list .mod-item").first()).toContainText("Topic it never discusses");
   await expect(page.locator("#chat-intent option")).toHaveCount(3);

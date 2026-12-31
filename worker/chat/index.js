@@ -15,8 +15,8 @@
 //
 // Limits: 25 questions an hour from one visitor (counted in D1 under a hash that changes every hour, so no IP
 // address is stored and visits can't be linked across hours), a burst limit from the CHAT_LIMIT binding, and
-// CHAT_MONTHLY_USD (default $10) of Claude spending each calendar month (UTC), tracked in D1 from the token
-// counts Claude reports. Set a spending limit in the Anthropic Console too, as a second safeguard.
+// the site's shared Claude spending limit for each calendar month (UTC), CLAUDE_MONTHLY_USD (default $10), which
+// Humanize uses too (worker/spend.js). Spending is tracked in D1 from the token counts Claude reports. Set a spending limit in the Anthropic Console too, as a second safeguard.
 //
 // Every question and answer is saved in chat_log with its intent, page, language and time, for Titus to review
 // and to improve the answers. Email addresses and phone numbers are blanked before anything is saved or sent to
@@ -24,10 +24,10 @@
 import { askClaude, loadFacts, costOf, MODEL, INTENTS } from "./claude.js";
 import { backupAnswer, normalize, REPLIES, fill } from "./backup.js";
 import { publicEmail, langPrefix } from "./site.js";
+import { spendTables, reserve as reserveSpend, settle as settleSpend, monthlyLimit } from "../spend.js";
 
 const LANGS = ["en", "es", "fr"];
 export const HOURLY_MAX = 25;
-const MONTHLY_USD = 10;
 const QUESTION_MAX = 500;
 const HISTORY_TURNS = 3;
 const HISTORY_TEXT_MAX = 800;
@@ -94,7 +94,8 @@ async function chatDb(env, helpers) {
     )`),
     d1.prepare("CREATE INDEX IF NOT EXISTS chat_log_by_time ON chat_log (created_at)"),
     // Claude's spending per calendar month (UTC), such as "2026-12".
-    d1.prepare("CREATE TABLE IF NOT EXISTS chat_spend (month TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0)"),
+    // Both features' tables, because the limit is shared (worker/spend.js).
+    ...spendTables(d1),
     // Questions per visitor per hour. The key is a hash of the hour and the IP address, so it can't be traced
     // back or linked to the same visitor in another hour. Rows from earlier hours are removed.
     d1.prepare("CREATE TABLE IF NOT EXISTS chat_rate (hour TEXT NOT NULL, visitor TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (hour, visitor))"),
@@ -130,27 +131,14 @@ async function countQuestion(d1, env, ipAddress, now, ctx) {
   return row ? Number(row.count) : 1;
 }
 
-const monthOf = (now) => new Date(now).toISOString().slice(0, 7);
 // Before each call, RESERVE_USD is added to the month's spending in one statement, only if that keeps it within
 // the limit. So questions that arrive at the same moment can't all pass a check on the same balance. The reserve
 // is more than one answer can cost (about $0.004 with a full prompt and a long reply). After the call, settle()
 // swaps it for what the answer cost.
 export const RESERVE_USD = 0.01;
-export async function reserve(d1, now, limit) {
-  const row = await d1.prepare(
-    `INSERT INTO chat_spend (month, usd, calls) SELECT ?1, ?2, 1 WHERE ?2 <= ?3
-     ON CONFLICT (month) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1 WHERE usd + excluded.usd <= ?3
-     RETURNING usd`,
-  ).bind(monthOf(now), RESERVE_USD, limit).first();
-  return Boolean(row);
-}
-export async function settle(d1, now, cost) {
-  await d1.prepare("UPDATE chat_spend SET usd = MAX(0, usd + ?) WHERE month = ?").bind(cost - RESERVE_USD, monthOf(now)).run();
-}
-export const monthlyLimit = (env) => {
-  const n = Number(env.CHAT_MONTHLY_USD);
-  return Number.isFinite(n) && n >= 0 ? n : MONTHLY_USD;
-};
+export const reserve = (d1, now, limit) => reserveSpend(d1, now, "chat_spend", RESERVE_USD, limit);
+export const settle = (d1, now, cost) => settleSpend(d1, now, "chat_spend", RESERVE_USD, cost);
+export { monthlyLimit };
 
 function readHistory(value) {
   if (!Array.isArray(value)) return [];

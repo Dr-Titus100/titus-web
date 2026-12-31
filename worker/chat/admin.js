@@ -9,6 +9,7 @@
 // the next page). Every request needs the COMMENTS_ADMIN_TOKEN secret, the same token as comment moderation.
 import { chatDb, INTENT_NAMES } from "./index.js";
 import { INTENTS } from "./claude.js";
+import { monthSpend, monthlyLimit } from "../spend.js";
 
 const PAGE = 100;
 const CSV_MAX = 50000;
@@ -101,16 +102,15 @@ export async function chatAdmin(request, url, env, helpers) {
     d1.prepare(`SELECT COUNT(*) AS n FROM chat_log WHERE ${sql}`).bind(...args),
     d1.prepare(`SELECT COUNT(*) AS all_rows, COALESCE(SUM(answered = 0), 0) AS unanswered, COALESCE(SUM(helpful = 0), 0) AS unhelpful,
       COALESCE(SUM(helpful = 1), 0) AS helpful, COALESCE(SUM(contacted = 1), 0) AS contacted FROM chat_log`),
-    d1.prepare("SELECT usd, calls FROM chat_spend WHERE month = ?").bind(month),
-  ].map((s) => s.all()));
+  ].map((s) => s.all()).concat([monthSpend(d1, month)]));
   const list = rows.results.slice(0, PAGE);
-  const limit = Number(env.CHAT_MONTHLY_USD);
   return json({
     rows: list,
     next: rows.results.length > PAGE ? list[list.length - 1].id : null,
     total: total.results[0].n,
     counts: counts.results[0],
-    spend: { month, usd: spend.results[0] ? spend.results[0].usd : 0, calls: spend.results[0] ? spend.results[0].calls : 0, limit: Number.isFinite(limit) && limit >= 0 ? limit : 10 },
+    // The limit is shared with Humanize, so the total and the Humanize part are both shown.
+    spend: { month, usd: spend.usd, calls: spend.calls, chat: spend.by.chat_spend, humanize: spend.by.humanize_spend, limit: monthlyLimit(env) },
     intents: Object.fromEntries(INTENTS.map((i) => [i, INTENT_NAMES[i] || i])),
   });
 }
