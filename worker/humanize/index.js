@@ -11,8 +11,8 @@
 //
 // Limits: texts up to 1,000 words, 5 runs a day from one visitor (counted in D1 under a hash of the day and the
 // IP address, so no address is stored and visits can't be linked across days), a burst limit from the
-// HUMANIZE_LIMIT binding, a Turnstile check when TURNSTILE_SECRET is set, and HUMANIZE_MONTHLY_USD (default $10)
-// of Claude spending each calendar month (UTC), separate from the chatbot's. Set a spending limit in the Anthropic
+// HUMANIZE_LIMIT binding, a Turnstile check when TURNSTILE_SECRET is set, and the site's shared Claude spending
+// limit for each calendar month (UTC), CLAUDE_MONTHLY_USD in worker/spend.js, which the chatbot uses too. Set a spending limit in the Anthropic
 // Console too, as a second safeguard.
 //
 // Every run is saved in humanize_log with its mode, language, text, reply, token counts and cost, for Titus to
@@ -21,13 +21,13 @@
 // is never deleted automatically.
 import { streamHumanize, loadSkill, costOf, MODEL, MODES } from "./claude.js";
 import { redact } from "../chat/index.js";
+import { spendTables, reserve as reserveSpend, settle as settleSpend, monthlyLimit } from "../spend.js";
 
 const LANGS = ["en", "es", "fr"];
 export const DAILY_MAX = 5;
 export const WORDS_MAX = 1000;
 const CHARS_MAX = 12000;
 const BODY_MAX = 20000;
-const MONTHLY_USD = 10;
 const UNITS = ["characters", "words", "pages"];
 const TARGET_MAX = { characters: 12000, words: 2000, pages: 8 };
 
@@ -87,7 +87,8 @@ async function humanizeDb(env, helpers) {
     )`),
     d1.prepare("CREATE INDEX IF NOT EXISTS humanize_log_by_time ON humanize_log (created_at)"),
     // Claude's spending for Humanize per calendar month (UTC), such as "2027-01".
-    d1.prepare("CREATE TABLE IF NOT EXISTS humanize_spend (month TEXT PRIMARY KEY, usd REAL NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0)"),
+    // Both features' tables, because the limit is shared (worker/spend.js).
+    ...spendTables(d1),
     // Runs per visitor per day. The key is a hash of the day and the IP address, so it can't be traced back or
     // linked to the same visitor on another day. Rows from earlier days are removed.
     d1.prepare("CREATE TABLE IF NOT EXISTS humanize_rate (day TEXT NOT NULL, visitor TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (day, visitor))"),
@@ -116,22 +117,9 @@ async function countRun(d1, env, ipAddress, now, ctx) {
   return { count: row ? Number(row.count) : 1, giveBack };
 }
 
-const monthOf = (now) => new Date(now).toISOString().slice(0, 7);
-export async function reserve(d1, now, limit) {
-  const row = await d1.prepare(
-    `INSERT INTO humanize_spend (month, usd, calls) SELECT ?1, ?2, 1 WHERE ?2 <= ?3
-     ON CONFLICT (month) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1 WHERE usd + excluded.usd <= ?3
-     RETURNING usd`,
-  ).bind(monthOf(now), RESERVE_USD, limit).first();
-  return Boolean(row);
-}
-async function settle(d1, now, cost) {
-  await d1.prepare("UPDATE humanize_spend SET usd = MAX(0, usd + ?) WHERE month = ?").bind(cost - RESERVE_USD, monthOf(now)).run();
-}
-export const monthlyLimit = (env) => {
-  const n = Number(env.HUMANIZE_MONTHLY_USD);
-  return Number.isFinite(n) && n >= 0 ? n : MONTHLY_USD;
-};
+export const reserve = (d1, now, limit) => reserveSpend(d1, now, "humanize_spend", RESERVE_USD, limit);
+const settle = (d1, now, cost) => settleSpend(d1, now, "humanize_spend", RESERVE_USD, cost);
+export { monthlyLimit };
 
 async function readJson(request) {
   const length = Number(request.headers.get("Content-Length") || 0);

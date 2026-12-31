@@ -210,7 +210,7 @@ test("a refusal is reported and logged", async () => {
 });
 
 test("the monthly limit stops runs once it would be passed", async () => {
-  const s = setup({ env: { HUMANIZE_MONTHLY_USD: String(RESERVE_USD * 1.5) } });
+  const s = setup({ env: { CLAUDE_MONTHLY_USD: String(RESERVE_USD * 1.5) } });
   assert.equal((await run(s, { text: TEXT, mode: "review" })).status, 200);
   // The first run settled at its real cost (well under the reserve), so a second fits once and then the
   // limit is reached.
@@ -254,4 +254,14 @@ test("a stream that breaks partway keeps the reserve as its cost", async () => {
   const row = s.d1.sql.prepare("SELECT output, cost_usd FROM humanize_log").get();
   assert.equal(row.output, "Half a ");
   assert.ok(row.cost_usd >= RESERVE_USD - 1e-9);
+});
+
+test("the chatbot's spending counts toward the same monthly limit", async () => {
+  const s = setup({ env: { CLAUDE_MONTHLY_USD: "10" } });
+  assert.equal((await run(s, { text: TEXT, mode: "review" })).status, 200);
+  // The chatbot has spent almost all of the shared $10, so a Humanize run's reserve no longer fits.
+  s.d1.sql.prepare("INSERT INTO chat_spend (month, usd, calls) VALUES (?, ?, 50)").run(new Date(NOW).toISOString().slice(0, 7), 10 - RESERVE_USD / 2);
+  const over = await run(s, { text: TEXT, mode: "review" }, fakeClaude(), { ip: "198.51.100.10" });
+  assert.equal(over.status, 429);
+  assert.equal(over.body.error, "budget");
 });

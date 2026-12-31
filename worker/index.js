@@ -46,11 +46,12 @@
 //   ZOOM_LINK, TEAMS_LINK    secrets, Titus's fixed meeting links. They appear only in calendar invitations.
 //   GOOGLE_*                 secrets for reading Titus's calendars. booking/google.js lists them.
 //   ANTHROPIC_API_KEY        secret for the chatbot's answers from Claude. Without it, the fixed answers reply.
-//   CHAT_MONTHLY_USD         optional, the chatbot's Claude spending limit per month in US dollars. The default is 10.
+//   CLAUDE_MONTHLY_USD       optional, the site's one Claude spending limit per month in US dollars, shared by the
+//                            chatbot, the translations and Humanize. The default is 10. CHAT_MONTHLY_USD, the
+//                            older name, still works when this isn't set.
 //   CHAT_SALT                optional secret mixed into the hourly visitor hash that counts questions.
 //   CHAT_LIMIT, CHAT_MESSAGE_LIMIT  rate limiters for chatbot questions and chatbot messages, keyed by IP address.
-//   HUMANIZE_MONTHLY_USD     optional, the Checker page's own Claude spending limit per month in US dollars, separate
-//                            from the chatbot's. The default is 10. ANTHROPIC_API_KEY is shared with the chatbot.
+//                            Humanize uses the same ANTHROPIC_API_KEY as the chatbot.
 //   HUMANIZE_LIMIT           rate limiter for Humanize runs, keyed by IP address. The daily limit of 5 is in D1.
 //
 // The database keeps only the post, the name, the comment, its status, the time, the comment it

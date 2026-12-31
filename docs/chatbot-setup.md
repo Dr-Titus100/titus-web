@@ -52,7 +52,7 @@ Optional settings, added the same way:
 | --- | --- | --- |
 | `CHAT_SALT` | Secret | Any long random text. It's mixed into the hourly hash that counts each visitor's questions. Make one with `openssl rand -hex 32` in Terminal. |
 
-The monthly spending limit, `CHAT_MONTHLY_USD`, is set to 10 in `wrangler.jsonc`, so every deploy keeps it. Don't add it in the dashboard. Cloudflare removes plain text variables added there at the next deploy. To change the limit, change the number in `wrangler.jsonc`.
+The monthly spending limit, `CLAUDE_MONTHLY_USD`, is set to 10 in `wrangler.jsonc`, so every deploy keeps it. The chatbot, the translations and Humanize on the Checker page share it, so together they spend at most $10 a month. Don't add it in the dashboard. Cloudflare removes plain text variables added there at the next deploy. To change the limit, change the number in `wrangler.jsonc`.
 
 ## 3. Review the saved questions
 

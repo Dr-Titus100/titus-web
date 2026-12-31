@@ -39,10 +39,10 @@
   "send_email": [
     { "name": "NOTIFY_EMAIL" }
   ],
-  // The monthly spending limits for Claude, in US dollars: the chatbot's and the Checker page's Humanize runs,
-  // counted separately. Set here so each deploy keeps them. A plain variable added only in the dashboard is
-  // removed by the next deploy.
-  "vars": { "CHAT_MONTHLY_USD": "10", "HUMANIZE_MONTHLY_USD": "10" },
+  // The site's one monthly spending limit for Claude, in US dollars, shared by the chatbot, the translations and
+  // the Checker page's Humanize runs (worker/spend.js). Set here so each deploy keeps it. A plain variable added
+  // only in the dashboard is removed by the next deploy.
+  "vars": { "CLAUDE_MONTHLY_USD": "10" },
   "observability": { "enabled": true },
   // A preview link for every pull request, posted on the pull request by Cloudflare.
   "previews": {}

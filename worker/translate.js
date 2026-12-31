@@ -7,7 +7,7 @@
 // a comment, written in English. The translated text always comes back in the field named "english".
 //
 // It needs the COMMENTS_ADMIN_TOKEN secret, the same token as the admin pages. Claude Haiku does the translating,
-// and what it costs counts toward the chatbot's monthly spending limit (CHAT_MONTHLY_USD), so the two together
+// and what it costs counts toward the site's shared monthly spending limit (CLAUDE_MONTHLY_USD), so everything together
 // never spend more than the limit. Nothing is saved: the page shows the English under the original.
 import Anthropic from "@anthropic-ai/sdk";
 import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";

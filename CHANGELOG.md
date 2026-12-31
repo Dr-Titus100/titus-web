@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2026-12-31
 
+- The chatbot, the translations and Humanize now share one Claude spending limit of $10 a month, set as `CLAUDE_MONTHLY_USD` in `wrangler.jsonc`. Before, Humanize had its own $10. The Chats admin page shows the total and each part.
 - The chat's Yes and No pills, and the message form's Send and Cancel pills, now share the site's outlined look and fill in blue on hover. None starts filled.
 - "Send Titus a message" is a new suggested question in the chat. It offers the message form in the chat, with a link to the contact form.
 - The Checker has a new Humanize it panel under the paste box. It runs titus-humanizer with Claude in seven modes (Light edit with an optional full rewrite, Review, Feedback, Short and simple, Rare-word boost, Paraphrase and Target length) and streams the result in. Rewrites come with Copy and Show changes buttons and the score before and after. The Word rarity check runs in the browser and sends nothing. The Privacy and Terms pages have new Humanize sections in all three languages, and the Humanizer footer note now mentions it.
