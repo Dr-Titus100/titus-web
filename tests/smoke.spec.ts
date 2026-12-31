@@ -1346,7 +1346,7 @@ test("the chat window answers, links site pages and offers to message Titus", as
   await expect(page.locator("#chat-notice a")).toHaveAttribute("href", /\/privacy\/#chatbot$/);
   await expect(page.locator("#chat-log")).toContainText("Hi, I am Kojo.");
 
-  await expect(page.locator("#chat-suggest button")).toHaveText(["What does Titus do?", "How do I book a call?", "What is titus-humanizer?", "What is titus-scraper?", "What is Sankofa Snake?"]);
+  await expect(page.locator("#chat-suggest button")).toHaveText(["What does Titus do?", "How do I book a call?", "What is titus-humanizer?", "What is titus-scraper?", "What is Sankofa Snake?", "Send Titus a message"]);
   await page.locator("#chat-suggest button").nth(1).click();
   const answer = page.locator(".chat-bot").filter({ hasText: "Calls last up to an hour" });
   await expect(answer).toBeVisible();
@@ -1935,4 +1935,35 @@ test("Humanize says the run failed when the stream breaks partway", async ({ pag
   await page.click("#hz-go");
   await expect(page.locator("#hz-text .hz-error")).toContainText("The run stopped before it finished");
   await expect(page.locator("#hz-copy")).toBeHidden();
+});
+
+test("Send Titus a message offers the message form in the chat with outlined pills", async ({ page, isMobile }) => {
+  await page.goto("");
+  test.skip((await page.locator("#chat").count()) === 0, "built without SITE_HOST=cloudflare, so there's no chat window");
+  let asked = 0;
+  await page.route("**/api/chat", (r) => { asked++; return r.fulfill({ json: {} }); });
+  await page.locator("#chat-toggle").click();
+  await page.locator("#chat-suggest button", { hasText: "Send Titus a message" }).click();
+  const offer = page.locator(".chat-offer");
+  await expect(offer).toContainText("Would you like to fill in the message form here?");
+  await expect(offer.locator("a")).toHaveAttribute("href", /\/about\/#contact$/);
+  // Neither pill starts filled. Both are outlined and fill in blue on hover where there's a mouse.
+  const yes = offer.locator(".chat-yes");
+  const no = offer.locator(".chat-no");
+  const look = (l: typeof yes) => l.evaluate((el) => { const c = getComputedStyle(el); return [c.backgroundColor, c.boxShadow]; });
+  expect(await look(yes)).toEqual(await look(no));
+  expect((await look(yes))[0]).toBe("rgba(0, 0, 0, 0)");
+  if (!isMobile) {
+    await yes.hover();
+    await expect.poll(async () => (await look(yes))[0]).not.toBe("rgba(0, 0, 0, 0)");
+  }
+  await yes.click();
+  const form = page.locator("#chat-message-form");
+  await expect(form.locator("textarea")).toHaveValue("");
+  const go = form.locator(".chat-yes");
+  await page.mouse.move(0, 0);
+  await expect.poll(async () => (await look(go))[0]).toBe("rgba(0, 0, 0, 0)");
+  expect(await look(go)).toEqual(await look(form.locator(".chat-no")));
+  expect((await look(go))[0]).toBe("rgba(0, 0, 0, 0)");
+  expect(asked).toBe(0);
 });
