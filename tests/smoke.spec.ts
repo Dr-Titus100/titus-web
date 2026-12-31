@@ -1029,14 +1029,16 @@ test("the translated pages set their language, link to the other languages and s
     for (const l of ["en", "es", "fr"]) {
       await expect(page.locator(`head link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l === "en" ? "" : l + "/"}about/$`));
     }
-    await expect(page.locator(".nav-lang [aria-current=true]")).toHaveText(lang.toUpperCase());
+    await expect(page.locator(".nav-lang [aria-current=true]")).toContainText(`(${lang.toUpperCase()})`);
   }
   await page.goto("about/");
   if (isMobile) await page.locator(".nav-toggle").click();
+  else await page.locator(".lang-btn").click();
   await page.locator(".nav-lang a[hreflang=es]").click();
   await expect(page).toHaveURL(/\/es\/about\/$/);
   await expect(page.locator("label[for=cf-name]")).toHaveText("Tu nombre");
   if (isMobile) await page.locator(".nav-toggle").click();
+  else await page.locator(".lang-btn").click();
   await page.locator(".nav-lang a[hreflang=fr]").click();
   await expect(page).toHaveURL(/\/fr\/about\/$/);
   await expect(page.locator("footer")).toContainText("Confidentialité");
@@ -1653,4 +1655,25 @@ test("the tool cards on the Tools page have a gap between them", async ({ page }
   const boxes = await page.locator(".tool-feature").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
   expect(boxes.length).toBeGreaterThan(1);
   for (let i = 1; i < boxes.length; i++) expect(boxes[i].top - boxes[i - 1].bottom).toBeGreaterThanOrEqual(16);
+});
+
+test("the language button opens a panel with the three languages and closes again", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones list the languages inside the menu");
+  await page.goto("es/about/");
+  const btn = page.locator(".lang-btn");
+  const panel = page.locator("#lang-panel");
+  await expect(btn).toHaveText("ES");
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(".lang-opt")).toHaveText(["English (EN)", "Español (ES)", "Français (FR)"]);
+  await expect(panel.locator(".lang-opt[aria-current=true]")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(btn).toBeFocused();
+  await btn.click();
+  await page.locator("h1").click();
+  await expect(panel).toBeHidden();
 });
