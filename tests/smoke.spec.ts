@@ -1805,3 +1805,13 @@ test("Enter right after typing opens a search result, and Tab past the panel clo
   await page.keyboard.press("Tab");
   await expect(page.locator("#search-panel")).toBeHidden();
 });
+
+test("on a laptop, each tool's first tab starts directly under Tools", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the top menu folds into the menu button on phones");
+  const textLeft = (sel: string) => page.locator(sel).first().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().left); });
+  for (const path of ["tools/titus-humanizer/checker/", "tools/titus-scraper/", "tools/sankofa-snake/", "es/tools/titus-humanizer/"]) {
+    await page.goto(path);
+    await expect(page.locator(".subnav-right")).toHaveClass(/aligned/);
+    expect(Math.abs((await textLeft(".subnav-links a")) - (await textLeft(".nav-tools-link")))).toBeLessThanOrEqual(1);
+  }
+});

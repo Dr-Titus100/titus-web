@@ -74,18 +74,24 @@ const label = (key: string, en: string) => names[lang]?.[tool]?.[key] ?? en;
   </div>
 </nav>
 <script is:inline>
-  // On desktop, start the tabs directly under the tool's item in the top bar, so the first tab sits below it.
+  // On desktop, start the tabs directly under Tools in the top bar, so the first tab's text lines up with it.
   // When there isn't room for that, or on phones, the tabs stay at the right as the CSS places them.
   (() => {
     const bar = document.currentScript.previousElementSibling;
     const right = bar.querySelector(".subnav-right");
     const align = () => {
-      const top = document.querySelector(`.nav-links a[href$="${bar.dataset.home}"]`);
+      // Every tool lives under Tools now, so the tabs line up with that item. The panel's own links are hidden
+      // until it opens, so they can't be used to measure.
+      const top = document.querySelector(".nav-tools-link");
       right.classList.remove("aligned");
       if (!top || matchMedia("(max-width: 734px)").matches) return;
       const inner = bar.querySelector(".subnav-inner").getBoundingClientRect();
       const title = bar.querySelector(".subnav-title").getBoundingClientRect();
-      const x = top.getBoundingClientRect().left - inner.left;
+      // Line up the words, not the boxes: measure where the text of Tools and of the first tab begins.
+      const textLeft = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; };
+      const firstTab = right.querySelector(".subnav-links a");
+      const shift = firstTab ? textLeft(firstTab) - firstTab.getBoundingClientRect().left : 0;
+      const x = textLeft(top) - inner.left - shift;
       const pad = parseFloat(getComputedStyle(bar.querySelector(".subnav-inner")).paddingRight) || 0;
       if (inner.left + x < title.right + 24 || x + right.offsetWidth > inner.width - pad) return;
       right.style.setProperty("--tabs-x", `${x}px`);
