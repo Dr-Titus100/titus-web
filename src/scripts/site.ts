@@ -116,7 +116,6 @@ function toolsMenu(navEl: HTMLElement, phone: MediaQueryList) {
     if (open === isOpen()) return;
     navEl.classList.toggle("tools-open", open);
     trigger!.setAttribute("aria-expanded", String(open));
-    scrim?.classList.toggle("show", open && !phone.matches);
     // In the phone menu the rest of the menu sits under the second screen, so it can't take focus.
     others().forEach((el) => { el.inert = open && phone.matches; });
     if (open && phone.matches) panel!.scrollTop = 0;
@@ -149,7 +148,7 @@ function toolsMenu(navEl: HTMLElement, phone: MediaQueryList) {
   });
   back?.addEventListener("click", () => close(true));
   item.addEventListener("pointerenter", (e) => {
-    if (e.pointerType !== "mouse" || phone.matches) return;
+    if (e.pointerType !== "mouse" || phone.matches || navEl.classList.contains("search-open")) return;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => setOpen(true), 200);
   });
@@ -164,6 +163,124 @@ function toolsMenu(navEl: HTMLElement, phone: MediaQueryList) {
   item.addEventListener("focusout", (e) => { if (isOpen() && !phone.matches && !item.contains(e.relatedTarget as Node)) setOpen(false); });
   phone.addEventListener("change", () => setOpen(false));
   return { isOpen, close };
+}
+
+// The search panel. Pagefind's script and the index for the page's language load the first time the
+// panel opens. Results come up as you type, eight at most. The arrow keys move between the box and the
+// links, Enter opens one, and Escape, the close button or a click outside closes the panel.
+function search() {
+  const navEl = document.getElementById("nav");
+  const panel = document.getElementById("search-panel");
+  const input = panel?.querySelector<HTMLInputElement>(".search-input");
+  const results = panel?.querySelector<HTMLUListElement>(".search-results");
+  const status = panel?.querySelector<HTMLElement>(".search-status");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".search-btn")];
+  if (!navEl || !panel || !input || !results || !status || !buttons.length) return;
+  const base = panel.dataset.base || "/";
+  const sections: Record<string, string> = JSON.parse(panel.dataset.sections || "{}");
+  const isOpen = () => navEl.classList.contains("search-open");
+  let opener: HTMLButtonElement | null = null;
+  let engine: Promise<any> | null = null;
+  let seq = 0;
+  let timer = 0;
+
+  const load = () => {
+    if (!engine) {
+      engine = import(/* @vite-ignore */ `${base}pagefind/pagefind.js`).then(async (pf) => {
+        await pf.options({ baseUrl: base, excerptLength: 24 });
+        await pf.init();
+        return pf;
+      });
+      engine.catch(() => { engine = null; });
+    }
+    return engine;
+  };
+  function setOpen(open: boolean, from?: HTMLButtonElement, refocus = true) {
+    if (open === isOpen()) return;
+    if (open && navEl!.classList.contains("open")) navEl!.querySelector<HTMLButtonElement>(".nav-toggle")?.click();
+    navEl!.classList.toggle("search-open", open);
+    buttons.forEach((b) => b.setAttribute("aria-expanded", String(open)));
+    if (open) {
+      opener = from ?? null;
+      input!.focus();
+      load().catch(() => {});
+    } else if (refocus) {
+      (opener && opener.getClientRects().length ? opener : buttons.find((b) => b.getClientRects().length))?.focus();
+    }
+  }
+  const section = (url: string) => {
+    const parts = url.slice(base.length).split("/").filter(Boolean);
+    if (parts[0] === "es" || parts[0] === "fr") parts.shift();
+    return sections[parts[0]] ?? "";
+  };
+  function item(r: { url: string; meta?: { title?: string }; excerpt: string }) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = r.url;
+    const where = section(r.url);
+    if (where) a.append(Object.assign(document.createElement("span"), { className: "search-section", textContent: where }));
+    a.append(Object.assign(document.createElement("span"), { className: "search-title", textContent: r.meta?.title || r.url }));
+    // Pagefind escapes the page text and only adds <mark> around the words that matched.
+    const ex = document.createElement("span");
+    ex.className = "search-excerpt";
+    ex.innerHTML = r.excerpt;
+    a.append(ex);
+    li.append(a);
+    return li;
+  }
+  async function run() {
+    const q = input!.value.trim();
+    const mine = ++seq;
+    panel!.classList.toggle("typed", q.length > 0);
+    if (!q) { results!.hidden = true; results!.replaceChildren(); status!.textContent = ""; return; }
+    try {
+      const pf = await load();
+      const found = await pf.search(q);
+      const data = await Promise.all(found.results.slice(0, 8).map((r: any) => r.data()));
+      if (mine !== seq) return;
+      results!.replaceChildren(...data.map(item));
+      results!.hidden = data.length === 0;
+      status!.textContent = data.length ? "" : `${panel!.dataset.none} “${q}”`;
+    } catch {
+      if (mine !== seq) return;
+      results!.hidden = true;
+      status!.textContent = panel!.dataset.error || "";
+    }
+  }
+  const links = () => [...panel.querySelectorAll<HTMLAnchorElement>(".search-results a, .search-quick a")].filter((a) => a.getClientRects().length > 0);
+
+  buttons.forEach((b) => b.addEventListener("click", () => setOpen(!isOpen(), b)));
+  panel.querySelector(".search-close")?.addEventListener("click", () => setOpen(false));
+  panel.querySelector("form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    // Run the search for what is in the box now, so Enter never opens a Quick link or an older result.
+    window.clearTimeout(timer);
+    if (!input!.value.trim()) return;
+    await run();
+    results!.querySelector<HTMLAnchorElement>("a")?.click();
+  });
+  // When focus moves to something outside the panel (Tab past the last link), close it so focus stays visible.
+  panel.addEventListener("focusout", (e) => {
+    const to = (e as FocusEvent).relatedTarget as Node | null;
+    if (!to || panel.contains(to) || buttons.some((b) => b === to)) return;
+    setOpen(false, undefined, false);
+  });
+  input.addEventListener("input", () => { window.clearTimeout(timer); timer = window.setTimeout(run, 120); });
+  panel.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const list = links();
+    const at = list.indexOf(document.activeElement as HTMLAnchorElement);
+    e.preventDefault();
+    if (e.key === "ArrowDown") (list[at + 1] ?? list[at] ?? input)?.focus();
+    else if (at <= 0) input.focus();
+    else list[at - 1].focus();
+  });
+  document.addEventListener("click", (e) => {
+    const t = e.target as Node;
+    if (isOpen() && !panel.contains(t) && !buttons.some((b) => b.contains(t))) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { e.preventDefault(); setOpen(false); } });
 }
 
 function copyButtons() {
@@ -283,6 +400,7 @@ export function initSite() {
   navAway();
   productBar();
   langMenu();
+  search();
   footerColumns();
   revealOnScroll();
   copyButtons();

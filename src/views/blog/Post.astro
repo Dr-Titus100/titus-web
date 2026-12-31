@@ -52,7 +52,7 @@ const posting = {
 <Base title={title} current="blog" description={description} image={image} imageAlt={w.alt.replace("%t", title)} type="article" jsonLd={posting} lang={lang}>
   <article class="section">
     <div class="wrap wrap-narrow">
-      <p class="eyebrow"><a href={L("/blog/")}>Blog</a><PostTags post={post} link lang={lang} /></p>
+      <p class="eyebrow" data-pagefind-ignore><a href={L("/blog/")}>Blog</a><PostTags post={post} link lang={lang} /></p>
       <h1 class="h1">{title}</h1>
       <p class="lead">{description}</p>
       <p class="byline small muted">{w.by}<br /><time datetime={post.data.date.toISOString().slice(0, 10)}>{postDate(post.data.date, lang)}</time> · {w.read.replace("%n", String(minutes(entry.body)))}</p>

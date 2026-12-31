@@ -5,6 +5,11 @@ import type { Lang } from "./routes";
 const en = {
   skip: "Skip to content",
   back: "Back",
+  search: {
+    open: "Search the site", close: "Close search", label: "Search the site", placeholder: "Search titusnyarkonde.com",
+    none: "No results for", error: "Search isn't available right now.",
+    quick: { title: "Quick links", book: "Book a call", checker: "Try the Checker", play: "Play Sankofa Snake", latest: "Latest blog post", write: "Write to me", scraper: "How to use titus-scraper", about: "About Titus", profiles: "Professional profiles", experience: "Titus's Experience" },
+  },
   home: "Titus Nyarko Nde, home",
   openMenu: "Open menu",
   closeMenu: "Close menu",
@@ -75,6 +80,11 @@ type UI = typeof en;
 const es: UI = {
   skip: "Ir al contenido",
   back: "Volver",
+  search: {
+    open: "Buscar en el sitio", close: "Cerrar la búsqueda", label: "Buscar en el sitio", placeholder: "Buscar en titusnyarkonde.com",
+    none: "No hay resultados para", error: "La búsqueda no está disponible ahora.",
+    quick: { title: "Enlaces rápidos", book: "Reservar una llamada", checker: "Probar el Checker", play: "Jugar a Sankofa Snake", latest: "Última entrada del blog", write: "Escríbeme", scraper: "Cómo usar titus-scraper", about: "Sobre Titus", profiles: "Perfiles profesionales", experience: "La experiencia de Titus" },
+  },
   home: "Titus Nyarko Nde, inicio",
   openMenu: "Abrir el menú",
   closeMenu: "Cerrar el menú",
@@ -143,6 +153,11 @@ const es: UI = {
 const fr: UI = {
   skip: "Aller au contenu",
   back: "Retour",
+  search: {
+    open: "Rechercher sur le site", close: "Fermer la recherche", label: "Rechercher sur le site", placeholder: "Rechercher sur titusnyarkonde.com",
+    none: "Aucun résultat pour", error: "La recherche n'est pas disponible pour le moment.",
+    quick: { title: "Liens rapides", book: "Réserver un appel", checker: "Essayer le Checker", play: "Jouer à Sankofa Snake", latest: "Dernier article du blog", write: "M'écrire", scraper: "Comment utiliser titus-scraper", about: "À propos de Titus", profiles: "Profils professionnels", experience: "Le parcours de Titus" },
+  },
   home: "Titus Nyarko Nde, accueil",
   openMenu: "Ouvrir le menu",
   closeMenu: "Fermer le menu",

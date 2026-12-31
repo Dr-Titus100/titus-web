@@ -18,7 +18,7 @@ const gameLang = lang === "en" ? undefined : "en";
 const reviews = process.env.SITE_HOST === "cloudflare";
 // The version in the game's address makes every browser fetch a new release instead of an old copy it kept.
 ---
-<Base lang={lang} title={R("title")} current="sankofa-snake" image="/og/sankofa-snake.png" imageAlt={R("imageAlt")} description={R("description")}>
+<Base lang={lang} search={false} title={R("title")} current="sankofa-snake" image="/og/sankofa-snake.png" imageAlt={R("imageAlt")} description={R("description")}>
   <ToolNav slot="subnav" tool="sankofa-snake" current="play" />
   <link rel="stylesheet" href={u(`/games/sankofa-snake/sankofa-snake.css?v=${version}`)} />
 

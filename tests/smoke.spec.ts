@@ -1741,3 +1741,67 @@ test("the language button opens a panel with the three languages and closes agai
   await page.locator("h1").click();
   await expect(panel).toBeHidden();
 });
+
+test("search opens from the menu, lists Quick links and finds pages as you type", async ({ page, isMobile }) => {
+  const errors = collectErrors(page);
+  await page.goto("about/");
+  const button = page.locator(isMobile ? ".nav-search-phone .search-btn" : ".nav-search-wide .search-btn");
+  const panel = page.locator("#search-panel");
+  const input = page.locator("#search-input");
+  await expect(panel).toBeHidden();
+  await button.click();
+  await expect(panel).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(panel.locator(".search-quick a")).toHaveText(["Book a call", "Try the Checker", "Play Sankofa Snake", "Latest blog post", "Write to me", "How to use titus-scraper", "About Titus", "Professional profiles", "Titus's Experience"]);
+  await input.fill("Sankofa");
+  const results = panel.locator(".search-results a");
+  await expect(results.first()).toBeVisible();
+  await expect(panel.locator(".search-quick")).toBeHidden();
+  expect(await results.count()).toBeLessThanOrEqual(8);
+  expect(await results.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toContainEqual(expect.stringMatching(/\/tools\/sankofa-snake\/$/));
+  await expect(panel.locator(".search-results mark").first()).toBeVisible();
+  // The arrow keys move from the box to the results and back.
+  await input.press("ArrowDown");
+  await expect(results.first()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(input).toBeFocused();
+  await input.fill("zzqxwvnotaword");
+  await expect(panel.locator(".search-status")).toContainText("No results for");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(button).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("search finds pages in the page's own language and leaves out the play screen", async ({ page }) => {
+  await page.goto("fr/");
+  await page.locator(".search-btn:visible").click();
+  await page.locator("#search-input").fill("serpent");
+  const results = page.locator("#search-panel .search-results a");
+  await expect(results.first()).toBeVisible();
+  for (const href of await results.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
+    expect(href).toMatch(/\/fr\//);
+    expect(href).not.toMatch(/\/play\/$/);
+  }
+  await page.goto("tools/sankofa-snake/play/");
+  await expect(page.locator("main[data-pagefind-body]")).toHaveCount(0);
+  await page.goto("admin/comments/");
+  await expect(page.locator("main[data-pagefind-body]")).toHaveCount(0);
+});
+
+test("Enter right after typing opens a search result, and Tab past the panel closes it", async ({ page, isMobile }) => {
+  await page.goto("about/");
+  await page.locator(isMobile ? ".nav-search-phone .search-btn" : ".nav-search-wide .search-btn").click();
+  const input = page.locator("#search-input");
+  await input.fill("Sankofa");
+  await input.press("Enter");
+  await expect(page).not.toHaveURL(/\/book\/$/);
+  await expect(page).toHaveURL(/sankofa/);
+  await page.goto("about/");
+  await page.locator(isMobile ? ".nav-search-phone .search-btn" : ".nav-search-wide .search-btn").click();
+  const quick = page.locator("#search-panel .search-quick a");
+  await quick.last().focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#search-panel")).toBeHidden();
+});

@@ -265,12 +265,55 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .tools-link { display: inline-block; padding: 4px 0; font-size: 13px; color: var(--ink-mid); }
 .tools-panel a:hover { color: var(--link); text-decoration: none; }
 .tools-panel a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* Search: a magnifying glass before the language button opens a panel under the menu, like the Tools panel.
+   Results appear as you type. Before that, the panel lists Quick links. */
+.nav-search { display: flex; align-items: center; }
+.nav-search-phone { display: none; }
+.search-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 -8px; padding: 0; border: 0; background: none; color: var(--ink); opacity: 0.8; cursor: pointer; transition: opacity 0.2s; }
+.search-btn:hover, .nav.search-open .search-btn { opacity: 1; }
+.search-panel {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 56;
+  background: var(--bg); border-bottom: 1px solid var(--line-soft); box-shadow: 0 24px 40px rgba(0, 0, 0, 0.06);
+  visibility: hidden; opacity: 0; transform: translateY(-6px);
+  transition: opacity 0.2s, transform 0.3s var(--ease), visibility 0s linear 0.3s;
+}
+.nav.search-open .search-panel { visibility: visible; opacity: 1; transform: none; transition: opacity 0.2s, transform 0.3s var(--ease), visibility 0s; }
+.search-inner { max-width: 760px; padding-top: 32px; padding-bottom: 44px; }
+.search-panel { max-height: calc(100vh - 100%); overflow-y: auto; }
+.search-form { display: flex; align-items: center; gap: 12px; }
+.search-icon { flex: none; color: var(--ink-mid); }
+.search-input { flex: 1; min-width: 0; border: 0; background: none; padding: 6px 0; font: inherit; font-size: 24px; font-weight: 600; color: var(--ink); outline: none; }
+.search-input:focus, .search-input:focus-visible { outline: none; box-shadow: none; }
+.search-input::placeholder { color: var(--ink-mid); opacity: 0.7; }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-close { flex: none; position: relative; width: 32px; height: 32px; border: 0; background: none; cursor: pointer; color: var(--ink-mid); }
+.search-close span::before, .search-close span::after { content: ""; position: absolute; left: 9px; top: 15px; width: 14px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.search-close span::after { transform: rotate(-45deg); }
+.search-status { margin: 16px 0 0; font-size: 13px; color: var(--ink-mid); }
+.search-status:empty { display: none; }
+.search-results { list-style: none; margin: 16px 0 0; padding: 0; }
+.search-results a { display: block; padding: 12px 0; border-top: 1px solid var(--line-soft); color: var(--ink); }
+.search-results a:hover, .search-results a:focus-visible { text-decoration: none; }
+.search-results a:hover .search-title, .search-results a:focus .search-title { color: var(--link); }
+.search-section { display: block; font-size: 12px; color: var(--ink-mid); margin-bottom: 2px; }
+.search-title { display: block; font-size: 17px; font-weight: 600; }
+.search-excerpt { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-mid); line-height: 1.45; }
+.search-excerpt mark { background: none; color: var(--ink); font-weight: 600; }
+.search-quick { margin-top: 28px; }
+.search-panel.typed .search-quick { display: none; }
+.search-eyebrow { margin: 0 0 8px; font-size: 12px; color: var(--ink-mid); }
+.search-quick ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
+.search-quick a { display: inline-flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.search-quick a:hover { color: var(--link); text-decoration: none; }
+.search-arrow { width: 6px; height: 6px; border-right: 1.5px solid var(--ink-mid); border-top: 1.5px solid var(--ink-mid); transform: rotate(45deg); }
+@media (prefers-color-scheme: dark) { .search-panel { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .search-panel, .nav.search-open .search-panel { transition: none; transform: none; } }
 .nav-scrim {
   position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.16);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s linear 0.3s;
 }
-.nav-scrim.show { visibility: visible; opacity: 1; transition: opacity 0.3s, visibility 0s; }
+.nav.tools-open ~ .nav-scrim, .nav.search-open ~ .nav-scrim { visibility: visible; opacity: 1; transition: opacity 0.3s, visibility 0s; }
 @media (prefers-color-scheme: dark) { .nav-scrim { background: rgba(0, 0, 0, 0.45); } .tools-panel { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .tools-panel, .tools-col, .nav.tools-open .tools-panel, .nav.tools-open .tools-col, .nav-scrim { transition: none; transform: none; } }
 /* The language switcher sits at the end of the menu, on pages that have a Spanish and a French version. */
@@ -324,6 +367,14 @@ html.menu-open, html.menu-open body { overflow: hidden; }
   .tools-head { display: block; font-size: 21px; margin: 20px 0 4px; }
   .tools-link { display: block; font-size: 17px; padding: 8px 0; }
   .nav-scrim { display: none; }
+  .nav-search-wide { display: none; }
+  .nav-search-phone { display: flex; margin-left: auto; margin-right: 12px; }
+  /* On phones the search panel fills the screen under the bar. */
+  .search-panel { height: calc(100dvh - 100%); overflow-y: auto; border: 0; box-shadow: none; }
+  .search-inner { padding-top: 20px; }
+  .search-input { font-size: 21px; }
+  .search-quick ul { columns: 1; }
+  .search-quick a { font-size: 17px; padding: 10px 0; }
   .nav.open .nav-links { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0s; }
   /* In the phone menu the three languages are always listed, so the button isn't needed. */
   .nav-lang { display: block; padding: 24px 0 0; margin-top: 16px; border-left: 0; border-top: 1px solid var(--line); }

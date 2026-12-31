@@ -6,6 +6,7 @@ import { links as profileLinks } from "../data/profile";
 import { ui } from "../i18n/ui";
 import ChatWidget from "../components/ChatWidget.astro";
 import { feedPath, feedTitle } from "../lib/feed";
+import { listed } from "../lib/blog";
 import { langs, langNames, ogLocales, translated, enPath, langOf, inLang, type Lang } from "../i18n/routes";
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   // Keeps the page out of search results, as on the comment moderation page.
   noindex?: boolean;
+  // Leaves the page out of the site search, as on the game's play screen.
+  search?: boolean;
   // The page's language. Left out, it comes from the address (/es/ or /fr/, otherwise English).
   lang?: Lang;
 }
@@ -34,6 +37,7 @@ const {
   type = "website",
   jsonLd,
   noindex = false,
+  search = true,
 } = Astro.props;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(u(image), Astro.site).href;
@@ -55,6 +59,22 @@ const links = [
   { href: "/book/", key: "book" },
 ] as const;
 const year = new Date().getFullYear();
+// The search panel's Quick links, before anything is typed. The latest post is the newest one in this language.
+const latest = (await listed(lang)).at(-1);
+const sq = t.search.quick;
+const quickLinks = [
+  [L("/book/"), sq.book],
+  [L("/tools/titus-humanizer/checker/"), sq.checker],
+  [L("/tools/sankofa-snake/play/"), sq.play],
+  [u(latest?.href ?? inLang(lang, "/blog/")), sq.latest],
+  [L("/about/#contact"), sq.write],
+  [L("/tools/titus-scraper/how-to-use/"), sq.scraper],
+  [L("/about/"), sq.about],
+  [L("/about/#links"), sq.profiles],
+  [L("/experience/"), sq.experience],
+];
+// Section names for search results, by the first part of a page's address.
+const sections = { tools: t.nav.tools, blog: t.nav.blog, experience: t.nav.experience, about: t.nav.about, book: t.nav.book };
 const k = t.links;
 // Each tool's pages, listed in the Tools panel of the top menu and in the footer.
 const toolPages = [
@@ -141,6 +161,7 @@ const footerNote: FooterNote =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {search && !noindex && <meta data-pagefind-meta="title[content]" content={title} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -177,6 +198,9 @@ const footerNote: FooterNote =
     <header class="nav" id="nav">
       <nav class="wrap nav-inner" aria-label={t.siteNav}>
         <a class="brand" href={L("/")} aria-label={t.home} aria-current={current === "home" ? "page" : undefined}>TN</a>
+        {/* On phones the search button sits in the bar beside the menu button. On wider screens it is the
+            one in the menu, just before the language button. */}
+        <span class="nav-search nav-search-phone"><button class="search-btn" type="button" aria-label={t.search.open} aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M10.7 10.7 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg></button></span>
         <button class="nav-toggle" type="button" aria-label={t.openMenu} data-open-label={t.openMenu} data-close-label={t.closeMenu} aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
         <ul class="nav-links" id="nav-links">
           {/* Tools opens a panel: full width on laptops, and a second screen with a Back button in the phone menu.
@@ -206,6 +230,7 @@ const footerNote: FooterNote =
           {links.map((l) => (
             <li><a class="nav-top" href={L(l.href)} aria-current={current === l.key ? "page" : undefined}>{t.nav[l.key]}</a></li>
           ))}
+          <li class="nav-search nav-search-wide"><button class="search-btn" type="button" aria-label={t.search.open} aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M10.7 10.7 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg></button></li>
           {hasVersions && (
             <li class="nav-lang">
               {/* A button with the current language opens a small panel that lists all three, with the current one marked. */}
@@ -224,10 +249,32 @@ const footerNote: FooterNote =
           )}
         </ul>
       </nav>
+      {/* The search panel. Pagefind builds an index of the pages each time the site is built, and the
+          search runs in the browser, so nothing typed here leaves the visitor's device. */}
+      <div class="search-panel" id="search-panel" data-base={u("/")} data-sections={JSON.stringify(sections)} data-none={t.search.none} data-error={t.search.error}>
+        <div class="wrap search-inner">
+          <form class="search-form" role="search" action="#" autocomplete="off">
+            <svg class="search-icon" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M10.7 10.7 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            <label class="sr-only" for="search-input">{t.search.label}</label>
+            <input class="search-input" id="search-input" type="search" placeholder={t.search.placeholder} enterkeyhint="search" spellcheck="false" />
+            <button class="search-close" type="button" aria-label={t.search.close}><span aria-hidden="true"></span></button>
+          </form>
+          <p class="search-status" aria-live="polite"></p>
+          <ul class="search-results" hidden></ul>
+          <div class="search-quick">
+            <p class="search-eyebrow">{sq.title}</p>
+            <ul>
+              {quickLinks.map(([href, label]) => (
+                <li><a href={href}><span class="search-arrow" aria-hidden="true"></span>{label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
     </header>
     <div class="nav-scrim" aria-hidden="true"></div>
     <slot name="subnav" />
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" data-pagefind-body={search && !noindex ? "" : undefined}>
       <slot />
     </main>
     <footer class="footer" style={`--footer-img: image-set(url("${u("/images/footer-bg.webp")}") type("image/webp"), url("${u("/images/footer-bg.jpg")}") type("image/jpeg"))`}>
