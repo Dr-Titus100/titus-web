@@ -256,19 +256,25 @@ export function initHumanize(input: HTMLTextAreaElement) {
         if (mode === "review" || mode === "feedback") textEl.innerHTML = lightMarkdown(visible);
         else textEl.textContent = visible;
       };
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop()!;
-        for (const raw of lines) {
-          if (!raw.trim()) continue;
-          const line = JSON.parse(raw) as Line;
-          if (line.t === "text") reply += line.v;
-          else end = line;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop()!;
+          for (const raw of lines) {
+            if (!raw.trim()) continue;
+            const line = JSON.parse(raw) as Line;
+            if (line.t === "text") reply += line.v;
+            else end = line;
+          }
+          show();
         }
-        show();
+      } catch {
+        // The connection dropped partway, so the text so far is incomplete. Say so in place of it.
+        fail(navigator.onLine ? W.eFailed : W.eOffline);
+        return;
       }
       textEl.classList.remove("typing");
       if (!end || end.t === "error") { fail(errorText(end && end.t === "error" ? end.error : "")); return; }

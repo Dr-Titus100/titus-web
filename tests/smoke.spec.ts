@@ -1922,3 +1922,17 @@ test("the Spanish Humanize panel speaks Spanish", async ({ page }) => {
   await expect(page.locator("#hz-mode option[value=paraphrase]")).toHaveText("Paráfrasis");
   await expect(page.locator("#hz-note a")).toHaveAttribute("href", /\/es\/privacy\/#humanize$/);
 });
+
+test("Humanize says the run failed when the stream breaks partway", async ({ page }) => {
+  await openHumanize(page, HZ_TEXT);
+  // A stream that sends one line and then drops, which page.route can't fake.
+  await page.evaluate(() => {
+    const real = window.fetch;
+    window.fetch = (u, i) => String(u).includes("/api/humanize")
+      ? Promise.resolve(new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"t":"text","v":"Half a "}\n')); setTimeout(() => c.error(new Error("reset")), 50); } }), { headers: { "Content-Type": "application/x-ndjson" } }))
+      : real(u, i);
+  });
+  await page.click("#hz-go");
+  await expect(page.locator("#hz-text .hz-error")).toContainText("The run stopped before it finished");
+  await expect(page.locator("#hz-copy")).toBeHidden();
+});
