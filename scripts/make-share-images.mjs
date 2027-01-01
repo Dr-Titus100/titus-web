@@ -10,6 +10,7 @@
 //   public/og/about.png           the About card: a larger photo
 //   public/og/titus-humanizer.png the Checker with the sample text checked
 //   public/og/sankofa-snake.png   the bird logo and the Ocean level's board, for the three game pages
+//   public/og/job-script-helper.png   the script preview with a warning, for the Job Script Helper pages
 //   public/og/titus-scraper.png   the word network from Try it with the sample posts, for the Scraper pages
 //   public/images/titus-scraper.{jpg,webp}  the Tools page card for titus-scraper, from the same run
 //   public/og/blog/<post>.png     a title card for each blog post
@@ -22,7 +23,7 @@ import { chromium } from "@playwright/test";
 const root = path.resolve(new URL("..", import.meta.url).pathname);
 const out = path.join(root, "public/og");
 const base = process.argv[2] || "http://localhost:4321/titus-web";
-// Card names after the address limit the run to those cards: site, about, titus-humanizer, titus-scraper, sankofa-snake or blog.
+// Card names after the address limit the run to those cards: site, about, titus-humanizer, titus-scraper, sankofa-snake, job-script-helper or blog.
 const only = process.argv.slice(3);
 const want = (name) => !only.length || only.includes(name);
 fs.mkdirSync(path.join(out, "blog"), { recursive: true });
@@ -138,6 +139,23 @@ if (want("sankofa-snake")) {
     <p class="eyebrow">Free game</p><h1>Sankofa Snake</h1>
     <p class="sub">A snake game in kente colors. Nine worlds, a daily challenge and free play, right in your browser.</p></div>
     <img src="data:image/png;base64,${board}" alt="" style="width: 520px; height: 520px; flex: none; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.18);"></div>`);
+}
+
+// The Job Script Helper card: the real Write page's preview, with a GPU request on a CPU queue so a
+// warning shows above the script.
+if (want("job-script-helper")) {
+  const jsh = await browser.newContext({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 });
+  const w = await jsh.newPage();
+  await w.route(/\/api\/comments/, (route) => route.fulfill({ contentType: "application/json", body: '{"comments":[]}' }));
+  await w.goto(`${base}/tools/job-script-helper/write/`);
+  await w.fill("[name=gpus]", "1");
+  await w.waitForTimeout(400);
+  const preview = (await w.locator(".preview-sticky").screenshot()).toString("base64");
+  await jsh.close();
+  await shoot("job-script-helper.png", `<div class="card" style="padding: 0 0 0 80px; gap: 56px; align-items: flex-start;">
+    <div style="width: 440px; flex: none; align-self: center"><p class="eyebrow">Job Script Helper</p><h1 style="font-size: 64px">Cluster job scripts, checked before you submit</h1>
+    <p class="sub">Slurm, PBS and LSF scripts for 14 clusters, made in your browser.</p></div>
+    <img src="data:image/png;base64,${preview}" alt="" style="width: 700px; border-radius: 24px 0 0 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.14); margin-top: 48px;"></div>`);
 }
 
 // One title card per blog post, from the post's front matter.

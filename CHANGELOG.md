@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2027-01-01
 
+- Job Script Helper has four pages under Tools, in English, Spanish and French: Overview, Write a script, Explain my script and Clusters. The Write and Explain pages load the app from its v0.5.0 release, pinned by checksum in `games.config.json`, and the app takes the site's light and dark colours. The Write page has a reviews box with stars and a favorite cluster. Links from the Tools page and the menus come in a later change.
 - On the Rewrite page, Model is now a drop-down with every suggested model for the chosen provider. Another model, at the end of the list, opens a box to type any other model name. Gemini and its first model are still the default.
 
 ## 2026-12-31

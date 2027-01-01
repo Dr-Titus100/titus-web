@@ -1,0 +1,121 @@
+---
+// The Write a script and Explain my script pages. Both load the same app from the pinned release and open
+// one of its views. On Explain, "Edit it in the form" opens this site's Write page in the same language.
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import Comments from "../../components/Comments.astro";
+import { u } from "../../lib/url";
+import { favorites, files, version } from "../../data/job-script-helper";
+import { inLang, type Lang } from "../../i18n/routes";
+import "../../styles/job-script-helper.css";
+interface Props { lang: Lang; view: "write" | "explain" }
+const { lang, view } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const all: Record<Lang, Record<string, string>> = {
+  en: {
+    writeTitle: "Write a batch script with Job Script Helper",
+    writeDescription: "Pick CPUs or GPUs, memory, time and software, and get a Slurm, PBS Pro or LSF script with every line explained and common mistakes flagged before you submit.",
+    writeEyebrow: "Write a script",
+    writeH1: "Pick what your job needs, get the script",
+    writeLead: "The script on the right changes as you fill in the form. Tap any line to see what it does. Warnings above the script point out mistakes before you submit.",
+    explainTitle: "Explain my script with Job Script Helper",
+    explainDescription: "Paste a Slurm script to see what every line does, with checks for the mistakes that keep jobs from starting. One button opens it in the form.",
+    explainEyebrow: "Explain my script",
+    explainH1: "Paste a script to see what each line does",
+    explainLead: "Each line gets a plain explanation, and the checks flag mistakes such as a memory value with no unit or an option after the first command. \"Edit it in the form\" opens the script on the Write a script page.",
+    private: "Everything runs in your browser. Nothing you type leaves this page, and nothing is stored.",
+    englishNote: "",
+    noscript: "Job Script Helper needs JavaScript. Turn it on to use the page, or get the code on GitHub.",
+    imageAlt: "Job Script Helper with a Slurm script beside the form, one line explained and a warning above it",
+  },
+  es: {
+    writeTitle: "Escribir un script por lotes con Job Script Helper",
+    writeDescription: "Elige CPU o GPU, memoria, tiempo y software, y obtén un script de Slurm, PBS Pro o LSF con cada línea explicada y los errores comunes señalados antes de enviarlo.",
+    writeEyebrow: "Escribir un script",
+    writeH1: "Elige lo que necesita tu trabajo y obtén el script",
+    writeLead: "El script de la derecha cambia mientras llenas el formulario. Toca cualquier línea para ver qué hace. Los avisos encima del script señalan los errores antes de que lo envíes.",
+    explainTitle: "Explicar mi script con Job Script Helper",
+    explainDescription: "Pega un script de Slurm para ver qué hace cada línea, con comprobaciones de los errores que impiden que un trabajo empiece. Un botón lo abre en el formulario.",
+    explainEyebrow: "Explicar mi script",
+    explainH1: "Pega un script para ver qué hace cada línea",
+    explainLead: "Cada línea recibe una explicación sencilla, y las comprobaciones señalan errores como una memoria sin unidad o una opción después del primer comando. \"Edit it in the form\" abre el script en la página Escribir un script.",
+    private: "Todo se ejecuta en tu navegador. Nada de lo que escribes sale de esta página, y nada se guarda.",
+    englishNote: "La herramienta está en inglés por ahora.",
+    noscript: "Job Script Helper necesita JavaScript. Actívalo para usar la página, o consigue el código en GitHub.",
+    imageAlt: "Job Script Helper con un script de Slurm junto al formulario, una línea explicada y un aviso encima",
+  },
+  fr: {
+    writeTitle: "Écrire un script de soumission avec Job Script Helper",
+    writeDescription: "Choisissez les CPU ou GPU, la mémoire, la durée et les logiciels, et obtenez un script Slurm, PBS Pro ou LSF dont chaque ligne est expliquée, avec les erreurs courantes signalées avant la soumission.",
+    writeEyebrow: "Écrire un script",
+    writeH1: "Choisissez ce dont votre tâche a besoin, le script suit",
+    writeLead: "Le script à droite change à mesure que vous remplissez le formulaire. Touchez une ligne pour voir ce qu'elle fait. Les avertissements au-dessus du script signalent les erreurs avant la soumission.",
+    explainTitle: "Expliquer mon script avec Job Script Helper",
+    explainDescription: "Collez un script Slurm pour voir ce que fait chaque ligne, avec des vérifications des erreurs qui empêchent une tâche de démarrer. Un bouton l'ouvre dans le formulaire.",
+    explainEyebrow: "Expliquer mon script",
+    explainH1: "Collez un script pour voir ce que fait chaque ligne",
+    explainLead: "Chaque ligne reçoit une explication simple, et les vérifications signalent des erreurs comme une mémoire sans unité ou une option placée après la première commande. \"Edit it in the form\" ouvre le script sur la page Écrire un script.",
+    private: "Tout s'exécute dans votre navigateur. Rien de ce que vous tapez ne quitte cette page, et rien n'est enregistré.",
+    englishNote: "L'outil est en anglais pour l'instant.",
+    noscript: "Job Script Helper a besoin de JavaScript. Activez-le pour utiliser la page, ou récupérez le code sur GitHub.",
+    imageAlt: "Job Script Helper avec un script Slurm à côté du formulaire, une ligne expliquée et un avertissement au-dessus",
+  },
+};
+const t = all[lang];
+// The app and the review form come in English for now, so they are marked as English on the other pages.
+const appLang = lang === "en" ? undefined : "en";
+// Reviews need the Worker and database that only the Cloudflare host has (SITE_HOST=cloudflare).
+const reviews = process.env.SITE_HOST === "cloudflare" && view === "write";
+const writeUrl = view === "explain" ? L("/tools/job-script-helper/write/") : undefined;
+---
+<Base lang={lang} search={false} title={t[`${view}Title`]} current="job-script-helper" image="/og/job-script-helper.png" imageAlt={t.imageAlt} description={t[`${view}Description`]}>
+  <ToolNav slot="subnav" tool="job-script-helper" current={view} />
+  <link rel="stylesheet" href={u(`${files}/job-script-helper.css?v=${version}`)} />
+
+  <section class="hero jsh-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">{t[`${view}Eyebrow`]}</p>
+      <h1 class="h1">{t[`${view}H1`]}</h1>
+      <p class="lead">{t[`${view}Lead`]}</p>
+      <p class="jsh-private">{t.private}</p>
+      {t.englishNote && <p class="jsh-private">{t.englishNote}</p>}
+    </div>
+  </section>
+
+  <section class="jsh-section">
+    <div class="wrap">
+      <div data-job-script-helper data-view={view} data-write-url={writeUrl} lang={appLang}></div>
+      <noscript><p class="center muted"><a href="https://github.com/Dr-Titus100/job-script-helper">{t.noscript}</a></p></noscript>
+    </div>
+  </section>
+
+  {reviews && (
+    <section class="section section-soft jsh-reviews" lang={appLang}>
+      <div class="wrap wrap-narrow">
+        <Comments post="tools/job-script-helper" review={{
+          favorites,
+          words: {
+            intro: "Ratings and reviews from people who use Job Script Helper on this website.",
+            bars: "How many people gave each rating",
+            rate: "Rate Job Script Helper",
+            favorite: "The cluster you use it for (optional)",
+            shown: "Cluster",
+            none: "No reviews yet. Be the first to rate Job Script Helper.",
+          },
+        }} />
+      </div>
+    </section>
+  )}
+
+  <script is:inline type="module" src={u(`${files}/job-script-helper.js?v=${version}`)}></script>
+</Base>
+<style>
+  .jsh-hero { padding-bottom: 32px; }
+  .jsh-private { margin: 16px auto 0; max-width: 680px; color: var(--ink-soft); font-size: 17px; }
+  .jsh-section { padding: 0 0 80px; }
+  .jsh-reviews :global(.comments) { margin-top: 0; padding-top: 0; border-top: 0; }
+  @media (max-width: 734px) {
+    .jsh-hero { padding-bottom: 20px; }
+    .jsh-section { padding-bottom: 56px; }
+  }
+</style>

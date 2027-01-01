@@ -15,8 +15,20 @@ import { u } from "../lib/url";
 import { commentsTurnstileKey } from "../data/profile";
 import { commentWords } from "../i18n/comments";
 import { inLang, locales, type Lang } from "../i18n/routes";
-interface Props { post: string; review?: { favorites: { id: string; label: string }[] }; lang?: Lang }
+// A review's words name what is reviewed. The defaults fit a game. A tool passes its own, such as "Rate the tool".
+interface ReviewWords { intro: string; bars: string; rate: string; favorite: string; shown: string; none: string }
+interface Props { post: string; review?: { favorites: { id: string; label: string }[]; words?: Partial<ReviewWords> }; lang?: Lang }
 const { post, review } = Astro.props;
+const rw: ReviewWords = {
+  intro: "Ratings and reviews from players on this website.",
+  bars: "How many players gave each rating",
+  rate: "Rate the game",
+  favorite: "Favorite level or way to play (optional)",
+  // The label before the favorite on each review.
+  shown: "Favorite",
+  none: "No reviews yet. Be the first to rate the game.",
+  ...review?.words,
+};
 // Reviews are always in English. Blog comments follow the page's language.
 const lang: Lang = review ? "en" : Astro.props.lang ?? "en";
 const noun = review ? "review" : "comment";
@@ -25,14 +37,15 @@ const s = (key: string, en: string) => (words as Record<string, string>)[key] ??
 const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#posting-rules"))).replace("%privacy%", u(inLang(lang, "/privacy/#comments")));
 ---
 <section class={review ? "comments reviews" : "comments"} id={review ? "reviews" : "comments"} aria-labelledby="comments-title" data-post={post} data-api={u("/api/comments")} data-locale={locales[lang]} data-words={lang === "en" ? undefined : JSON.stringify(words)}
-  data-review={review ? JSON.stringify(Object.fromEntries(review.favorites.map((f) => [f.id, f.label]))) : undefined}>
+  data-review={review ? JSON.stringify(Object.fromEntries(review.favorites.map((f) => [f.id, f.label]))) : undefined}
+  data-review-words={review ? JSON.stringify({ rate: rw.rate, none: rw.none, shown: rw.shown }) : undefined}>
   <h2 class="comments-title" id="comments-title">{review ? "Community reviews" : s("title", "Comments")}<span id="cm-count"></span></h2>
-  {review && <p class="small muted rv-intro">Ratings and reviews from players on this website.</p>}
+  {review && <p class="small muted rv-intro">{rw.intro}</p>}
   {review && (
     <div class="rv-summary" id="rv-summary" hidden>
       <p class="rv-average"><strong id="rv-average"></strong><span>out of 10</span></p>
       <p class="small muted rv-total" id="rv-total"></p>
-      <ol class="rv-bars" id="rv-bars" aria-label="How many players gave each rating"></ol>
+      <ol class="rv-bars" id="rv-bars" aria-label={rw.bars}></ol>
     </div>
     <div class="rv-sort" id="rv-sort" role="group" aria-label="Sort reviews" hidden>
       <span class="small muted">Sort by</span>
@@ -45,7 +58,7 @@ const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#
   <ol class="cm-list" id="cm-list"></ol>
 
   <form class="card cm-form" id="comment-form" data-sitekey={commentsTurnstileKey} novalidate>
-    <h3 class="cm-form-title" id="cm-form-title">{review ? "Rate the game" : s("formTitle", "Leave a comment")}</h3>
+    <h3 class="cm-form-title" id="cm-form-title">{review ? rw.rate : s("formTitle", "Leave a comment")}</h3>
     <p class="small cm-replying" id="cm-replying" hidden>{s("replyingTo", "Replying to")} <strong id="cm-replying-name"></strong>. <button type="button" class="cm-link" id="cm-cancel-reply">{s("cancelReply", "Cancel reply")}</button></p>
     <div class="field">
       <label for="cm-name">{s("yourName", "Your name")}</label>
@@ -62,7 +75,7 @@ const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#
         </div>
       </fieldset>
       <div class="field rv-favorite" id="rv-favorite">
-        <label for="rv-favorite-level">Favorite level or way to play (optional)</label>
+        <label for="rv-favorite-level">{rw.favorite}</label>
         <select id="rv-favorite-level" name="favorite">
           <option value="">No favorite</option>
           {review.favorites.map((f) => <option value={f.id}>{f.label}</option>)}
@@ -172,6 +185,8 @@ const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#
     // For a game, the favorite levels by id, such as { ocean: "Ocean" }. A blog post has none.
     const favorites: Record<string, string> | null = box.dataset.review ? JSON.parse(box.dataset.review) : null;
     const review = favorites !== null;
+    // A review's title and empty-list line, which name the game or the tool.
+    const reviewWords: { rate: string; none: string; shown: string } = box.dataset.reviewWords ? JSON.parse(box.dataset.reviewWords) : { rate: "", none: "", shown: "" };
     const noun = review ? "review" : "comment";
     // On a Spanish or French post, the words come from src/i18n/comments.ts. English is the fallback.
     const words: Record<string, string> = box.dataset.words ? JSON.parse(box.dataset.words) : {};
@@ -207,7 +222,7 @@ const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#
       replyTo = c ? c.id : null;
       replyingName.textContent = c ? c.name : "";
       replying.hidden = !c;
-      formTitle.textContent = c ? t("writeReply", "Write a reply") : review ? "Rate the game" : t("formTitle", "Leave a comment");
+      formTitle.textContent = c ? t("writeReply", "Write a reply") : review ? reviewWords.rate : t("formTitle", "Leave a comment");
       send.textContent = c ? t("postReply", "Post reply") : review ? "Post review" : t("post", "Post comment");
       if (review) {
         ratingBox!.hidden = Boolean(c);
@@ -256,7 +271,7 @@ const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#
       li.append(meta);
       if (c.rating) li.append(score(c.rating));
       if (c.favorite && favorites?.[c.favorite]) {
-        li.append(Object.assign(document.createElement("p"), { className: "rv-fav", textContent: `Favorite: ${favorites[c.favorite]}` }));
+        li.append(Object.assign(document.createElement("p"), { className: "rv-fav", textContent: `${reviewWords.shown}: ${favorites[c.favorite]}` }));
       }
       if (c.body) {
         const body = document.createElement("p");
@@ -420,7 +435,7 @@ const links = (html: string) => html.replace("%terms%", u(inLang(lang, "/terms/#
       // A very long thread shows only its newest comments, and says so.
       const partial = total > tops.length;
       status.textContent = !comments.length
-        ? review ? "No reviews yet. Be the first to rate the game." : t("none", "No comments yet.")
+        ? review ? reviewWords.none : t("none", "No comments yet.")
         : partial ? t("newest", `These are the newest ${tops.length} ${noun}s.`, { n: tops.length }) : "";
       status.hidden = comments.length > 0 && !partial;
       const sorter = document.getElementById("rv-sort");

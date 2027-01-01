@@ -26,6 +26,10 @@ const pages = [
   "tools/sankofa-snake/play/",
   "tools/sankofa-snake/how-to-play/",
   "tools/sankofa-snake/teaching/",
+  "tools/job-script-helper/",
+  "tools/job-script-helper/write/",
+  "tools/job-script-helper/explain/",
+  "tools/job-script-helper/clusters/",
   "privacy/",
   "terms/",
   "book/",
@@ -40,6 +44,7 @@ const translated = ["", "about/", "experience/", "tools/", "privacy/", "terms/",
   "tools/titus-scraper/", "tools/titus-scraper/how-to-use/", "tools/titus-scraper/terminal/", "tools/titus-scraper/plan/",
   "tools/titus-scraper/try/", "tools/titus-scraper/sources/", "tools/titus-scraper/install/",
   "tools/sankofa-snake/", "tools/sankofa-snake/play/", "tools/sankofa-snake/how-to-play/", "tools/sankofa-snake/teaching/",
+  "tools/job-script-helper/", "tools/job-script-helper/write/", "tools/job-script-helper/explain/", "tools/job-script-helper/clusters/",
   "blog/", ...readdirSync("src/content/blog-i18n/es").filter((f) => f.endsWith(".md") && !f.startsWith("_")).map((f) => `blog/${f.slice(0, -3)}/`)];
 pages.push(...["es/", "fr/"].flatMap((l) => translated.map((p) => l + p)));
 
@@ -1991,4 +1996,24 @@ test("Rewrite lists every suggested model, starts on Gemini, and takes another m
   await expect(other).toHaveValue("claude-sonnet-5-6");
   await page.locator('#providers button[data-p="gemini"]').click();
   await expect(pick).toHaveValue("gemini-3.5-flash-lite");
+});
+
+test("Job Script Helper writes a script and sends an explained script back to the form", async ({ page }) => {
+  await page.route(/\/api\/comments/, (r) => r.fulfill({ contentType: "application/json", body: '{"comments":[]}' }));
+  const errors = collectErrors(page);
+  await page.goto("tools/job-script-helper/write/");
+  await expect(page.locator("#script")).toContainText("#SBATCH --job-name=my-job");
+  await page.fill("[name=gpus]", "1");
+  await expect(page.locator(".preview-sticky")).toContainText("but bsudfq has no GPUs");
+  await page.goto("fr/tools/job-script-helper/explain/");
+  await page.click("#explain-example");
+  await page.click("#explain-edit");
+  await expect(page).toHaveURL(/\/tools\/job-script-helper\/write\/#s=/);
+  await expect(page.locator("#script")).toContainText("--job-name=analysis");
+  expect(errors).toEqual([]);
+});
+
+test("Job Script Helper clusters page lists every preset", async ({ page }) => {
+  await page.goto("tools/job-script-helper/clusters/");
+  await expect(page.locator(".jsh-table tbody tr")).toHaveCount(14);
 });

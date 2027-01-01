@@ -102,7 +102,7 @@ const toolPages = [
   ] },
 ] as const;
 // Tools is marked as the current section on the Overview and on every tool's pages.
-const toolsCurrent = current === "tools" ? "page" : ["humanizer", "scraper", "sankofa-snake"].includes(current ?? "") ? "true" : undefined;
+const toolsCurrent = current === "tools" ? "page" : ["humanizer", "scraper", "sankofa-snake", "job-script-helper"].includes(current ?? "") ? "true" : undefined;
 const here_ = (path: string) => (here === path ? "page" : undefined);
 const footerCols = [
   ...toolPages.map((tool) => ({ title: tool.col, links: tool.pages.map(([href, label]) => ({ href: L(href), label })) })),

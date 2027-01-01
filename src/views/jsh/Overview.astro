@@ -1,0 +1,234 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import { app, clusters, version } from "../../data/job-script-helper";
+import { inLang, type Lang } from "../../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const all = {
+  en: {
+    title: "Job Script Helper: batch scripts for Slurm, PBS Pro and LSF",
+    description: "A free page that writes a batch script for a computing cluster from plain choices, explains every line, and catches the mistakes that cost a day in the queue. It runs in your browser.",
+    imageAlt: "Job Script Helper with a Slurm script beside the form, one line explained and a warning above it",
+    appDescription: "Writes Slurm, PBS Pro and LSF batch scripts from plain choices, explains every line, and checks for common mistakes before a job is submitted.",
+    eyebrow: "Job Script Helper",
+    h1: "Batch scripts for computing clusters, explained line by line",
+    lead: "Pick how many CPUs or GPUs your job needs, how much memory, how long and which software, and the page writes the script. Every line comes with a short explanation, and the page warns you about common mistakes before you submit.",
+    englishNote: "",
+    write: "Write a script",
+    explain: "Explain my script",
+    clusters: "See the clusters",
+    whoH: "Who it is for",
+    whoP: "Students and researchers who run jobs on a university cluster, an NSF ACCESS system, a national lab machine or Slurm in the cloud. You don't need to know sbatch options by heart. The page names each one and says what it does.",
+    doesH: "What it does",
+    does: [
+      ["Writes the script", "A form grouped into cluster, basics, resources, software, output and email, and job arrays. The script updates as you type, and you can copy it, download it as job.sh or share a link that keeps your settings."],
+      ["Explains every line", "Tap or hover over a line to see what it does. One switch writes the explanations into the script as comments."],
+      ["Reads your own script", "Paste a Slurm script to get each line explained and checked, then open it in the form to change it."],
+      ["Three schedulers", "The same form writes Slurm, PBS Pro and LSF scripts, with the variables in your command swapped to match."],
+      ["Cloud storage", "Copy files in from S3, Google Cloud Storage or Azure before the command, and upload the results after it. The page flags keys and tokens written into a script."],
+      ["{n} cluster presets", "Presets hold each cluster's partitions and limits, so the checks know what a node can give. Any other Slurm cluster works with the general checks."],
+    ],
+    mistakesH: "The mistakes it catches",
+    mistakesP: "These are the mistakes that cost new users a day in the queue. The page flags each one before you submit.",
+    mistakes: [
+      "A GPU asked for on a CPU partition",
+      "More memory than a node has, or so close to it that the job never starts",
+      "A partition name that does not exist",
+      "A time limit above the partition limit, or a zero time limit",
+      "Tasks mixed up with CPUs per task",
+      "More cores than a node has",
+      "Python, R or MPI used without loading a module or conda environment",
+      "A log folder that does not exist, which makes the job fail with no log",
+      "Array tasks that all write to one log file",
+      "More nodes or GPUs than the partition allows",
+    ],
+    privateH: "Private by design",
+    privateP: "The whole page runs in your browser. Nothing you type is sent anywhere, and nothing is stored. A share link keeps your settings in the address itself.",
+    checkH: "Check before you rely on it",
+    checkP: "Presets come from each cluster's public docs and can go out of date. Check the limits with sinfo on your cluster, and submit one small job first. The Clusters page lists where each preset comes from.",
+    source: "Source code and presets on GitHub",
+    release: "Version {v} release notes",
+  },
+  es: {
+    title: "Job Script Helper: scripts por lotes para Slurm, PBS Pro y LSF",
+    description: "Una página gratuita que escribe un script por lotes para un clúster de cómputo a partir de opciones sencillas, explica cada línea y detecta los errores que cuestan un día en la cola. Funciona en tu navegador.",
+    imageAlt: "Job Script Helper con un script de Slurm junto al formulario, una línea explicada y un aviso encima",
+    appDescription: "Escribe scripts por lotes de Slurm, PBS Pro y LSF a partir de opciones sencillas, explica cada línea y revisa los errores comunes antes de enviar un trabajo.",
+    eyebrow: "Job Script Helper",
+    h1: "Scripts por lotes para clústeres de cómputo, explicados línea por línea",
+    lead: "Elige cuántas CPU o GPU necesita tu trabajo, cuánta memoria, cuánto tiempo y qué software, y la página escribe el script. Cada línea lleva una explicación corta, y la página te avisa de los errores comunes antes de enviarlo.",
+    englishNote: "La herramienta está en inglés por ahora.",
+    write: "Escribir un script",
+    explain: "Explicar mi script",
+    clusters: "Ver los clústeres",
+    whoH: "Para quién es",
+    whoP: "Estudiantes e investigadores que ejecutan trabajos en el clúster de una universidad, en un sistema NSF ACCESS, en una máquina de un laboratorio nacional o en Slurm en la nube. No hace falta saberse de memoria las opciones de sbatch. La página nombra cada una y dice qué hace.",
+    doesH: "Qué hace",
+    does: [
+      ["Escribe el script", "Un formulario agrupado en clúster, datos básicos, recursos, software, salida y correo, y arreglos de trabajos. El script se actualiza mientras escribes, y puedes copiarlo, descargarlo como job.sh o compartir un enlace que guarda tus opciones."],
+      ["Explica cada línea", "Toca o pasa el cursor sobre una línea para ver qué hace. Un interruptor escribe las explicaciones en el script como comentarios."],
+      ["Lee tu propio script", "Pega un script de Slurm para que cada línea se explique y se revise, y luego ábrelo en el formulario para cambiarlo."],
+      ["Tres planificadores", "El mismo formulario escribe scripts de Slurm, PBS Pro y LSF, y cambia las variables de tu comando para que coincidan."],
+      ["Almacenamiento en la nube", "Copia archivos desde S3, Google Cloud Storage o Azure antes del comando y sube los resultados después. La página señala las claves y los tokens escritos en un script."],
+      ["{n} clústeres preparados", "Cada clúster preparado guarda sus particiones y límites, así las comprobaciones saben lo que puede dar un nodo. Cualquier otro clúster de Slurm funciona con las comprobaciones generales."],
+    ],
+    mistakesH: "Los errores que detecta",
+    mistakesP: "Son los errores que cuestan un día en la cola a quien empieza. La página señala cada uno antes de que envíes el trabajo.",
+    mistakes: [
+      "Una GPU pedida en una partición de CPU",
+      "Más memoria de la que tiene un nodo, o tan cerca del límite que el trabajo nunca empieza",
+      "Un nombre de partición que no existe",
+      "Un límite de tiempo por encima del de la partición, o un límite de cero",
+      "Tareas confundidas con CPU por tarea",
+      "Más núcleos de los que tiene un nodo",
+      "Python, R o MPI sin cargar un módulo o un entorno de conda",
+      "Una carpeta de registros que no existe, que hace fallar el trabajo sin registro",
+      "Tareas de un arreglo que escriben todas en el mismo archivo de registro",
+      "Más nodos o GPU de los que permite la partición",
+    ],
+    privateH: "Privada desde el diseño",
+    privateP: "Toda la página funciona en tu navegador. Nada de lo que escribes se envía a ningún sitio, y nada se guarda. Un enlace para compartir lleva tus opciones en la propia dirección.",
+    checkH: "Compruébalo antes de confiar en él",
+    checkP: "Los clústeres preparados salen de la documentación pública de cada uno y pueden quedarse desactualizados. Revisa los límites con sinfo en tu clúster y envía primero un trabajo pequeño. La página Clústeres dice de dónde sale cada uno.",
+    source: "Código y clústeres en GitHub",
+    release: "Notas de la versión {v}",
+  },
+  fr: {
+    title: "Job Script Helper : des scripts de soumission pour Slurm, PBS Pro et LSF",
+    description: "Une page gratuite qui écrit un script de soumission pour un cluster de calcul à partir de choix simples, explique chaque ligne et repère les erreurs qui coûtent une journée dans la file d'attente. Elle fonctionne dans votre navigateur.",
+    imageAlt: "Job Script Helper avec un script Slurm à côté du formulaire, une ligne expliquée et un avertissement au-dessus",
+    appDescription: "Écrit des scripts de soumission Slurm, PBS Pro et LSF à partir de choix simples, explique chaque ligne et vérifie les erreurs courantes avant la soumission d'une tâche.",
+    eyebrow: "Job Script Helper",
+    h1: "Des scripts de soumission pour les clusters de calcul, expliqués ligne par ligne",
+    lead: "Choisissez le nombre de CPU ou de GPU dont votre tâche a besoin, la mémoire, la durée et les logiciels, et la page écrit le script. Chaque ligne a une courte explication, et la page vous prévient des erreurs courantes avant la soumission.",
+    englishNote: "L'outil est en anglais pour l'instant.",
+    write: "Écrire un script",
+    explain: "Expliquer mon script",
+    clusters: "Voir les clusters",
+    whoH: "Pour qui",
+    whoP: "Les étudiants et les chercheurs qui lancent des tâches sur le cluster d'une université, un système NSF ACCESS, une machine d'un laboratoire national ou Slurm dans le cloud. Inutile de connaître les options de sbatch par cœur. La page nomme chacune et dit ce qu'elle fait.",
+    doesH: "Ce qu'il fait",
+    does: [
+      ["Il écrit le script", "Un formulaire en plusieurs parties : cluster, bases, ressources, logiciels, sortie et e-mail, et tableaux de tâches. Le script change pendant la saisie, et vous pouvez le copier, le télécharger en job.sh ou partager un lien qui garde vos réglages."],
+      ["Il explique chaque ligne", "Touchez ou survolez une ligne pour voir ce qu'elle fait. Un interrupteur écrit les explications dans le script sous forme de commentaires."],
+      ["Il lit votre propre script", "Collez un script Slurm pour que chaque ligne soit expliquée et vérifiée, puis ouvrez-le dans le formulaire pour le modifier."],
+      ["Trois ordonnanceurs", "Le même formulaire écrit des scripts Slurm, PBS Pro et LSF, avec les variables de votre commande adaptées."],
+      ["Stockage dans le cloud", "Copiez des fichiers depuis S3, Google Cloud Storage ou Azure avant la commande, et envoyez les résultats après. La page signale les clés et les jetons écrits dans un script."],
+      ["{n} clusters préréglés", "Chaque préréglage garde les partitions et les limites d'un cluster, donc les vérifications savent ce qu'un nœud peut fournir. Tout autre cluster Slurm fonctionne avec les vérifications générales."],
+    ],
+    mistakesH: "Les erreurs qu'il repère",
+    mistakesP: "Ce sont les erreurs qui coûtent une journée dans la file d'attente aux débutants. La page signale chacune avant la soumission.",
+    mistakes: [
+      "Un GPU demandé sur une partition CPU",
+      "Plus de mémoire qu'un nœud n'en a, ou si près de la limite que la tâche ne démarre jamais",
+      "Un nom de partition qui n'existe pas",
+      "Une limite de temps au-dessus de celle de la partition, ou une limite de zéro",
+      "Les tâches confondues avec les CPU par tâche",
+      "Plus de cœurs qu'un nœud n'en a",
+      "Python, R ou MPI utilisés sans charger de module ni d'environnement conda",
+      "Un dossier de journaux qui n'existe pas, ce qui fait échouer la tâche sans journal",
+      "Les tâches d'un tableau qui écrivent toutes dans le même journal",
+      "Plus de nœuds ou de GPU que la partition n'en permet",
+    ],
+    privateH: "Confidentiel par conception",
+    privateP: "Toute la page fonctionne dans votre navigateur. Rien de ce que vous tapez n'est envoyé, et rien n'est enregistré. Un lien de partage garde vos réglages dans l'adresse elle-même.",
+    checkH: "À vérifier avant de s'y fier",
+    checkP: "Les préréglages viennent de la documentation publique de chaque cluster et peuvent dater. Vérifiez les limites avec sinfo sur votre cluster, et soumettez d'abord une petite tâche. La page Clusters indique d'où vient chaque préréglage.",
+    source: "Code source et préréglages sur GitHub",
+    release: "Notes de la version {v}",
+  },
+}[lang];
+const presets = clusters.length;
+const jsonLd = {
+  "@type": "SoftwareApplication",
+  name: "Job Script Helper",
+  description: all.appDescription,
+  inLanguage: "en",
+  url: new URL(L("/tools/job-script-helper/"), Astro.site).href,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Web browser",
+  softwareVersion: version,
+  license: `${app.repoUrl}/blob/main/LICENSE`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Titus Nyarko Nde", url: new URL(u("/about/"), Astro.site).href },
+  sameAs: [app.repoUrl],
+};
+---
+<Base lang={lang} title={all.title} current="job-script-helper" image="/og/job-script-helper.png" imageAlt={all.imageAlt} jsonLd={jsonLd} description={all.description}>
+  <ToolNav slot="subnav" tool="job-script-helper" current="overview" />
+
+  <section class="hero jsh-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">{all.eyebrow}</p>
+      <h1 class="h1">{all.h1}</h1>
+      <p class="lead">{all.lead}</p>
+      {all.englishNote && <p class="jsh-note">{all.englishNote}</p>}
+      <div class="btn-row">
+        <a class="btn" href={L("/tools/job-script-helper/write/")}>{all.write}</a>
+        <a class="btn" href={L("/tools/job-script-helper/explain/")}>{all.explain}</a>
+        <a class="btn" href={L("/tools/job-script-helper/clusters/")}>{all.clusters}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-text jsh-prose">
+      <h2 class="h2">{all.whoH}</h2>
+      <p>{all.whoP}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-text">
+      <h2 class="h2 jsh-h2">{all.doesH}</h2>
+      <div class="grid grid-3 jsh-cards">
+        {all.does.map(([h, p]) => (
+          <div class="card jsh-card">
+            <h3 class="h3">{h.replace("{n}", String(presets))}</h3>
+            <p>{p}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-text jsh-prose">
+      <h2 class="h2">{all.mistakesH}</h2>
+      <p>{all.mistakesP}</p>
+      <ol class="jsh-mistakes">
+        {all.mistakes.map((m) => <li>{m}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-text jsh-prose">
+      <h2 class="h2">{all.privateH}</h2>
+      <p>{all.privateP}</p>
+      <h2 class="h2 jsh-second">{all.checkH}</h2>
+      <p>{all.checkP}</p>
+      <p class="jsh-links">
+        <a href={app.repoUrl}>{all.source}</a>
+        <a href={app.releaseUrl}>{all.release.replace("{v}", version)}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  .jsh-hero { padding-bottom: 48px; }
+  .jsh-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 17px; }
+  .jsh-prose p { font-size: 19px; line-height: 1.55; margin: 20px 0 0; }
+  .jsh-prose h2 { margin-bottom: 8px; }
+  .jsh-h2 { margin-bottom: 32px; }
+  .jsh-card { padding: 32px; }
+  .jsh-card h3 { margin: 0 0 12px; }
+  .jsh-card p { margin: 0; color: var(--ink-mid); }
+  .jsh-mistakes { margin: 24px 0 0; padding-left: 28px; font-size: 19px; line-height: 1.55; }
+  .jsh-mistakes li { margin-bottom: 8px; }
+  .jsh-second { margin-top: 48px; }
+  .jsh-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+</style>

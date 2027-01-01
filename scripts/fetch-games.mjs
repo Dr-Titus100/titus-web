@@ -1,4 +1,5 @@
-// Puts each game's files in public/games/<slug>/ before the site builds.
+// Puts each game's files in public/games/<slug>/ before the site builds. An app that is a tool, such as
+// Job Script Helper, names its own folder (public/tools/<slug>/) with "folder" in games.config.json.
 //
 // Every game is pinned in games.config.json to one release tag, with a SHA-256 checksum for each file.
 // The build downloads exactly those release files and stops if any checksum doesn't match, so a changed
@@ -21,7 +22,7 @@ async function download(url) {
 }
 
 async function fetchGame(game) {
-  const dir = join(root, "public/games", game.slug);
+  const dir = join(root, "public", game.folder ?? `games/${game.slug}`);
   mkdirSync(dir, { recursive: true });
   const tag = encodeURIComponent(game.tag);
   for (const [name, expected] of Object.entries(game.files)) {
