@@ -8,7 +8,7 @@ const en = {
   search: {
     open: "Search the site", close: "Close search", label: "Search the site", placeholder: "Search titusnyarkonde.com",
     none: "No results for", error: "Search isn't available right now.",
-    quick: { title: "Quick links", book: "Book a call", checker: "Try the Checker", play: "Play Sankofa Snake", latest: "Latest blog post", write: "Write to me", scraper: "How to use titus-scraper", about: "About Titus", profiles: "Professional profiles", experience: "Titus's Experience" },
+    quick: { title: "Quick links", book: "Book a call", checker: "Try the Checker", play: "Play Sankofa Snake", latest: "Latest blog post", write: "Write to me", scraper: "How to use titus-scraper", jsh: "Write a cluster job script", about: "About Titus", profiles: "Professional profiles", experience: "Titus's Experience" },
   },
   home: "Titus Nyarko Nde, home",
   openMenu: "Open menu",
@@ -17,13 +17,14 @@ const en = {
   language: "Language",
   nav: { tools: "Tools", humanizer: "Humanizer", scraper: "Scraper", "sankofa-snake": "Sankofa Snake", blog: "Blog", experience: "Experience", about: "About", book: "Book a call" },
   cols: {
-    humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", work: "Work and writing",
+    humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", jsh: "Job Script Helper", work: "Work and writing",
     about: "About Titus", profiles: "Professional profiles", social: "Social media",
   },
   links: {
     overview: "Overview", checker: "Checker", rewrite: "Rewrite", anyChatbot: "Any chatbot", install: "Install",
     howToUse: "How to use", terminal: "Terminal", plan: "Plan a study", tryIt: "Try it", sources: "Sources",
     aboutGame: "About the game", playGame: "Play game", howToPlay: "How to play", teaching: "Teaching",
+    writeScript: "Write a script", explainScript: "Explain my script", clusters: "Clusters",
     tools: "Tools", blog: "Blog", experience: "Experience", about: "About", contact: "Contact", book: "Book a call",
   },
   notes: {
@@ -32,6 +33,7 @@ const en = {
     scraper: "Try it and Plan a study run in your browser. Your posts and files stay on your computer and are never uploaded.",
     snake: "Sankofa Snake runs in your browser and keeps your progress only on this device.",
     snakeReviews: " This site keeps reviews with the name you give.",
+    jsh: "Job Script Helper runs in your browser. What you type and paste stays on this page and is never stored.",
     blogComments: "Comments are saved on this site with the name you give. The form never asks for your email.",
     noTracking: "This site adds no analytics or tracking of its own.",
     about: "Messages from the contact form go through Web3Forms, which emails them to me.",
@@ -84,7 +86,7 @@ const es: UI = {
   search: {
     open: "Buscar en el sitio", close: "Cerrar la búsqueda", label: "Buscar en el sitio", placeholder: "Buscar en titusnyarkonde.com",
     none: "No hay resultados para", error: "La búsqueda no está disponible ahora.",
-    quick: { title: "Enlaces rápidos", book: "Reservar una llamada", checker: "Probar el Checker", play: "Jugar a Sankofa Snake", latest: "Última entrada del blog", write: "Escríbeme", scraper: "Cómo usar titus-scraper", about: "Sobre Titus", profiles: "Perfiles profesionales", experience: "La experiencia de Titus" },
+    quick: { title: "Enlaces rápidos", book: "Reservar una llamada", checker: "Probar el Checker", play: "Jugar a Sankofa Snake", latest: "Última entrada del blog", write: "Escríbeme", scraper: "Cómo usar titus-scraper", jsh: "Escribir un script para un clúster", about: "Sobre Titus", profiles: "Perfiles profesionales", experience: "La experiencia de Titus" },
   },
   home: "Titus Nyarko Nde, inicio",
   openMenu: "Abrir el menú",
@@ -93,13 +95,14 @@ const es: UI = {
   language: "Idioma",
   nav: { tools: "Herramientas", humanizer: "Humanizer", scraper: "Scraper", "sankofa-snake": "Sankofa Snake", blog: "Blog", experience: "Experiencia", about: "Sobre mí", book: "Reservar" },
   cols: {
-    humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", work: "Trabajo y textos",
+    humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", jsh: "Job Script Helper", work: "Trabajo y textos",
     about: "Sobre Titus", profiles: "Perfiles profesionales", social: "Redes sociales",
   },
   links: {
     overview: "Resumen", checker: "Checker", rewrite: "Rewrite", anyChatbot: "Cualquier chatbot", install: "Instalar",
     howToUse: "Cómo usarlo", terminal: "Terminal", plan: "Planear un estudio", tryIt: "Pruébalo", sources: "Fuentes",
     aboutGame: "Sobre el juego", playGame: "Jugar", howToPlay: "Cómo jugar", teaching: "Enseñanza",
+    writeScript: "Escribir un script", explainScript: "Explicar mi script", clusters: "Clústeres",
     tools: "Herramientas", blog: "Blog", experience: "Experiencia", about: "Sobre mí", contact: "Contacto", book: "Reservar una llamada",
   },
   notes: {
@@ -108,6 +111,7 @@ const es: UI = {
     scraper: "Pruébalo y Planear un estudio funcionan en tu navegador. Tus publicaciones y archivos se quedan en tu computadora y nunca se suben.",
     snake: "Sankofa Snake funciona en tu navegador y guarda tu progreso solo en este dispositivo.",
     snakeReviews: " Este sitio guarda las reseñas con el nombre que des.",
+    jsh: "Job Script Helper funciona en tu navegador. Lo que escribes y pegas se queda en esta página y nunca se guarda.",
     blogComments: "Los comentarios se guardan en este sitio con el nombre que des. El formulario nunca pide tu correo.",
     noTracking: "Este sitio no añade analíticas ni rastreo propios.",
     about: "Los mensajes del formulario de contacto pasan por Web3Forms, que me los envía por correo.",
@@ -158,7 +162,7 @@ const fr: UI = {
   search: {
     open: "Rechercher sur le site", close: "Fermer la recherche", label: "Rechercher sur le site", placeholder: "Rechercher sur titusnyarkonde.com",
     none: "Aucun résultat pour", error: "La recherche n'est pas disponible pour le moment.",
-    quick: { title: "Liens rapides", book: "Réserver un appel", checker: "Essayer le Checker", play: "Jouer à Sankofa Snake", latest: "Dernier article du blog", write: "M'écrire", scraper: "Comment utiliser titus-scraper", about: "À propos de Titus", profiles: "Profils professionnels", experience: "Le parcours de Titus" },
+    quick: { title: "Liens rapides", book: "Réserver un appel", checker: "Essayer le Checker", play: "Jouer à Sankofa Snake", latest: "Dernier article du blog", write: "M'écrire", scraper: "Comment utiliser titus-scraper", jsh: "Écrire un script pour un cluster", about: "À propos de Titus", profiles: "Profils professionnels", experience: "Le parcours de Titus" },
   },
   home: "Titus Nyarko Nde, accueil",
   openMenu: "Ouvrir le menu",
@@ -167,13 +171,14 @@ const fr: UI = {
   language: "Langue",
   nav: { tools: "Outils", humanizer: "Humanizer", scraper: "Scraper", "sankofa-snake": "Sankofa Snake", blog: "Blog", experience: "Parcours", about: "À propos", book: "Réserver" },
   cols: {
-    humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", work: "Travaux et écrits",
+    humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", jsh: "Job Script Helper", work: "Travaux et écrits",
     about: "À propos de Titus", profiles: "Profils professionnels", social: "Réseaux sociaux",
   },
   links: {
     overview: "Présentation", checker: "Checker", rewrite: "Rewrite", anyChatbot: "N'importe quel chatbot", install: "Installer",
     howToUse: "Mode d'emploi", terminal: "Terminal", plan: "Préparer une étude", tryIt: "Essayer", sources: "Sources",
     aboutGame: "À propos du jeu", playGame: "Jouer", howToPlay: "Comment jouer", teaching: "Enseignement",
+    writeScript: "Écrire un script", explainScript: "Expliquer mon script", clusters: "Clusters",
     tools: "Outils", blog: "Blog", experience: "Parcours", about: "À propos", contact: "Contact", book: "Réserver un appel",
   },
   notes: {
@@ -182,6 +187,7 @@ const fr: UI = {
     scraper: "Essayer et Préparer une étude fonctionnent dans votre navigateur. Vos publications et vos fichiers restent sur votre ordinateur et ne sont jamais envoyés.",
     snake: "Sankofa Snake fonctionne dans votre navigateur et garde votre progression seulement sur cet appareil.",
     snakeReviews: " Ce site garde les avis avec le nom que vous donnez.",
+    jsh: "Job Script Helper fonctionne dans votre navigateur. Ce que vous tapez et collez reste sur cette page et n'est jamais enregistré.",
     blogComments: "Les commentaires sont enregistrés sur ce site avec le nom que vous donnez. Le formulaire ne demande jamais votre adresse e-mail.",
     noTracking: "Ce site n'ajoute aucune mesure d'audience ni aucun pistage.",
     about: "Les messages du formulaire de contact passent par Web3Forms, qui me les envoie par e-mail.",

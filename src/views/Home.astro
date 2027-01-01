@@ -26,7 +26,7 @@ const copy = {
     purposeTitle: "Mission and vision",
     purpose: [["Mission", "I build machine learning models that report how certain they are, and I make free, open-source tools that help people write and do research with AI. I publish the code and the method behind each one, so anyone can check how it works."], ["Vision", "I want students and researchers everywhere to have the same data science and AI tools as large companies and universities. That means models people can trust because their uncertainty is measured, tools anyone can use for free, and training that gets new researchers started, as in our pilot of high-performance computing training in Africa."]],
     workEyebrow: "Tools and a game", workTitle: "What I built",
-    workLead: "Free, open-source tools for writing and research with AI, and a snake game in kente colors. Each one is free to try on this site.",
+    workLead: "Free, open-source tools for writing and research with AI, a helper for cluster job scripts and a snake game in kente colors. Each one is free to try on this site.",
     version: "version", allTools: "All tools",
     blogTitle: "From the blog", blogNote: "",
     noPosts: "The first posts are coming soon. They will cover AI evaluation, machine learning and how the tools on this site work.",
@@ -51,7 +51,7 @@ const copy = {
     purposeTitle: "Misión y visión",
     purpose: [["Misión", "Construyo modelos de aprendizaje automático que indican qué tan seguros están de sus respuestas, y creo herramientas gratuitas y de código abierto que ayudan a escribir e investigar con IA. Publico el código y el método de cada una, para que cualquiera pueda comprobar cómo funciona."], ["Visión", "Quiero que estudiantes e investigadores de todo el mundo tengan las mismas herramientas de ciencia de datos e IA que las grandes empresas y universidades. Eso significa modelos en los que se puede confiar porque su incertidumbre está medida, herramientas que cualquiera puede usar gratis y formación que ayude a empezar a quienes investigan por primera vez, como nuestro programa piloto de formación en computación de alto rendimiento en África."]],
     workEyebrow: "Herramientas y un juego", workTitle: "Lo que he creado",
-    workLead: "Herramientas gratuitas y de código abierto para escribir e investigar con IA, y un juego de la serpiente con los colores del kente. Puedes probar cada una gratis en este sitio. Las herramientas trabajan con textos en inglés.",
+    workLead: "Herramientas gratuitas y de código abierto para escribir e investigar con IA, una ayuda para scripts de trabajos en clústeres y un juego de la serpiente con los colores del kente. Puedes probar cada una gratis en este sitio. Las herramientas trabajan con textos en inglés.",
     version: "versión", allTools: "Todas las herramientas",
     blogTitle: "Del blog", blogNote: "",
     noPosts: "Las primeras entradas llegarán pronto.",
@@ -76,7 +76,7 @@ const copy = {
     purposeTitle: "Mission et vision",
     purpose: [["Mission", "Je construis des modèles d'apprentissage automatique qui indiquent leur degré de certitude, et je crée des outils gratuits et open source pour écrire et faire de la recherche avec l'IA. Je publie le code et la méthode de chacun, pour que tout le monde puisse vérifier son fonctionnement."], ["Vision", "Je veux que les étudiants et les chercheurs du monde entier aient accès aux mêmes outils de science des données et d'IA que les grandes entreprises et universités. Cela passe par des modèles dignes de confiance parce que leur incertitude est mesurée, des outils gratuits pour tous et une formation qui aide les nouveaux chercheurs à démarrer, comme notre programme pilote de formation au calcul haute performance en Afrique."]],
     workEyebrow: "Des outils et un jeu", workTitle: "Mes réalisations",
-    workLead: "Des outils gratuits et open source pour écrire et faire de la recherche avec l'IA, et un jeu du serpent aux couleurs du kente. Chacun s'essaie gratuitement sur ce site. Les outils travaillent sur des textes en anglais.",
+    workLead: "Des outils gratuits et open source pour écrire et faire de la recherche avec l'IA, une aide pour les scripts de tâches sur cluster et un jeu du serpent aux couleurs du kente. Chacun s'essaie gratuitement sur ce site. Les outils travaillent sur des textes en anglais.",
     version: "version", allTools: "Tous les outils",
     blogTitle: "Sur le blog", blogNote: "",
     noPosts: "Les premiers articles arrivent bientôt.",
@@ -134,7 +134,7 @@ const copy = {
         <h2 class="h2">{copy.workTitle}</h2>
         <p class="lead">{copy.workLead}</p>
       </div>
-      <div class="grid grid-3">
+      <div class={`grid ${tools.length % 3 === 0 ? "grid-3" : "grid-2"}`}>
         {tools.map((t, i) => (
           <article class="card home-tool reveal" style={`--d: ${i * 0.06}s`}>
             <img class="home-tool-shot" src={u(t.image.gif)} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" />

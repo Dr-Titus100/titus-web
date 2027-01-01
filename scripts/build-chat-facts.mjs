@@ -20,6 +20,8 @@ const PAGES = [
   ["tools/titus-humanizer/", "titus-humanizer"],
   ["tools/titus-scraper/", "titus-scraper"],
   ["tools/sankofa-snake/", "Sankofa Snake"],
+  ["tools/job-script-helper/", "Job Script Helper (write a job script at /tools/job-script-helper/write/, explain one at /tools/job-script-helper/explain/)"],
+  ["tools/job-script-helper/clusters/", "Job Script Helper cluster presets"],
   ["book/", "Book a call"],
   ["blog/", "Blog (list of posts)"],
 ];

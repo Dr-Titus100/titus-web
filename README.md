@@ -15,6 +15,7 @@ The website for Titus Nyarko Nde: skills, plugins, experience and blog posts. It
   - **Any chatbot.** Copy-ready rules and short guides for Gemini, Copilot, Perplexity and others.
   - **Install.** Steps for Claude, ChatGPT, Claude Code and Codex, the zip download, the promo video and the examples.
 - **Scraper** (`/tools/titus-scraper/`), with its own row of tabs: Overview, How to use, Terminal, Plan, Try it, Sources and Install.
+- **Job Script Helper** (`/tools/job-script-helper/`), with its own row of tabs: Overview, Write a script, Explain my script and Clusters. Write and Explain load the app from its release, pinned by tag and checksum in `games.config.json`. The build saves the files in `public/tools/job-script-helper/`, which Git ignores. `src/styles/job-script-helper.css` gives the app the site's colours.
 - **Sankofa Snake** (`/tools/sankofa-snake/`), with its own row of tabs: About the game, Play, How to play and Teaching. The game's script, styles and logo stay in `public/games/sankofa-snake/`.
 - **Experience** (`/experience/`). Work history with filters for AI, research, industry and teaching, plus education, publications, talks, awards, leadership and skills.
 - **About** (`/about/`). Titus's story, newest chapter first, his photo and the contact form.

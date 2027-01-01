@@ -69,6 +69,7 @@ const quickLinks = [
   [u(latest?.href ?? inLang(lang, "/blog/")), sq.latest],
   [L("/about/#contact"), sq.write],
   [L("/tools/titus-scraper/how-to-use/"), sq.scraper],
+  [L("/tools/job-script-helper/write/"), sq.jsh],
   [L("/about/"), sq.about],
   [L("/about/#links"), sq.profiles],
   [L("/experience/"), sq.experience],
@@ -99,6 +100,12 @@ const toolPages = [
     ["/tools/sankofa-snake/play/", k.playGame],
     ["/tools/sankofa-snake/how-to-play/", k.howToPlay],
     ["/tools/sankofa-snake/teaching/", k.teaching],
+  ] },
+  { name: "Job Script Helper", col: t.cols.jsh, pages: [
+    ["/tools/job-script-helper/", k.overview],
+    ["/tools/job-script-helper/write/", k.writeScript],
+    ["/tools/job-script-helper/explain/", k.explainScript],
+    ["/tools/job-script-helper/clusters/", k.clusters],
   ] },
 ] as const;
 // Tools is marked as the current section on the Overview and on every tool's pages.
@@ -140,6 +147,8 @@ const footerNote: FooterNote =
       ? { text: n.scraper, privacy: "#titus-scraper" }
     : current === "sankofa-snake"
       ? { text: `${n.snake}${onCloudflare ? n.snakeReviews : ""}`, privacy: "#sankofa-snake" }
+    : current === "job-script-helper"
+      ? { text: `${n.jsh}${onCloudflare ? n.snakeReviews : ""}`, privacy: "#job-script-helper" }
       : current === "blog"
         ? onCloudflare
           ? { text: n.blogComments, privacy: "#comments" }
