@@ -206,7 +206,7 @@ const footerNote: FooterNote =
     <a class="skip-link" href="#main">{t.skip}</a>
     <header class="nav" id="nav">
       <nav class="wrap nav-inner" aria-label={t.siteNav}>
-        <a class="brand" href={L("/")} aria-label={t.home} aria-current={current === "home" ? "page" : undefined}>TN</a>
+        <a class="brand" href={L("/")} aria-label={t.home} aria-current={current === "home" ? "page" : undefined}><img src={u("/images/logo-mark.png")} alt="" width="36" height="36" /></a>
         {/* On phones the search button sits in the bar beside the menu button. On wider screens it is the
             one in the menu, just before the language button. */}
         <span class="nav-search nav-search-phone"><button class="search-btn" type="button" aria-label={t.search.open} aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M10.7 10.7 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg></button></span>
