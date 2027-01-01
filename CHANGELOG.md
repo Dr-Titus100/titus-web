@@ -2,6 +2,10 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2027-01-01
+
+- On the Rewrite page, Model is now a drop-down with every suggested model for the chosen provider. Another model, at the end of the list, opens a box to type any other model name. Gemini and its first model are still the default.
+
 ## 2026-12-31
 
 - The chatbot, the translations and Humanize now share one Claude spending limit of $10 a month, set as `CLAUDE_MONTHLY_USD` in `wrangler.jsonc`. Before, Humanize had its own $10. The Chats admin page shows the total and each part.
