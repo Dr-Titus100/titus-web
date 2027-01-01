@@ -8,7 +8,7 @@ import { inLang, type Lang } from "../i18n/routes";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
-const updated = { en: "December 31, 2026", es: "31 de diciembre de 2026", fr: "31 décembre 2026" }[lang];
+const updated = { en: "January 1, 2027", es: "1 de enero de 2027", fr: "1er janvier 2027" }[lang];
 const copy = {
   en: { title: "Privacy", description: "What this website does with your text, your API keys and your messages, and what it stores in your browser.", updated: "Last updated" },
   es: { title: "Privacidad", description: "Qué hace este sitio web con tu texto, tus claves de API y tus mensajes, y qué guarda en tu navegador.", updated: "Última actualización:" },
@@ -121,6 +121,9 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li>A version number for the format of the save, so a later version of the game can read it.</li>
       </ul>
       <p>The game sends none of this to this site or anywhere else, has no ads and collects no personal information. To delete your progress, use Reset progress on the <a href={u("/tools/sankofa-snake/how-to-play/")}>How to play</a> tab. It asks first and keeps your sound and vibration switches. Clearing this site's data in your browser's settings removes everything. If you post a review on the game's Play game tab, the review is handled like a blog comment, as described above.</p>
+
+      <h2 id="job-script-helper">Job Script Helper</h2>
+      <p><a href={u("/tools/job-script-helper/")}>Job Script Helper</a> runs entirely in your browser. The form, the script it writes and any script you paste on the Explain my script page stay on the page. The app sends none of it to this site or anywhere else, and it saves nothing in your browser. Copy share link puts your form's settings in the link itself, so only the people you send the link to see them.{onCloudflare && " If you post a review on the Write a script page, the review is handled like a blog comment, as described above."}</p>
 
       <h2>What this site stores in your browser</h2>
       <ul>
@@ -238,6 +241,9 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
       </ul>
       <p>El juego no envía nada de esto a este sitio ni a ningún otro lugar, no tiene anuncios y no recoge información personal. Para borrar tu progreso, usa Reset progress en la pestaña <a href={L("/tools/sankofa-snake/how-to-play/")}>Cómo jugar</a>. Pregunta antes y conserva tus ajustes de sonido y vibración. Borrar los datos de este sitio en los ajustes de tu navegador lo elimina todo. Si publicas una reseña en la pestaña Jugar del juego, se trata igual que un comentario del blog, como se explica arriba.</p>
 
+      <h2 id="job-script-helper">Job Script Helper</h2>
+      <p><a href={L("/tools/job-script-helper/")}>Job Script Helper</a> funciona por completo en tu navegador. El formulario, el script que escribe y cualquier script que pegues en la página Explicar mi script se quedan en la página. La aplicación no envía nada de eso a este sitio ni a ningún otro lugar, y no guarda nada en tu navegador. Copy share link pone la configuración de tu formulario en el propio enlace, así que solo la ven las personas a las que les mandas el enlace.{onCloudflare && " Si publicas una reseña en la página Escribir un script, se trata como un comentario del blog, como se explica arriba."}</p>
+
       <h2>Lo que este sitio guarda en tu navegador</h2>
       <ul>
         <li><code>th.provider</code> y <code>th.model.*</code> en el almacenamiento local: el proveedor y el modelo que elegiste por última vez en la página Rewrite.</li>
@@ -353,6 +359,9 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li>Un numéro de version du format de sauvegarde, pour qu'une version future du jeu puisse le lire.</li>
       </ul>
       <p>Le jeu n'envoie rien de tout cela à ce site ni ailleurs, n'a pas de publicité et ne recueille aucune donnée personnelle. Pour effacer votre progression, utilisez Reset progress dans l'onglet <a href={L("/tools/sankofa-snake/how-to-play/")}>Comment jouer</a>. Le jeu demande d'abord confirmation et garde vos réglages de son et de vibration. Effacer les données de ce site dans les réglages de votre navigateur supprime tout. Si vous publiez un avis dans l'onglet Jouer du jeu, il est traité comme un commentaire du blog, comme décrit plus haut.</p>
+
+      <h2 id="job-script-helper">Job Script Helper</h2>
+      <p><a href={L("/tools/job-script-helper/")}>Job Script Helper</a> fonctionne entièrement dans votre navigateur. Le formulaire, le script qu'il écrit et tout script que vous collez sur la page Expliquer mon script restent sur la page. L'application n'envoie rien de tout cela à ce site ni ailleurs, et elle n'enregistre rien dans votre navigateur. Copy share link met les réglages de votre formulaire dans le lien lui-même, donc seules les personnes à qui vous envoyez le lien les voient.{onCloudflare && " Si vous publiez un avis sur la page Écrire un script, il est traité comme un commentaire du blog, comme expliqué plus haut."}</p>
 
       <h2>Ce que ce site garde dans votre navigateur</h2>
       <ul>

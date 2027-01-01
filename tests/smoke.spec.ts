@@ -527,7 +527,7 @@ test("Sankofa Snake is in the Tools panel and the Tools card opens it", async ({
   const nav = page.getByRole("navigation", { name: "Site", exact: true });
   await expect(nav.locator(".nav-tools-link")).toHaveAttribute("aria-current", "true");
   const panel = page.locator("#tools-panel");
-  await expect(panel.locator(".tools-head")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake"]);
+  await expect(panel.locator(".tools-head")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake", "Job Script Helper"]);
   await expect(panel.locator(".tools-link", { hasText: "About the game" })).toHaveAttribute("aria-current", "page");
 });
 
@@ -835,6 +835,8 @@ test("each part of the site has its own footer note, and only the Humanizer page
     ["tools/sankofa-snake/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
     ["tools/sankofa-snake/play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
     ["tools/sankofa-snake/how-to-play/", /Sankofa Snake runs in your browser/, /\/privacy\/#sankofa-snake$/],
+    ["tools/job-script-helper/", /Job Script Helper runs in your browser/, /\/privacy\/#job-script-helper$/],
+    ["tools/job-script-helper/write/", /Job Script Helper runs in your browser/, /\/privacy\/#job-script-helper$/],
     ["blog/", /Comments are saved on this site|no analytics/, /\/privacy\/(#comments)?$/],
     ["about/", /contact form go through Web3Forms/, /\/privacy\/$/],
     ["privacy/", /ask me through the contact form/, null],
@@ -942,7 +944,7 @@ test("the Sources tab labels each outlet and shows the permission table", async 
 test("the footer has a column for each tool and the game", async ({ page }) => {
   await page.goto("");
   const cols = page.locator(".footer-col summary");
-  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Work and writing", "About Titus", "Professional profiles", "Social media"]);
+  await expect(cols).toHaveText(["Humanizer", "Scraper", "Sankofa Snake", "Job Script Helper", "Work and writing", "About Titus", "Professional profiles", "Social media"]);
   const game = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Sankofa Snake" }) });
   await expect(game.locator("a")).toHaveText(["About the game", "Play game", "How to play", "Teaching"]);
   const socials = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Social media" }) }).locator("a");
@@ -994,8 +996,8 @@ test("the Terminal tab walks through a study and copies working commands", async
 test("the home page shows each tool as a card with its GIF, and the Tools page uses the same GIFs", async ({ page }) => {
   await page.goto("");
   const cards = page.locator(".home-tool");
-  await expect(cards).toHaveCount(3);
-  await expect(cards.locator("h3")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake"]);
+  await expect(cards).toHaveCount(4);
+  await expect(cards.locator("h3")).toHaveText(["titus-humanizer", "titus-scraper", "Sankofa Snake", "Job Script Helper"]);
   await expect(cards.locator("img").first()).toHaveAttribute("src", /\/media\/tools\/titus-humanizer\.gif$/);
   await page.goto("tools/");
   for (const n of ["titus-humanizer", "titus-scraper-2026-12", "sankofa-snake"]) {
@@ -1759,7 +1761,7 @@ test("search opens from the menu, lists Quick links and finds pages as you type"
   await expect(panel).toBeVisible();
   await expect(input).toBeFocused();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(panel.locator(".search-quick a")).toHaveText(["Book a call", "Try the Checker", "Play Sankofa Snake", "Latest blog post", "Write to me", "How to use titus-scraper", "About Titus", "Professional profiles", "Titus's Experience"]);
+  await expect(panel.locator(".search-quick a")).toHaveText(["Book a call", "Try the Checker", "Play Sankofa Snake", "Latest blog post", "Write to me", "How to use titus-scraper", "Write a cluster job script", "About Titus", "Professional profiles", "Titus's Experience"]);
   await input.fill("Sankofa");
   const results = panel.locator(".search-results a");
   await expect(results.first()).toBeVisible();
@@ -2016,4 +2018,17 @@ test("Job Script Helper writes a script and sends an explained script back to th
 test("Job Script Helper clusters page lists every preset", async ({ page }) => {
   await page.goto("tools/job-script-helper/clusters/");
   await expect(page.locator(".jsh-table tbody tr")).toHaveCount(14);
+});
+
+test("Job Script Helper is on the Tools page, in the footer, in search and on the site map", async ({ page }) => {
+  await page.goto("tools/");
+  const card = page.locator(".tool-feature", { hasText: "Job Script Helper" });
+  await expect(card.locator("a.btn").first()).toHaveAttribute("href", /\/tools\/job-script-helper\/write\/$/);
+  const col = page.locator(".footer-col", { has: page.locator("summary", { hasText: "Job Script Helper" }) });
+  await expect(col.locator("a")).toHaveText(["Overview", "Write a script", "Explain my script", "Clusters"]);
+  await page.goto("site-map/");
+  await expect(page.locator("h2", { hasText: "Job Script Helper" })).toBeVisible();
+  await expect(page.locator('main a[href$="/tools/job-script-helper/clusters/"]')).toHaveText("Cluster presets");
+  await page.goto("fr/privacy/");
+  await expect(page.locator("#job-script-helper")).toBeVisible();
 });

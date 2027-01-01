@@ -28,6 +28,13 @@ const words: Record<Exclude<Lang, "en">, Record<string, Words>> = {
       more: "Ver el código",
       alt: "Momentos del video de Sankofa Snake: el logo del pájaro Sankofa, una serpiente de bloques de kente que recoge cauris, el nivel de la carretera con trotros y taxis, las estrellas de cada nivel y el instrumento de cada mundo",
     },
+    "Job Script Helper": {
+      kind: "Aplicación web",
+      blurb: "Escribe scripts de trabajos de Slurm, PBS y LSF para 14 clústeres, explica un script línea por línea y avisa de los errores que impiden que un trabajo empiece. Funciona en tu navegador. La aplicación está en inglés.",
+      cta: "Escribir un script",
+      more: "Más información",
+      alt: "La página Escribir un script: el formulario del clúster Borah a la izquierda y, a la derecha, un script de Slurm con un aviso de que la cola elegida no tiene GPU",
+    },
   },
   fr: {
     "titus-humanizer": {
@@ -50,6 +57,13 @@ const words: Record<Exclude<Lang, "en">, Record<string, Words>> = {
       cta: "Jouer",
       more: "Voir le code",
       alt: "Extraits de la vidéo de Sankofa Snake : le logo de l'oiseau Sankofa, un serpent de blocs de kente qui ramasse des cauris, le niveau de la route avec des trotros et des taxis, les étoiles de chaque niveau et l'instrument de chaque monde",
+    },
+    "Job Script Helper": {
+      kind: "Application web",
+      blurb: "Écrit des scripts de tâches Slurm, PBS et LSF pour 14 clusters, explique un script ligne par ligne et signale les erreurs qui empêchent une tâche de démarrer. Elle fonctionne dans votre navigateur. L'application est en anglais.",
+      cta: "Écrire un script",
+      more: "En savoir plus",
+      alt: "La page Écrire un script : le formulaire du cluster Borah à gauche et, à droite, un script Slurm avec un avertissement indiquant que la file choisie n'a pas de GPU",
     },
   },
 };

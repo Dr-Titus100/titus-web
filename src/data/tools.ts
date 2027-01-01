@@ -69,4 +69,24 @@ export const tools = [
       height: 450,
     },
   },
+  {
+    name: "Job Script Helper",
+    kind: "Web app",
+    blurb: "Writes Slurm, PBS and LSF job scripts for 14 clusters, explains a script line by line and warns about the mistakes that stop a job from starting. It runs in your browser.",
+    href: "/tools/job-script-helper/",
+    version: games["job-script-helper"].version,
+    gradient: "linear-gradient(135deg,#0b3d91,#0071e3,#23955a)",
+    links: [
+      { label: "Write a script", href: "/tools/job-script-helper/write/" },
+      { label: "Explain my script", href: "/tools/job-script-helper/explain/" },
+    ],
+    cta: "Write a script",
+    more: { label: "Learn more", href: "/tools/job-script-helper/" },
+    image: {
+      gif: "/media/tools/job-script-helper.webp",
+      alt: "The Write a script page: the form for the Borah cluster on the left, and on the right a Slurm script with a warning that the chosen queue has no GPUs",
+      width: 800,
+      height: 450,
+    },
+  },
 ];
