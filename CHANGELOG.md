@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2027-01-01
 
+- The chatbot's backup answers, used when Claude is unavailable, now cover Job Script Helper in English, Spanish and French, and the answer about Titus's tools lists four projects. Chat questions about it are labelled Job Script Helper on the review page.
 - Job Script Helper now has a card on the Home and Tools pages, a column in the Tools menu and the footer, a search quick link, a group on the site map, a section on the Privacy page and a place in the chatbot's fact sheet. The Home page shows its four tool cards in two columns.
 - Job Script Helper has four pages under Tools, in English, Spanish and French: Overview, Write a script, Explain my script and Clusters. The Write and Explain pages load the app from its v0.5.0 release, pinned by checksum in `games.config.json`, and the app takes the site's light and dark colours. The Write page has a reviews box with stars and a favorite cluster. Links from the Tools page and the menus come in a later change.
 - On the Rewrite page, Model is now a drop-down with every suggested model for the chosen provider. Another model, at the end of the list, opens a box to type any other model name. Gemini and its first model are still the default.

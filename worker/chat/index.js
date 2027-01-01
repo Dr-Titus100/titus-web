@@ -267,7 +267,7 @@ export async function chatFeedback(request, url, env, ctx, helpers) {
 }
 
 export const INTENT_NAMES = {
-  about: "About Titus", experience: "Experience", humanizer: "Humanizer", scraper: "Scraper", sankofa: "Sankofa Snake",
+  about: "About Titus", experience: "Experience", humanizer: "Humanizer", scraper: "Scraper", sankofa: "Sankofa Snake", job_script_helper: "Job Script Helper",
   booking: "Booking", hiring: "Hiring or work offer", collaboration: "Collaboration or research", bug: "Bug or problem",
   contact: "Contact", off_topic: "Off-topic or abuse",
 };
