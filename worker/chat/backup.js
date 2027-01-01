@@ -166,6 +166,19 @@ export const ENTRIES = [
     },
   },
   {
+    intent: "job_script_helper",
+    keys: {
+      en: ["job script helper", "job script", "slurm", "sbatch", "pbs", "lsf", "hpc", "batch job", "supercomputer"],
+      es: ["job script helper", "script de trabajo", "slurm", "sbatch", "pbs", "lsf", "hpc", "supercomputadora"],
+      fr: ["job script helper", "script de tache", "slurm", "sbatch", "pbs", "lsf", "hpc", "supercalculateur"],
+    },
+    a: {
+      en: "Job Script Helper is a free web app that writes Slurm, PBS and LSF job scripts for 14 clusters, explains a script line by line and warns about the mistakes that stop a job from starting. It runs in your browser. Write a script at {p}tools/job-script-helper/write/ or paste one at {p}tools/job-script-helper/explain/",
+      es: "Job Script Helper es una aplicación web gratuita que escribe scripts de trabajos de Slurm, PBS y LSF para 14 clústeres, explica un script línea por línea y avisa de los errores que impiden que un trabajo empiece. Funciona en tu navegador. Escribe un script en {p}tools/job-script-helper/write/ o pega uno en {p}tools/job-script-helper/explain/",
+      fr: "Job Script Helper est une application web gratuite qui écrit des scripts de tâches Slurm, PBS et LSF pour 14 clusters, explique un script ligne par ligne et signale les erreurs qui empêchent une tâche de démarrer. Elle fonctionne dans votre navigateur. Écrivez un script sur {p}tools/job-script-helper/write/ ou collez-en un sur {p}tools/job-script-helper/explain/",
+    },
+  },
+  {
     intent: "about",
     keys: {
       en: ["tools", "projects", "what did he build", "open source", "github"],
@@ -173,9 +186,9 @@ export const ENTRIES = [
       fr: ["outils", "projets", "qu a t il cree", "open source", "github"],
     },
     a: {
-      en: "Titus built three free, open-source projects: titus-humanizer for clearer writing, titus-scraper for studying public social posts and news, and the Sankofa Snake game. They're all on {p}tools/",
-      es: "Titus creó tres proyectos gratuitos y de código abierto: titus-humanizer para escribir con más claridad, titus-scraper para estudiar publicaciones y noticias públicas, y el juego Sankofa Snake. Están todos en {p}tools/",
-      fr: "Titus a créé trois projets gratuits et open source : titus-humanizer pour écrire plus clairement, titus-scraper pour étudier les publications sociales et les articles publics, et le jeu Sankofa Snake. Ils sont tous sur {p}tools/",
+      en: "Titus built four free, open-source projects: titus-humanizer for clearer writing, titus-scraper for studying public social posts and news, Job Script Helper for cluster job scripts and the Sankofa Snake game. They're all on {p}tools/",
+      es: "Titus creó cuatro proyectos gratuitos y de código abierto: titus-humanizer para escribir con más claridad, titus-scraper para estudiar publicaciones y noticias públicas, Job Script Helper para scripts de trabajos en clústeres y el juego Sankofa Snake. Están todos en {p}tools/",
+      fr: "Titus a créé quatre projets gratuits et open source : titus-humanizer pour écrire plus clairement, titus-scraper pour étudier les publications sociales et les articles publics, Job Script Helper pour les scripts de tâches sur cluster et le jeu Sankofa Snake. Ils sont tous sur {p}tools/",
     },
   },
   {

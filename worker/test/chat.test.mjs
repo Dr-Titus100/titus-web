@@ -362,3 +362,13 @@ test("the fact sheet is built from the site pages and carries no private address
   assert.doesNotMatch(facts, /boisestate\.edu/i);
   assert.doesNotMatch(facts, /[<>]/);
 });
+
+test("the backup answers Job Script Helper questions in each language and links its pages", async () => {
+  const { backupAnswer } = await import("../chat/backup.js");
+  for (const [q, lang] of [["How do I write a Slurm script?", "en"], ["¿Cómo escribo un script de trabajo para Slurm?", "es"], ["Comment écrire un script de tâche sbatch ?", "fr"]]) {
+    const a = backupAnswer(q, lang);
+    assert.equal(a.intent, "job_script_helper", q);
+    assert.match(a.answer, /tools\/job-script-helper\/write\//, q);
+  }
+  assert.match(backupAnswer("What tools did Titus build?", "en").answer, /Job Script Helper/);
+});
