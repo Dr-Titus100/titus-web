@@ -2005,6 +2005,9 @@ test("Job Script Helper writes a script and sends an explained script back to th
   const errors = collectErrors(page);
   await page.goto("tools/job-script-helper/write/");
   await expect(page.locator("#script")).toContainText("#SBATCH --job-name=my-job");
+  await expect(page.locator("#cluster")).toHaveValue("generic");
+  expect(await page.locator("#cluster").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("linear-gradient");
+  await page.selectOption("#cluster", "borah");
   await page.fill("[name=gpus]", "1");
   await expect(page.locator(".preview-sticky")).toContainText("but bsudfq has no GPUs");
   await page.goto("fr/tools/job-script-helper/explain/");

@@ -15,11 +15,11 @@
       "slug": "job-script-helper",
       "name": "Job Script Helper",
       "repo": "Dr-Titus100/job-script-helper",
-      "tag": "v0.5.0",
+      "tag": "v0.5.1",
       "folder": "tools/job-script-helper",
       "files": {
-        "job-script-helper.js": "9c38508ac0bade02bd16182c40342e2bdccd6d6607480595ef51c64339f02e8a",
-        "job-script-helper.css": "4f939fc0cf763f7439e0864ccf606c4d747303dc886c0c994e21f45df596f05a"
+        "job-script-helper.js": "e73b62bcaed10adb422a7391cfafa71c0d0b4c18777b517c7e99ca9bb2beeffc",
+        "job-script-helper.css": "f372365ed32638fd8eecef4c7ffe1b496b359e6f7ab53c6727c485e7e3e1b8a0"
       }
     }
   ]
