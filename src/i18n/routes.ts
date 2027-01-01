@@ -15,6 +15,7 @@ export const translated = new Set([
   "/tools/titus-scraper/", "/tools/titus-scraper/how-to-use/", "/tools/titus-scraper/terminal/", "/tools/titus-scraper/plan/",
   "/tools/titus-scraper/try/", "/tools/titus-scraper/sources/", "/tools/titus-scraper/install/",
   "/tools/sankofa-snake/", "/tools/sankofa-snake/play/", "/tools/sankofa-snake/how-to-play/", "/tools/sankofa-snake/teaching/",
+  "/tools/job-script-helper/", "/tools/job-script-helper/write/", "/tools/job-script-helper/explain/", "/tools/job-script-helper/clusters/",
   "/blog/", ...translatedPosts(),
 ]);
 

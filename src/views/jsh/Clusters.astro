@@ -1,0 +1,140 @@
+---
+import Base from "../../layouts/Base.astro";
+import ToolNav from "../../components/ToolNav.astro";
+import { u } from "../../lib/url";
+import { app, clusters } from "../../data/job-script-helper";
+import { inLang, type Lang } from "../../i18n/routes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (path: string) => u(inLang(lang, path));
+const all = {
+  en: {
+    title: "Clusters in Job Script Helper",
+    description: "The {n} cluster presets in Job Script Helper: which scheduler each one uses, what the page checks for it, and the docs its limits come from.",
+    imageAlt: "Job Script Helper with a Slurm script beside the form, one line explained and a warning above it",
+    eyebrow: "Clusters",
+    h1: "{n} cluster presets, and room for yours",
+    lead: "A preset holds a cluster's partitions and limits, so the page can warn you before you submit. Pick one in the Cluster menu on the Write a script page.",
+    cluster: "Cluster",
+    scheduler: "Scheduler",
+    knows: "What the page knows",
+    checked: "Checked",
+    caption: "Each cluster name links to the docs its values come from.",
+    staleH: "Presets can go out of date",
+    staleP: "Clusters change their partitions and limits. Before you rely on a preset, compare it with the output of {cmd} on your cluster, and submit one small job first.",
+    addH: "Add your cluster",
+    addP: "Each preset is one JSON file in the job-script-helper repository. The contributing guide lists the fields and the steps, and a pull request adds your cluster for everyone.",
+    guide: "Read the contributing guide",
+    presets: "See the preset files",
+    write: "Write a script",
+  },
+  es: {
+    title: "Clústeres en Job Script Helper",
+    description: "Los {n} clústeres preparados en Job Script Helper: qué planificador usa cada uno, qué revisa la página y de qué documentación salen sus límites.",
+    imageAlt: "Job Script Helper con un script de Slurm junto al formulario, una línea explicada y un aviso encima",
+    eyebrow: "Clústeres",
+    h1: "{n} clústeres preparados, y sitio para el tuyo",
+    lead: "Un clúster preparado guarda sus particiones y límites, así la página puede avisarte antes de que envíes el trabajo. Elige uno en el menú Cluster de la página Escribir un script.",
+    cluster: "Clúster",
+    scheduler: "Planificador",
+    knows: "Lo que sabe la página",
+    checked: "Revisado",
+    caption: "Cada nombre de clúster enlaza con la documentación de la que salen sus valores.",
+    staleH: "Los datos pueden quedarse desactualizados",
+    staleP: "Los clústeres cambian sus particiones y límites. Antes de confiar en uno, compáralo con la salida de {cmd} en tu clúster y envía primero un trabajo pequeño.",
+    addH: "Añade tu clúster",
+    addP: "Cada clúster preparado es un archivo JSON en el repositorio job-script-helper. La guía para contribuir explica los campos y los pasos, y un pull request añade tu clúster para todos.",
+    guide: "Leer la guía para contribuir (en inglés)",
+    presets: "Ver los archivos de los clústeres",
+    write: "Escribir un script",
+  },
+  fr: {
+    title: "Les clusters de Job Script Helper",
+    description: "Les {n} préréglages de clusters de Job Script Helper : l'ordonnanceur de chacun, ce que la page vérifie et la documentation d'où viennent ses limites.",
+    imageAlt: "Job Script Helper avec un script Slurm à côté du formulaire, une ligne expliquée et un avertissement au-dessus",
+    eyebrow: "Clusters",
+    h1: "{n} clusters préréglés, et de la place pour le vôtre",
+    lead: "Un préréglage garde les partitions et les limites d'un cluster, pour que la page vous prévienne avant la soumission. Choisissez-en un dans le menu Cluster de la page Écrire un script.",
+    cluster: "Cluster",
+    scheduler: "Ordonnanceur",
+    knows: "Ce que la page sait",
+    checked: "Vérifié le",
+    caption: "Chaque nom de cluster mène à la documentation d'où viennent ses valeurs.",
+    staleH: "Les préréglages peuvent dater",
+    staleP: "Les clusters changent leurs partitions et leurs limites. Avant de vous fier à un préréglage, comparez-le avec la sortie de {cmd} sur votre cluster, et soumettez d'abord une petite tâche.",
+    addH: "Ajoutez votre cluster",
+    addP: "Chaque préréglage est un fichier JSON dans le dépôt job-script-helper. Le guide de contribution liste les champs et les étapes, et une pull request ajoute votre cluster pour tout le monde.",
+    guide: "Lire le guide de contribution (en anglais)",
+    presets: "Voir les fichiers de préréglages",
+    write: "Écrire un script",
+  },
+}[lang];
+const n = String(clusters.length);
+const locale = { en: "en-US", es: "es", fr: "fr" }[lang];
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+const [before, after] = all.staleP.split("{cmd}");
+---
+<Base lang={lang} title={all.title} current="job-script-helper" image="/og/job-script-helper.png" imageAlt={all.imageAlt} description={all.description.replace("{n}", n)}>
+  <ToolNav slot="subnav" tool="job-script-helper" current="clusters" />
+
+  <section class="hero jsh-hero">
+    <div class="wrap wrap-text">
+      <p class="eyebrow">{all.eyebrow}</p>
+      <h1 class="h1">{all.h1.replace("{n}", n)}</h1>
+      <p class="lead">{all.lead}</p>
+      <div class="btn-row">
+        <a class="btn" href={L("/tools/job-script-helper/write/")}>{all.write}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap wrap-text">
+      <div class="jsh-table-wrap">
+        <table class="jsh-table">
+          <caption>{all.caption}</caption>
+          <thead>
+            <tr><th scope="col">{all.cluster}</th><th scope="col">{all.scheduler}</th><th scope="col">{all.knows}</th><th scope="col">{all.checked}</th></tr>
+          </thead>
+          <tbody>
+            {clusters.map((c) => (
+              <tr>
+                <th scope="row"><a href={c.source} hreflang="en">{c.name}</a></th>
+                <td>{c.scheduler}</td>
+                <td>{c.knows[lang]}</td>
+                <td class="jsh-date">{day(c.checked)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap-text jsh-prose">
+      <h2 class="h2">{all.staleH}</h2>
+      <p>{before}<code>sinfo -o "%P %c %m %G %l"</code>{after}</p>
+      <h2 class="h2 jsh-second">{all.addH}</h2>
+      <p>{all.addP}</p>
+      <p class="jsh-links">
+        <a href={`${app.repoUrl}/blob/main/CONTRIBUTING.md`} hreflang="en">{all.guide}</a>
+        <a href={`${app.repoUrl}/tree/main/src/presets`} hreflang="en">{all.presets}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  .jsh-hero { padding-bottom: 48px; }
+  .jsh-table-wrap { overflow-x: auto; }
+  .jsh-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+  .jsh-table th, .jsh-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  .jsh-table thead th { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .jsh-table caption { caption-side: bottom; text-align: left; padding-top: 12px; color: var(--ink-soft); font-size: 14px; }
+  .jsh-table th[scope="row"] { font-weight: 600; white-space: nowrap; }
+  .jsh-date { white-space: nowrap; }
+  .jsh-prose p { font-size: 19px; line-height: 1.55; margin: 20px 0 0; }
+  .jsh-prose h2 { margin-bottom: 8px; }
+  .jsh-second { margin-top: 48px; }
+  .jsh-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+</style>

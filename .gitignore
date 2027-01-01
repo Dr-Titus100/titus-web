@@ -18,3 +18,4 @@ dist-forward/
 !.env.example
 .dev.vars
 .dev.vars.*
+public/tools/job-script-helper/

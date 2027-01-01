@@ -1,0 +1,54 @@
+/* Job Script Helper's colours follow the site's light and dark themes. The app keeps its own defaults inside
+   @scope (.jsh) with no specificity, so these rules win (see "Put it on another site" in the app's README).
+   Variables the app and the site share by name take the site's value with inherit. */
+.jsh {
+  --ink: inherit;
+  --line: inherit;
+  --mono: inherit;
+  --accent: inherit;
+  --muted: var(--ink-soft);
+  --paper: transparent;
+  --card: var(--bg-raised);
+  --brand: var(--accent);
+  --focus: var(--link);
+  --radius: 14px;
+  --error: #b3261e;
+  --error-bg: #fdecea;
+  --warn: #8a5a00;
+  --warn-bg: #fff5de;
+  --note: #22577a;
+  --note-bg: #e8f2f9;
+  font-family: var(--font);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .jsh {
+    --error: #ffb4ab;
+    --error-bg: #3b1714;
+    --warn: #ffd27a;
+    --warn-bg: #33270f;
+    --note: #9ccbec;
+    --note-bg: #102a3c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] .jsh {
+  --error: #ffb4ab;
+  --error-bg: #3b1714;
+  --warn: #ffd27a;
+  --warn-bg: #33270f;
+  --note: #9ccbec;
+  --note-bg: #102a3c;
+  color-scheme: dark;
+}
+
+/* The app's preview sticks to the top as the form scrolls. This keeps it below the site's nav and tabs. */
+.jsh .preview-sticky { top: 124px; }
+
+/* The site gives inline code a grey pill. The app's script lines and hints are code too, so they keep the
+   app's own look. */
+.jsh code:not(.explained-code) { background: none; padding: 0; border-radius: 0; }
+.jsh .explained-code { border-radius: 0; }
+.jsh pre { margin: 0; }

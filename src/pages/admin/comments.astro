@@ -38,6 +38,7 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
             <select id="mod-new-post">
               {posts.map((p) => <option value={p.id}>{p.data.title}</option>)}
               <option value="games/sankofa-snake">Sankofa Snake reviews (a note from you, with no rating)</option>
+              <option value="tools/job-script-helper">Job Script Helper reviews (a note from you, with no rating)</option>
             </select>
           </div>
           <div class="field">
@@ -100,7 +101,9 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
   const blog = login.dataset.blog!;
   const root = login.dataset.root!;
   // A game's reviews show on its Play page. Everything else is a blog post.
-  const pageOf = (post: string) => (post.startsWith("games/") ? `${root}${post}/play/#reviews` : `${blog}${post}/`);
+  const pageOf = (post: string) =>
+    post === "tools/job-script-helper" ? `${root}tools/job-script-helper/write/#reviews`
+      : post.startsWith("games/") ? `${root}${post}/play/#reviews` : `${blog}${post}/`;
   const tokenInput = document.getElementById("mod-token") as HTMLInputElement;
   const forget = document.getElementById("mod-forget") as HTMLButtonElement;
   const status = document.getElementById("mod-status")!;
@@ -152,7 +155,7 @@ const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) =>
     }
     const link = document.createElement("a");
     link.href = pageOf(c.post);
-    link.textContent = c.post.startsWith("games/") ? `${c.post.slice(6)} reviews` : c.post;
+    link.textContent = /^(games|tools)\//.test(c.post) ? `${c.post.replace(/^(games|tools)\//, "")} reviews` : c.post;
     const when = new Date(c.created).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
     meta.append(c.parent ? `${when}, replying to ${c.parentName || "a deleted comment"} on ` : `${when} on `, link);
     const body = document.createElement("p");

@@ -10,6 +10,17 @@
         "sankofa-snake.css": "e8ca5307ef55760946613dd46e7b96df8b9601eff7892afe35f40c2b07e6f879",
         "sankofa-logo.svg": "6cf167e1e5ca40dff9d071c09cda7f8946abd6165b1a08e811cb74337a39b263"
       }
+    },
+    {
+      "slug": "job-script-helper",
+      "name": "Job Script Helper",
+      "repo": "Dr-Titus100/job-script-helper",
+      "tag": "v0.5.0",
+      "folder": "tools/job-script-helper",
+      "files": {
+        "job-script-helper.js": "9c38508ac0bade02bd16182c40342e2bdccd6d6607480595ef51c64339f02e8a",
+        "job-script-helper.css": "4f939fc0cf763f7439e0864ccf606c4d747303dc886c0c994e21f45df596f05a"
+      }
     }
   ]
 }

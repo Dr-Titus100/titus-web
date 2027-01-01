@@ -79,12 +79,16 @@ const APPROVED_SHOWN = 500;
 // A post shows at most this many comments, the newest ones.
 const POST_SHOWN = 500;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
-// A game's reviews, keyed by the game's folder under /games/.
-const GAME = /^games\/[a-z0-9][a-z0-9-]{0,59}$/;
-// The levels and modes a player can name as a favorite in a review, by game.
+// A game's reviews, keyed by the game's folder under /games/, or a tool's, keyed tools/<name>.
+const GAME = /^(games|tools)\/[a-z0-9][a-z0-9-]{0,59}$/;
+// What a reviewer can name as a favorite, by game or tool: a game's levels and modes, or the cluster a
+// Job Script Helper user works on. The ids must match src/data/sankofa-snake.ts and src/data/job-script-helper.ts.
 const FAVORITES = {
   "games/sankofa-snake": ["farm", "park", "market", "city", "road", "lab", "maze", "ocean", "village", "daily", "free", "practice"],
+  "tools/job-script-helper": ["borah", "lemhi", "nersc", "anvil", "expanse", "delta", "bridges2", "frontier", "aurora", "aws-parallelcluster", "aws-pcs", "google-cloud", "azure-cyclecloud", "other"],
 };
+// The page a tool's reviews show on. A game's show on its Play page.
+const REVIEW_PAGES = { "tools/job-script-helper": "/tools/job-script-helper/write/" };
 // Why a reader can report a comment. The page shows the words for each one.
 const REASONS = ["spam", "rude", "personal", "other"];
 // One comment's count for one reason stops here, so a flood of reports can't grow the table.
@@ -93,7 +97,10 @@ const validPost = (post) => SLUG.test(post) || GAME.test(post);
 const isGame = (post) => GAME.test(post);
 // The page a post's comments show on.
 // A game's post key keeps its old folder, games/<name>, but its pages now live under /tools/<name>/.
-const pagePath = (post) => (isGame(post) ? `/tools/${post.replace(/^games\//, "")}/play/` : `/blog/${post}/`);
+const pagePath = (post) =>
+  REVIEW_PAGES[post] ?? (isGame(post) ? `/tools/${post.replace(/^(games|tools)\//, "")}/play/` : `/blog/${post}/`);
+// For the tests.
+export { validPost, pagePath, FAVORITES };
 // The name on Titus's replies from the moderation page.
 const AUTHOR_NAME = "Titus Nyarko Nde";
 // The sender of the new-comment emails. titusnyarkonde.com must be set up for sending in Email Service.
