@@ -57,9 +57,10 @@ const around = (s: string) => s.split("{link}");
               </div>
             </div>
             <div class="field">
-              <label for="model">{t.model}</label>
-              <input type="text" id="model" list="models" spellcheck="false" maxlength="80" aria-describedby="model-note" />
-              <datalist id="models"></datalist>
+              <label for="model-pick">{t.model}</label>
+              <select id="model-pick" aria-describedby="model-note"></select>
+              <label class="sr-only" for="model">{t.modelOther}</label>
+              <input type="text" id="model" spellcheck="false" maxlength="80" placeholder={t.modelOtherPlaceholder} aria-describedby="model-note" hidden />
               <p class="small muted field-note" id="model-note">{t.modelNote.replace("{date}", date)}</p>
             </div>
             <div id="remember-row" hidden>
@@ -245,7 +246,11 @@ const around = (s: string) => s.split("{link}");
 
   let provider: P = (() => { try { const v = localStorage.getItem("th.provider") as P; return v in PROVIDERS ? v : "gemini"; } catch { return "gemini" as P; } })();
   const keyEl = $<HTMLInputElement>("key");
+  // The model comes from a list of suggested models, with "Another model" for any other one the visitor's
+  // account has. modelEl always holds the model that will be used.
   const modelEl = $<HTMLInputElement>("model");
+  const pickEl = $<HTMLSelectElement>("model-pick");
+  const OTHER = "__other";
   const remember = $<HTMLInputElement>("remember");
   $("remember-row").hidden = sharedOrigin;
 
@@ -266,10 +271,17 @@ const around = (s: string) => s.split("{link}");
     provider = p;
     const cfg = PROVIDERS[p];
     $("prov-help").textContent = cfg.keyHint;
-    $("models").replaceChildren(...cfg.models.map((m) => Object.assign(document.createElement("option"), { value: m })));
+    pickEl.replaceChildren(
+      ...cfg.models.map((m) => new Option(m, m)),
+      new Option(M.modelOther, OTHER),
+    );
     let model = "";
     try { model = localStorage.getItem(`th.model.${p}`) || ""; } catch {}
-    modelEl.value = model || cfg.models[0];
+    model = model || cfg.models[0];
+    const known = cfg.models.includes(model);
+    pickEl.value = known ? model : OTHER;
+    modelEl.value = model;
+    modelEl.hidden = known;
     const stored = sharedOrigin ? "" : saved.read(p);
     keyEl.value = keys[p] || stored;
     remember.checked = !!stored;
@@ -293,7 +305,14 @@ const around = (s: string) => s.split("{link}");
   };
   keyEl.addEventListener("input", saveKey);
   remember.addEventListener("change", saveKey);
-  modelEl.addEventListener("change", () => { try { localStorage.setItem(`th.model.${provider}`, modelEl.value.trim()); } catch {} });
+  const keepModel = () => { try { localStorage.setItem(`th.model.${provider}`, modelEl.value.trim()); } catch {} };
+  pickEl.addEventListener("change", () => {
+    const other = pickEl.value === OTHER;
+    modelEl.hidden = !other;
+    if (other) { modelEl.value = ""; modelEl.focus(); }
+    else { modelEl.value = pickEl.value; keepModel(); }
+  });
+  modelEl.addEventListener("change", keepModel);
   $("forget").addEventListener("click", () => {
     for (const p of Object.keys(PROVIDERS) as P[]) delete keys[p];
     saved.clear();

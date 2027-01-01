@@ -1967,3 +1967,28 @@ test("Send Titus a message offers the message form in the chat with outlined pil
   expect((await look(go))[0]).toBe("rgba(0, 0, 0, 0)");
   expect(asked).toBe(0);
 });
+
+test("Rewrite lists every suggested model, starts on Gemini, and takes another model by name", async ({ page }) => {
+  await page.goto("tools/titus-humanizer/rewrite/");
+  const pick = page.locator("#model-pick");
+  await expect(page.locator('#providers button[data-p="gemini"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(pick.locator("option")).toHaveText(["gemini-3.8-flash", "gemini-3.5-flash-lite", "Another model"]);
+  await expect(pick).toHaveValue("gemini-3.8-flash");
+  await expect(page.locator("#model")).toBeHidden();
+  await pick.selectOption("gemini-3.5-flash-lite");
+  await expect(page.locator("#model")).toHaveValue("gemini-3.5-flash-lite");
+  await page.locator('#providers button[data-p="anthropic"]').click();
+  await expect(pick.locator("option")).toHaveText(["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5", "Another model"]);
+  await pick.selectOption("__other");
+  const other = page.locator("#model");
+  await expect(other).toBeVisible();
+  await other.fill("claude-sonnet-5-6");
+  await other.blur();
+  // The choice is kept for the next visit, including a typed one.
+  await page.reload();
+  await page.locator('#providers button[data-p="anthropic"]').click();
+  await expect(pick).toHaveValue("__other");
+  await expect(other).toHaveValue("claude-sonnet-5-6");
+  await page.locator('#providers button[data-p="gemini"]').click();
+  await expect(pick).toHaveValue("gemini-3.5-flash-lite");
+});
