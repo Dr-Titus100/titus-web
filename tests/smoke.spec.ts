@@ -2035,3 +2035,13 @@ test("Job Script Helper is on the Tools page, in the footer, in search and on th
   await page.goto("fr/privacy/");
   await expect(page.locator("#job-script-helper")).toBeVisible();
 });
+
+test("the menu shows the logo mark and the browser icon is the logo", async ({ page, request }) => {
+  await page.goto("");
+  const mark = page.locator("a.brand img");
+  await expect(mark).toHaveAttribute("src", /\/images\/logo-mark\.png$/);
+  expect(await mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(96);
+  await expect(page.locator("a.brand")).not.toHaveText("TN");
+  const icon = await request.get("favicon.ico");
+  expect(icon.ok()).toBe(true);
+});

@@ -4,6 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2027-01-01
 
+- The menu shows Titus's TNN logo in place of the TN letters, and the browser tab and home screen icons use the logo instead of his photo. `scripts/make-icons.mjs` makes them from `src/assets/brand/logo.jpg`.
 - Job Script Helper now loads the app's v0.5.1 release. The Write page starts on Any cluster instead of Borah, every drop-down shows an arrow, and the section labels are bolder.
 - The chatbot's backup answers, used when Claude is unavailable, now cover Job Script Helper in English, Spanish and French, and the answer about Titus's tools lists four projects. Chat questions about it are labelled Job Script Helper on the review page.
 - Job Script Helper now has a card on the Home and Tools pages, a column in the Tools menu and the footer, a search quick link, a group on the site map, a section on the Privacy page and a place in the chatbot's fact sheet. The Home page shows its four tool cards in two columns.
