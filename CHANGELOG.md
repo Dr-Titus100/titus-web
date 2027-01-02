@@ -4,7 +4,7 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2027-01-02
 
-- An appearance button beside the language button offers Match my device, Light and Dark in all three languages. The site follows the device until a visitor picks Light or Dark, and that choice is kept in local storage as `theme`. The Privacy page lists it.
+- An appearance button beside the language button offers Match my device, Light mode and Dark mode in all three languages. The site follows the device until a visitor picks Light mode or Dark mode, and that choice is kept in local storage as `theme`. The Privacy page lists it.
 
 ## 2027-01-01
 
