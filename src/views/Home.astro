@@ -218,8 +218,7 @@ const copy = {
   .home-facts div { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
   .home-facts dt { font-size: 32px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
   .home-facts dd { margin: 0; font-size: 14px; color: var(--ink-soft); }
-  .home-tool { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 28px; transition: transform 0.5s var(--ease); }
-  .home-tool:hover { transform: translateY(-4px); }
+  .home-tool { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 28px; }
   .home-tool p, .home-tool h3 { margin: 0; padding: 0 8px; }
   .home-tool .link-arrow { padding: 0 8px; margin-top: auto; }
   .home-tool-shot { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line-soft); margin-bottom: 8px; }
@@ -231,11 +230,9 @@ const copy = {
   .home-tool-link:focus-visible { outline: none; }
   .home-tool-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -4px; }
   #work { scroll-margin-top: 64px; padding-top: 8px; }
-  .home-tile { min-height: 260px; gap: 10px; padding: 40px; transition: transform 0.5s var(--ease); }
-  .home-tile:hover { transform: translateY(-4px) scale(1.01); }
+  .home-tile { min-height: 260px; gap: 10px; padding: 40px; }
   .home-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: #fff; margin-bottom: 8px; }
   .empty-blog { min-height: 0; padding: 36px 28px; }
-  @media (prefers-reduced-motion: reduce) { .home-tile, .home-tile:hover, .home-tool, .home-tool:hover { transition: none; transform: none; } }
   @media (max-width: 1068px) {
     .home-hero-grid { grid-template-columns: minmax(0, 1fr) 240px; gap: 40px; }
     .home-portrait { width: 240px; height: 240px; }
