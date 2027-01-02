@@ -2036,6 +2036,17 @@ test("Job Script Helper is on the Tools page, in the footer, in search and on th
   await expect(page.locator("#job-script-helper")).toBeVisible();
 });
 
+test("the logo has a gold ring that turns blue on the home page", async ({ page }) => {
+  const ring = async () => page.locator("a.brand").evaluate((el) => getComputedStyle(el).boxShadow);
+  await page.goto("about/");
+  const gold = await ring();
+  expect(gold).toContain("rgb(201, 162, 58)");
+  await page.goto("");
+  await expect(page.locator("a.brand")).toHaveAttribute("aria-current", "page");
+  const home = await ring();
+  expect(home).not.toContain("rgb(201, 162, 58)");
+});
+
 test("the menu shows the logo mark and the browser icon is the logo", async ({ page, request }) => {
   await page.goto("");
   const mark = page.locator("a.brand img");
