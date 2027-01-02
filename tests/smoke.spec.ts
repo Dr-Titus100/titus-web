@@ -2045,3 +2045,26 @@ test("the menu shows the logo mark and the browser icon is the logo", async ({ p
   const icon = await request.get("favicon.ico");
   expect(icon.ok()).toBe(true);
 });
+
+test("the appearance button follows the device, then keeps Light or Dark on every page", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("");
+  const root = page.locator("html");
+  await expect(root).not.toHaveAttribute("data-theme", /./);
+  const menu = page.locator(".nav-theme");
+  if (await page.locator(".theme-btn").isVisible()) await page.click(".theme-btn");
+  else await page.click(".nav-toggle");
+  await expect(menu.locator('.theme-opt[data-theme-choice="system"]')).toHaveAttribute("aria-pressed", "true");
+  await menu.locator('.theme-opt[data-theme-choice="dark"]').click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(0, 0, 0)");
+  await page.goto("es/about/");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator('.nav-theme .theme-opt[data-theme-choice="dark"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".nav-theme .lang-title")).toHaveText("Apariencia");
+  if (await page.locator(".theme-btn").isVisible()) await page.click(".theme-btn");
+  else await page.click(".nav-toggle");
+  await page.locator('.nav-theme .theme-opt[data-theme-choice="system"]').click();
+  await expect(root).not.toHaveAttribute("data-theme", /./);
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
+});

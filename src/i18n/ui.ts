@@ -15,6 +15,7 @@ const en = {
   closeMenu: "Close menu",
   siteNav: "Site",
   language: "Language",
+  theme: { title: "Appearance", button: "Appearance", system: "Match my device", light: "Light mode", dark: "Dark mode" },
   nav: { tools: "Tools", humanizer: "Humanizer", scraper: "Scraper", "sankofa-snake": "Sankofa Snake", blog: "Blog", experience: "Experience", about: "About", book: "Book a call" },
   cols: {
     humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", jsh: "Job Script Helper", work: "Work and writing",
@@ -93,6 +94,7 @@ const es: UI = {
   closeMenu: "Cerrar el menú",
   siteNav: "Sitio",
   language: "Idioma",
+  theme: { title: "Apariencia", button: "Apariencia", system: "Igual que mi dispositivo", light: "Modo claro", dark: "Modo oscuro" },
   nav: { tools: "Herramientas", humanizer: "Humanizer", scraper: "Scraper", "sankofa-snake": "Sankofa Snake", blog: "Blog", experience: "Experiencia", about: "Sobre mí", book: "Reservar" },
   cols: {
     humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", jsh: "Job Script Helper", work: "Trabajo y textos",
@@ -169,6 +171,7 @@ const fr: UI = {
   closeMenu: "Fermer le menu",
   siteNav: "Site",
   language: "Langue",
+  theme: { title: "Apparence", button: "Apparence", system: "Comme mon appareil", light: "Mode clair", dark: "Mode sombre" },
   nav: { tools: "Outils", humanizer: "Humanizer", scraper: "Scraper", "sankofa-snake": "Sankofa Snake", blog: "Blog", experience: "Parcours", about: "À propos", book: "Réserver" },
   cols: {
     humanizer: "Humanizer", scraper: "Scraper", snake: "Sankofa Snake", jsh: "Job Script Helper", work: "Travaux et écrits",

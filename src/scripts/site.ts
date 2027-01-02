@@ -385,6 +385,50 @@ function langMenu() {
   box.addEventListener("focusout", (e) => { if (isOpen() && !box.contains(e.relatedTarget as Node)) setOpen(false); });
 }
 
+// The appearance button opens a panel with Match my device, Light and Dark, and closes like the language one.
+// Light and Dark are saved in local storage as "theme". Match my device removes it, so the site follows the
+// device again. An inline script in the page head applies a saved choice before the page is drawn.
+function themeMenu() {
+  const box = document.querySelector<HTMLElement>(".nav-theme");
+  const btn = box?.querySelector<HTMLButtonElement>(".theme-btn");
+  if (!box || !btn) return;
+  const root = document.documentElement;
+  const current = () => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : "system");
+  const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+  const show = () => {
+    const choice = current();
+    box.querySelectorAll<HTMLButtonElement>(".theme-opt").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.themeChoice === choice)));
+    metas.forEach((m) => {
+      const dark = choice === "dark" || (choice === "system" && m.media.includes("dark"));
+      m.content = dark ? "#000000" : "#ffffff";
+    });
+  };
+  const isOpen = () => box.classList.contains("open");
+  const setOpen = (open: boolean) => {
+    box.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.addEventListener("click", () => {
+    setOpen(!isOpen());
+    if (isOpen()) box.querySelector<HTMLButtonElement>('.theme-opt[aria-pressed="true"]')?.focus();
+  });
+  box.querySelectorAll<HTMLButtonElement>(".theme-opt").forEach((o) => o.addEventListener("click", () => {
+    const choice = o.dataset.themeChoice;
+    try {
+      if (choice === "light" || choice === "dark") localStorage.setItem("theme", choice);
+      else localStorage.removeItem("theme");
+    } catch { /* Storage can be blocked. The choice then lasts until the next page. */ }
+    if (choice === "light" || choice === "dark") root.dataset.theme = choice;
+    else delete root.dataset.theme;
+    show();
+    if (window.matchMedia("(min-width: 735px)").matches) { setOpen(false); btn.focus(); }
+  }));
+  document.addEventListener("click", (e) => { if (isOpen() && !box.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { setOpen(false); btn.focus(); } });
+  box.addEventListener("focusout", (e) => { if (isOpen() && !box.contains(e.relatedTarget as Node)) setOpen(false); });
+  show();
+}
+
 // The footer's site-map columns are open on wide screens and fold into a list of headings on phones.
 function footerColumns() {
   const cols = [...document.querySelectorAll<HTMLDetailsElement>(".footer-col")];
@@ -400,6 +444,7 @@ export function initSite() {
   navAway();
   productBar();
   langMenu();
+  themeMenu();
   search();
   footerColumns();
   revealOnScroll();

@@ -2,6 +2,10 @@
 
 Notable changes to the titus-web site, newest first. The site has no version numbers, so entries are grouped by date.
 
+## 2027-01-02
+
+- An appearance button beside the language button offers Match my device, Light mode and Dark mode in all three languages. The site follows the device until a visitor picks Light mode or Dark mode, and that choice is kept in local storage as `theme`. The Privacy page lists it.
+
 ## 2027-01-01
 
 - The menu shows Titus's TNN logo in place of the TN letters, and the browser tab and home screen icons use the logo instead of his photo. `scripts/make-icons.mjs` makes them from `src/assets/brand/logo.jpg`.

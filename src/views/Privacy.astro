@@ -8,7 +8,7 @@ import { inLang, type Lang } from "../i18n/routes";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (path: string) => u(inLang(lang, path));
-const updated = { en: "January 1, 2027", es: "1 de enero de 2027", fr: "1er janvier 2027" }[lang];
+const updated = { en: "January 2, 2027", es: "2 de enero de 2027", fr: "2 janvier 2027" }[lang];
 const copy = {
   en: { title: "Privacy", description: "What this website does with your text, your API keys and your messages, and what it stores in your browser.", updated: "Last updated" },
   es: { title: "Privacidad", description: "Qué hace este sitio web con tu texto, tus claves de API y tus mensajes, y qué guarda en tu navegador.", updated: "Última actualización:" },
@@ -130,6 +130,7 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li><code>th.provider</code> and <code>th.model.*</code> in local storage: the provider and model you last picked on the Rewrite page.</li>
         <li><code>th.key.*</code> in local storage: your API key, only if you turned on Remember. It expires after 30 days.</li>
         <li><code>sankofa-snake/v1</code> in local storage: your Sankofa Snake progress and switches, as listed above.</li>
+        <li><code>theme</code> in local storage: Light mode or Dark mode, if you picked one with the appearance button. Match my device removes it.</li>
         {onCloudflare && <li><code>chat</code> in session storage: your questions and the chatbot's answers in this tab, until you close it or choose Start over.</li>}
         <li><code>comments-admin-token</code> in session storage, on the moderation page only: my admin token, until I close the tab. Readers never see that page.</li>
         <li>Your browser's normal cache of the pages, the Python runtime and the video.</li>
@@ -249,6 +250,7 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li><code>th.provider</code> y <code>th.model.*</code> en el almacenamiento local: el proveedor y el modelo que elegiste por última vez en la página Rewrite.</li>
         <li><code>th.key.*</code> en el almacenamiento local: tu clave de API, solo si activaste Remember. Caduca a los 30 días.</li>
         <li><code>sankofa-snake/v1</code> en el almacenamiento local: tu progreso y tus ajustes de Sankofa Snake, como se indica arriba.</li>
+        <li><code>theme</code> en el almacenamiento local: Modo claro o Modo oscuro, si elegiste uno con el botón de apariencia. Igual que mi dispositivo lo borra.</li>
         {onCloudflare && <li><code>chat</code> en el almacenamiento de sesión: tus preguntas y las respuestas del chatbot en esta pestaña, hasta que la cierras o eliges Empezar de nuevo.</li>}
         <li><code>comments-admin-token</code> en el almacenamiento de sesión, solo en la página de moderación: mi token de administrador, hasta que cierro la pestaña. Los lectores nunca ven esa página.</li>
         <li>La caché normal de tu navegador con las páginas, el entorno de Python y el video.</li>
@@ -368,6 +370,7 @@ const onCloudflare = process.env.SITE_HOST === "cloudflare";
         <li><code>th.provider</code> et <code>th.model.*</code> dans le stockage local, pour le fournisseur et le modèle choisis en dernier sur la page Rewrite.</li>
         <li><code>th.key.*</code> dans le stockage local, pour votre clé d'API, seulement si vous avez activé Remember. Elle expire au bout de 30 jours.</li>
         <li><code>sankofa-snake/v1</code> dans le stockage local, pour votre progression et vos réglages de Sankofa Snake, comme indiqué plus haut.</li>
+        <li><code>theme</code> dans le stockage local, pour Mode clair ou Mode sombre si vous en avez choisi un avec le bouton d'apparence. Comme mon appareil le supprime.</li>
         {onCloudflare && <li><code>chat</code> dans le stockage de session, pour vos questions et les réponses du chatbot dans cet onglet, jusqu'à ce que vous le fermiez ou choisissiez Recommencer.</li>}
         <li><code>comments-admin-token</code> dans le stockage de session, seulement sur la page de modération, pour mon jeton d'administrateur, jusqu'à ce que je ferme l'onglet. Les lecteurs ne voient jamais cette page.</li>
         <li>Le cache habituel de votre navigateur pour les pages, l'environnement Python et la vidéo.</li>
