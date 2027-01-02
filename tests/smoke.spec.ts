@@ -2036,6 +2036,19 @@ test("Job Script Helper is on the Tools page, in the footer, in search and on th
   await expect(page.locator("#job-script-helper")).toBeVisible();
 });
 
+test("Job Script Helper buttons and module pills start as blue outlines and fill on hover", async ({ page }) => {
+  await page.goto("tools/job-script-helper/write/");
+  await page.locator("#cluster").selectOption("borah");
+  const pills = page.locator(".jsh .btn:visible, .jsh .chip:visible");
+  expect(await pills.count()).toBeGreaterThan(3);
+  for (const bg of await pills.evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor))) {
+    expect(bg).toBe("rgba(0, 0, 0, 0)");
+  }
+  const copy = page.locator("#copy");
+  await copy.hover();
+  await expect.poll(() => copy.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+});
+
 test("the logo has a gold ring that turns blue on the home page", async ({ page }) => {
   const ring = async () => page.locator("a.brand").evaluate((el) => getComputedStyle(el).boxShadow);
   await page.goto("about/");

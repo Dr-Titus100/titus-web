@@ -4,6 +4,8 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2027-01-02
 
+- On the Job Script Helper pages, every button and module pill starts as an outline with a blue edge and fills blue only on hover or when pressed, so none looks selected at first.
+- The Job Script Helper overview says "A shared link keeps your settings in the address itself."
 - The logo in the menu has a gold ring like the photos on the Home and About pages. On the Home page the ring turns the same blue as the line under the current page in the menu.
 - An appearance button beside the language button offers Match my device, Light mode and Dark mode in all three languages. The site follows the device until a visitor picks Light mode or Dark mode, and that choice is kept in local storage as `theme`. The Privacy page lists it.
 
