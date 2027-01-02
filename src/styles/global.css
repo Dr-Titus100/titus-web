@@ -510,7 +510,7 @@ a.tile:hover .link-arrow { text-decoration: underline; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card):hover { translate: none; }
+  :is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card):not(.copy-card):hover { translate: none; }
 }
 /* Arrow links ("Read the post ›", "Try the Checker ›", "Show details ›") get a blue underline on hover, both when
    the pointer is on the link and when it is anywhere on a card that opens as one link. */
