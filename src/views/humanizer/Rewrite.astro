@@ -244,7 +244,9 @@ const around = (s: string) => s.split("{link}");
   if (sharedOrigin) saved.clear();
   try { for (const name of Object.keys(sessionStorage)) if (name.startsWith("th.key.")) sessionStorage.removeItem(name); } catch {}
 
-  let provider: P = (() => { try { const v = localStorage.getItem("th.provider") as P; return v in PROVIDERS ? v : "gemini"; } catch { return "gemini" as P; } })();
+  // Every visit starts on Gemini, which has a free tier. The key and model saved for each provider stay.
+  let provider: P = "gemini";
+  try { localStorage.removeItem("th.provider"); } catch {}
   const keyEl = $<HTMLInputElement>("key");
   // The model comes from a list of suggested models, with "Another model" for any other one the visitor's
   // account has. modelEl always holds the model that will be used.
@@ -291,7 +293,6 @@ const around = (s: string) => s.split("{link}");
     policy.href = cfg.policyUrl;
     policy.textContent = f("read", { policy: cfg.policyName });
     describeStorage();
-    try { localStorage.setItem("th.provider", p); } catch {}
   }
   const providerChoice = initChoice($("providers"), (b) => selectProvider(b.dataset.p as P));
   providerChoice.select(providerChoice.buttons.find((b) => b.dataset.p === provider)!);

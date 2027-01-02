@@ -4,6 +4,13 @@ Notable changes to the titus-web site, newest first. The site has no version num
 
 ## 2027-01-02
 
+- The Tools menu shows Overview at the same size as the tool names.
+- The Rewrite page starts on Gemini on every visit. The key and model saved for each provider stay.
+- The copy cards on Any chatbot and the before and after cards rise on hover too.
+- Job Script Helper buttons are round pills like the rest of the site.
+- The blog lists posts three to a row on wide screens.
+- The About page lists six areas of work, with a link to each tool.
+- The titus-scraper pages say Claude or ChatGPT wherever the assistant reads or writes, in all three languages. The Sources tab's first status reads "Read by Titus".
 - Cards that show content or open a page rise a little under the pointer, across the site. Cards that hold a form or a tool stay still. Arrow links such as "Read the post", "Try the Checker" and "Show details" get a blue underline on hover.
 - On the Job Script Helper pages, every button and module pill starts as an outline with a blue edge and fills blue only on hover or when pressed, so none looks selected at first.
 - The Job Script Helper overview says "A shared link keeps your settings in the address itself."

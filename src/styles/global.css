@@ -266,7 +266,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .nav.tools-open .tools-col:nth-of-type(5) { transition-delay: 0.2s; }
 .nav.tools-open .tools-col:nth-of-type(6) { transition-delay: 0.24s; }
 .tools-eyebrow { margin: 0 0 12px; font-size: 12px; color: var(--ink-mid); }
-.tools-overview { font-size: 24px; font-weight: 600; color: var(--ink); }
+.tools-overview { display: inline-block; font-size: 17px; font-weight: 600; color: var(--ink); }
 .tools-head { display: inline-block; font-size: 17px; font-weight: 600; color: var(--ink); margin: 22px 0 8px; }
 .tools-col ul { list-style: none; margin: 0; padding: 0; }
 .tools-link { display: inline-block; padding: 4px 0; font-size: 13px; color: var(--ink-mid); }
@@ -386,7 +386,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
   .tools-col, .nav.tools-open .tools-col { opacity: 1; transform: none; transition: none; }
   .tools-back { display: inline-flex; align-items: center; background: none; border: 0; padding: 12px 0; margin-bottom: 8px; font: inherit; font-size: 17px; color: var(--link); cursor: pointer; }
   .tools-eyebrow { display: none; }
-  .tools-overview { display: block; font-size: 28px; padding: 4px 0 8px; }
+  .tools-overview { display: block; font-size: 21px; padding: 4px 0 8px; }
   .tools-head { display: block; font-size: 21px; margin: 20px 0 4px; }
   .tools-link { display: block; font-size: 17px; padding: 8px 0; }
   .nav-scrim { display: none; }
@@ -498,19 +498,19 @@ a.tile:hover .link-arrow { text-decoration: underline; }
 /* Cards that show content or open a page rise a little under the pointer. Cards that hold a form or a tool
    (the Checker, the Rewrite form, the install and chatbot steps) stay still so they don't move while someone types.
    The rise uses translate, so it adds to the scroll reveal's transform instead of replacing it. */
-:is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card):not(.copy-card) {
+:is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card, .ba-before, .ba-after) {
   transition: transform 0.6s var(--ease), translate 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
   transition-delay: var(--d, 0s), 0s, 0s, 0s;
 }
 @media (hover: hover) {
-  :is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card):not(.copy-card):hover {
+  :is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card, .ba-before, .ba-after):hover {
     translate: 0 -4px;
     border-color: var(--line);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card):not(.copy-card):hover { translate: none; }
+  :is(a.card, .card.reveal, .card:has(.link-arrow), .role-card, .lead-card, .jsh-card, .ba-before, .ba-after):hover { translate: none; }
 }
 /* Arrow links ("Read the post ›", "Try the Checker ›", "Show details ›") get a blue underline on hover, both when
    the pointer is on the link and when it is anywhere on a card that opens as one link. */

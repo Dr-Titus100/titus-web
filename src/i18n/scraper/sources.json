@@ -18,7 +18,7 @@
   "k16": "What each step may do with an item",
   "k17": "<code>analyze</code> labels every item with the reasons that apply to it, and each step checks the label before it runs. An item can have several reasons, and the strictest answer wins. \"Review\" means the step leaves the item out unless you pass the switch named in the row.",
   "k18": "Reason",
-  "k19": "The steps are counting, statistics, the local models, the embeddings behind the topic model, what Claude reads, video transcription and the report's source list. An item with none of these reasons goes through every step. Each approval in <code>sources.csv</code> can also limit its items to some steps with its <code>purpose</code> column.",
+  "k19": "The steps are counting, statistics, the local models, the embeddings behind the topic model, what Claude or ChatGPT reads, video transcription and the report's source list. An item with none of these reasons goes through every step. Each approval in <code>sources.csv</code> can also limit its items to some steps with its <code>purpose</code> column.",
   "k20": "World news outlets by country",
   "k21": "Every outlet's headlines and posts still count in the figures, whatever its label, except the ones never contacted. Sites change their addresses, block automated readers or go behind a paywall, so some outlets fail in any run. The run lists them with the reason. Try your own selection in <a href=\"@@/tools/titus-scraper/plan/@@\">Plan a study</a>.",
   "sources": [
@@ -32,7 +32,7 @@
     "Mastodon",
     "Social",
     "None",
-    "Ready-made approval for four default servers, each with its own row. Posts stay out of what Claude reads unless digest --include-mastodon"
+    "Ready-made approval for four default servers, each with its own row. Posts stay out of what Claude or ChatGPT reads unless digest --include-mastodon"
    ],
    [
     "YouTube",
@@ -44,7 +44,7 @@
     "Reddit",
     "Social",
     "REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT",
-    "Needs approval through Reddit for Researchers. Its terms forbid AI training, so its items count but stay out of the models and what Claude reads. Reddit starts removing Data API access on 12 January 2027"
+    "Needs approval through Reddit for Researchers. Its terms forbid AI training, so its items count but stay out of the models and what Claude or ChatGPT reads. Reddit starts removing Data API access on 12 January 2027"
    ],
    [
     "GDELT",
@@ -56,13 +56,13 @@
     "The New York Times",
     "News API",
     "NYT_API_KEY",
-    "Needs a named approval. Metadata only, and its items stay out of what Claude reads"
+    "Needs a named approval. Metadata only, and its items stay out of what Claude or ChatGPT reads"
    ],
    [
     "The Guardian",
     "News API",
     "GUARDIAN_API_KEY",
-    "Only under a written licence from the Guardian. Items count but stay out of the models and what Claude reads, and are deleted 24 hours after collection"
+    "Only under a written licence from the Guardian. Items count but stay out of the models and what Claude or ChatGPT reads, and are deleted 24 hours after collection"
    ],
    [
     "World news outlets",
@@ -91,7 +91,7 @@
   "statuses": [
    [
     "read",
-    "Read by Claude",
+    "Read by Titus",
     "Terms say nothing against AI use and robots.txt allows Claude. Text reaches the models and the reading packet by default."
    ],
    [
@@ -102,17 +102,17 @@
    [
     "unknown",
     "AI use unknown",
-    "No terms page to read. Collected and counted. The models skip it unless analyze --include-unknown-ai, and Claude reads it only with digest --include-unknown-ai."
+    "No terms page to read. Collected and counted. The models skip it unless analyze --include-unknown-ai, and Claude or ChatGPT reads it only with digest --include-unknown-ai."
    ],
    [
     "unknown-claude",
     "AI use unknown, blocks Claude",
-    "Needs both digest switches before Claude reads it."
+    "Needs both digest switches before Claude or ChatGPT reads it."
    ],
    [
     "ai-no",
     "robots.txt says no to AI",
-    "Collected and counted, never read by Claude or the models."
+    "Collected and counted, never read by Claude, ChatGPT or the models."
    ],
    [
     "headlines",
@@ -149,7 +149,7 @@
    ],
    [
     "llm",
-    "Claude"
+    "Claude or ChatGPT"
    ],
    [
     "transcribe",
@@ -167,7 +167,7 @@
   "a1": "Sources, the keys they need and how to approve them",
   "a2": "The permission table from references/policy/permissions.csv",
   "englishNote": "",
-  "outletsLead": "{n} English-language outlets in {c} countries and regions. Name the countries with <code>--country</code>, or add any other site with <code>--site</code>. Each outlet shows what v2.5.1 does with it. {r} of them reach the text Claude reads by default.",
+  "outletsLead": "{n} English-language outlets in {c} countries and regions. Name the countries with <code>--country</code>, or add any other site with <code>--site</code>. Each outlet shows what v2.5.1 does with it. {r} of them reach the text Claude or ChatGPT reads by default.",
   "perm": {
    "allow": "Allow",
    "deny": "Deny",
@@ -175,7 +175,7 @@
   }
  },
  "es": {
-  "outletsLead": "{n} medios en inglés en {c} países y regiones. Nombra los países con <code>--country</code>, o añade cualquier otro sitio con <code>--site</code>. Cada medio muestra lo que hace con él la versión 2.5.1. {r} de ellos llegan por defecto al texto que lee Claude.",
+  "outletsLead": "{n} medios en inglés en {c} países y regiones. Nombra los países con <code>--country</code>, o añade cualquier otro sitio con <code>--site</code>. Cada medio muestra lo que hace con él la versión 2.5.1. {r} de ellos llegan por defecto al texto que lee Claude o ChatGPT.",
   "perm": {
    "allow": "Permitido",
    "deny": "Prohibido",
@@ -199,7 +199,7 @@
     "Mastodon",
     "Social",
     "Ninguna",
-    "Aprobación ya preparada para cuatro servidores por defecto, cada uno con su fila. Las publicaciones quedan fuera de lo que lee Claude salvo con digest --include-mastodon"
+    "Aprobación ya preparada para cuatro servidores por defecto, cada uno con su fila. Las publicaciones quedan fuera de lo que lee Claude o ChatGPT salvo con digest --include-mastodon"
    ],
    [
     "YouTube",
@@ -211,7 +211,7 @@
     "Reddit",
     "Social",
     "REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET y REDDIT_USER_AGENT",
-    "Necesita aprobación por medio de Reddit for Researchers. Sus condiciones prohíben entrenar IA, así que sus elementos cuentan pero quedan fuera de los modelos y de lo que lee Claude. Reddit empieza a retirar el acceso a su Data API el 12 de enero de 2027"
+    "Necesita aprobación por medio de Reddit for Researchers. Sus condiciones prohíben entrenar IA, así que sus elementos cuentan pero quedan fuera de los modelos y de lo que lee Claude o ChatGPT. Reddit empieza a retirar el acceso a su Data API el 12 de enero de 2027"
    ],
    [
     "GDELT",
@@ -223,13 +223,13 @@
     "The New York Times",
     "API de noticias",
     "NYT_API_KEY",
-    "Necesita una aprobación con nombre. Solo metadatos, y sus elementos quedan fuera de lo que lee Claude"
+    "Necesita una aprobación con nombre. Solo metadatos, y sus elementos quedan fuera de lo que lee Claude o ChatGPT"
    ],
    [
     "The Guardian",
     "API de noticias",
     "GUARDIAN_API_KEY",
-    "Solo con una licencia escrita de The Guardian. Los elementos cuentan pero quedan fuera de los modelos y de lo que lee Claude, y se borran 24 horas después de la recogida"
+    "Solo con una licencia escrita de The Guardian. Los elementos cuentan pero quedan fuera de los modelos y de lo que lee Claude o ChatGPT, y se borran 24 horas después de la recogida"
    ],
    [
     "Medios de noticias del mundo",
@@ -258,7 +258,7 @@
   "statuses": [
    [
     "read",
-    "Lo lee Claude",
+    "Lo lee Titus",
     "Las condiciones no dicen nada contra el uso de IA y robots.txt permite a Claude. Por defecto, el texto llega a los modelos y al paquete de lectura."
    ],
    [
@@ -269,17 +269,17 @@
    [
     "unknown",
     "Uso de IA desconocido",
-    "No hay página de condiciones que leer. Se recoge y se cuenta. Los modelos lo omiten salvo con analyze --include-unknown-ai, y Claude solo lo lee con digest --include-unknown-ai."
+    "No hay página de condiciones que leer. Se recoge y se cuenta. Los modelos lo omiten salvo con analyze --include-unknown-ai, y Claude o ChatGPT solo lo lee con digest --include-unknown-ai."
    ],
    [
     "unknown-claude",
     "Uso de IA desconocido, bloquea a Claude",
-    "Necesita las dos opciones de digest antes de que Claude lo lea."
+    "Necesita las dos opciones de digest antes de que Claude o ChatGPT lo lea."
    ],
    [
     "ai-no",
     "robots.txt dice no a la IA",
-    "Se recoge y se cuenta, pero nunca lo leen Claude ni los modelos."
+    "Se recoge y se cuenta, pero nunca lo leen Claude, ChatGPT ni los modelos."
    ],
    [
     "headlines",
@@ -316,7 +316,7 @@
    ],
    [
     "llm",
-    "Claude"
+    "Claude o ChatGPT"
    ],
    [
     "transcribe",
@@ -345,12 +345,12 @@
   "k16": "Lo que puede hacer cada paso con un elemento",
   "k17": "<code>analyze</code> etiqueta cada elemento con los motivos que le corresponden, y cada paso revisa la etiqueta antes de ejecutarse. Un elemento puede tener varios motivos, y gana la respuesta más estricta. \"Revisar\" significa que el paso deja fuera el elemento salvo que pases la opción que nombra la fila.",
   "k18": "Motivo",
-  "k19": "Los pasos son el recuento, la estadística, los modelos locales, los embeddings del modelo de temas, lo que lee Claude, la transcripción de videos y la lista de fuentes del informe. Un elemento sin ninguno de estos motivos pasa por todos los pasos. Cada aprobación de <code>sources.csv</code> también puede limitar sus elementos a algunos pasos con su columna <code>purpose</code>.",
+  "k19": "Los pasos son el recuento, la estadística, los modelos locales, los embeddings del modelo de temas, lo que lee Claude o ChatGPT, la transcripción de videos y la lista de fuentes del informe. Un elemento sin ninguno de estos motivos pasa por todos los pasos. Cada aprobación de <code>sources.csv</code> también puede limitar sus elementos a algunos pasos con su columna <code>purpose</code>.",
   "k20": "Medios de noticias del mundo por país",
   "k21": "Los titulares y publicaciones de cada medio siguen contando en las figuras, sea cual sea su etiqueta, salvo los que nunca se contactan. Los sitios cambian de dirección, bloquean a los lectores automáticos o pasan a un muro de pago, así que algunos medios fallan en cualquier estudio. El estudio los lista con el motivo. Prueba tu propia selección en <a href=\"@@/tools/titus-scraper/plan/@@\">Planear un estudio</a>."
  },
  "fr": {
-  "outletsLead": "{n} médias en anglais dans {c} pays et régions. Nommez les pays avec <code>--country</code>, ou ajoutez n'importe quel autre site avec <code>--site</code>. Chaque média indique ce qu'en fait la version 2.5.1. {r} d'entre eux arrivent par défaut dans le texte que lit Claude.",
+  "outletsLead": "{n} médias en anglais dans {c} pays et régions. Nommez les pays avec <code>--country</code>, ou ajoutez n'importe quel autre site avec <code>--site</code>. Chaque média indique ce qu'en fait la version 2.5.1. {r} d'entre eux arrivent par défaut dans le texte que lit Claude ou ChatGPT.",
   "perm": {
    "allow": "Autorisé",
    "deny": "Interdit",
@@ -374,7 +374,7 @@
     "Mastodon",
     "Réseau social",
     "Aucune",
-    "Approbation toute prête pour quatre serveurs par défaut, chacun avec sa ligne. Les publications restent hors de ce que lit Claude, sauf avec digest --include-mastodon"
+    "Approbation toute prête pour quatre serveurs par défaut, chacun avec sa ligne. Les publications restent hors de ce que lit Claude ou ChatGPT, sauf avec digest --include-mastodon"
    ],
    [
     "YouTube",
@@ -386,7 +386,7 @@
     "Reddit",
     "Réseau social",
     "REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET et REDDIT_USER_AGENT",
-    "Demande une approbation via Reddit for Researchers. Ses conditions interdisent l'entraînement d'IA, donc ses éléments comptent mais restent hors des modèles et de ce que lit Claude. Reddit commence à retirer l'accès à sa Data API le 12 janvier 2027"
+    "Demande une approbation via Reddit for Researchers. Ses conditions interdisent l'entraînement d'IA, donc ses éléments comptent mais restent hors des modèles et de ce que lit Claude ou ChatGPT. Reddit commence à retirer l'accès à sa Data API le 12 janvier 2027"
    ],
    [
     "GDELT",
@@ -398,13 +398,13 @@
     "The New York Times",
     "API d'actualité",
     "NYT_API_KEY",
-    "Demande une approbation nommée. Métadonnées seulement, et ses éléments restent hors de ce que lit Claude"
+    "Demande une approbation nommée. Métadonnées seulement, et ses éléments restent hors de ce que lit Claude ou ChatGPT"
    ],
    [
     "The Guardian",
     "API d'actualité",
     "GUARDIAN_API_KEY",
-    "Seulement avec une licence écrite du Guardian. Les éléments comptent mais restent hors des modèles et de ce que lit Claude, et sont supprimés 24 heures après la collecte"
+    "Seulement avec une licence écrite du Guardian. Les éléments comptent mais restent hors des modèles et de ce que lit Claude ou ChatGPT, et sont supprimés 24 heures après la collecte"
    ],
    [
     "Médias d'actualité du monde",
@@ -433,7 +433,7 @@
   "statuses": [
    [
     "read",
-    "Lu par Claude",
+    "Lu par Titus",
     "Les conditions ne disent rien contre l'usage de l'IA et robots.txt autorise Claude. Par défaut, le texte arrive dans les modèles et le dossier de lecture."
    ],
    [
@@ -444,17 +444,17 @@
    [
     "unknown",
     "Règles sur l'IA inconnues",
-    "Pas de page de conditions à lire. Collecté et compté. Les modèles l'écartent sauf avec analyze --include-unknown-ai, et Claude ne le lit qu'avec digest --include-unknown-ai."
+    "Pas de page de conditions à lire. Collecté et compté. Les modèles l'écartent sauf avec analyze --include-unknown-ai, et Claude ou ChatGPT ne le lit qu'avec digest --include-unknown-ai."
    ],
    [
     "unknown-claude",
     "Règles sur l'IA inconnues, bloque Claude",
-    "Demande les deux options de digest avant que Claude le lise."
+    "Demande les deux options de digest avant que Claude ou ChatGPT le lise."
    ],
    [
     "ai-no",
     "robots.txt refuse l'IA",
-    "Collecté et compté, jamais lu par Claude ni par les modèles."
+    "Collecté et compté, jamais lu par Claude, ChatGPT ni les modèles."
    ],
    [
     "headlines",
@@ -491,7 +491,7 @@
    ],
    [
     "llm",
-    "Claude"
+    "Claude ou ChatGPT"
    ],
    [
     "transcribe",
@@ -520,7 +520,7 @@
   "k16": "Ce que chaque étape peut faire d'un élément",
   "k17": "<code>analyze</code> marque chaque élément avec les raisons qui le concernent, et chaque étape vérifie la marque avant de tourner. Un élément peut avoir plusieurs raisons, et la réponse la plus stricte l'emporte. \"À vérifier\" veut dire que l'étape écarte l'élément sauf si vous passez l'option nommée sur la ligne.",
   "k18": "Raison",
-  "k19": "Les étapes sont le comptage, les statistiques, les modèles locaux, les embeddings du modèle de thèmes, ce que lit Claude, la transcription des vidéos et la liste des sources du rapport. Un élément sans aucune de ces raisons passe par toutes les étapes. Chaque approbation de <code>sources.csv</code> peut aussi limiter ses éléments à certaines étapes avec sa colonne <code>purpose</code>.",
+  "k19": "Les étapes sont le comptage, les statistiques, les modèles locaux, les embeddings du modèle de thèmes, ce que lit Claude ou ChatGPT, la transcription des vidéos et la liste des sources du rapport. Un élément sans aucune de ces raisons passe par toutes les étapes. Chaque approbation de <code>sources.csv</code> peut aussi limiter ses éléments à certaines étapes avec sa colonne <code>purpose</code>.",
   "k20": "Médias d'actualité du monde par pays",
   "k21": "Les titres et les publications de chaque média comptent dans les figures, quelle que soit leur étiquette, sauf ceux qui ne sont jamais contactés. Les sites changent d'adresse, bloquent les lecteurs automatiques ou passent derrière un paywall, donc certains médias échouent à chaque étude. L'étude les liste avec la raison. Essayez votre propre sélection dans <a href=\"@@/tools/titus-scraper/plan/@@\">Planifier une étude</a>."
  }
