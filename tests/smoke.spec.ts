@@ -132,15 +132,18 @@ test("the Checker scores the sample text", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Rewrite switches provider and remembers the choice", async ({ page }) => {
+test("Rewrite switches provider and starts on Gemini again on the next visit", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("tools/titus-humanizer/rewrite/");
+  await page.evaluate(() => localStorage.setItem("th.provider", "openai"));
+  await page.reload();
+  await expect(page.locator('#providers [data-p="gemini"]')).toHaveAttribute("aria-pressed", "true");
   await page.click('#providers [data-p="anthropic"]');
   await expect(page.locator('#providers [data-p="anthropic"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('#providers [data-p="gemini"]')).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#prov-name")).toHaveText("Anthropic Claude");
   await page.reload();
-  await expect(page.locator('#providers [data-p="anthropic"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#providers [data-p="gemini"]')).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
 
@@ -931,7 +934,7 @@ test("the Sources tab labels each outlet and shows the permission table", async 
   await page.goto("tools/titus-scraper/sources/");
   await expect(page.locator("table").first()).not.toContainText("Threads");
   await expect(page.locator("#outlets .lead")).toContainText("165 English-language outlets");
-  await expect(page.locator("#outlets .lead")).toContainText("20 of them reach the text Claude reads by default");
+  await expect(page.locator("#outlets .lead")).toContainText("20 of them reach the text Claude or ChatGPT reads by default");
   await expect(page.locator("#outlets li .ostat")).toHaveCount(165);
   const ghana = page.locator("#outlets details", { has: page.locator("summary", { hasText: /^Ghana/ }) });
   await expect(ghana.locator("li", { hasText: "GhanaWeb" })).toContainText("Headlines only");
@@ -2062,6 +2065,35 @@ test("cards rise on hover and arrow links get an underline", async ({ page, isMo
   const details = page.locator(".role-more summary").first();
   await details.hover();
   await expect(details).toHaveCSS("text-decoration-line", "underline");
+  for (const [path, sel] of [["tools/titus-humanizer/any-chatbot/", ".copy-card"], ["tools/titus-humanizer/", ".ba-after"]]) {
+    await page.goto(path);
+    const c = page.locator(sel).first();
+    await c.scrollIntoViewIfNeeded();
+    const b = await c.boundingBox();
+    await page.mouse.move(b!.x + b!.width / 2, b!.y + b!.height / 2);
+    await expect.poll(() => c.evaluate((el) => getComputedStyle(el).translate)).not.toBe("none");
+  }
+});
+
+test("the blog lists posts three to a row and About lists six areas of work", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop layout");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("blog/");
+  const cols = await page.locator("#posts").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(cols).toBe(3);
+  await page.goto("about/");
+  await expect(page.locator("#focus .card")).toHaveCount(6);
+  await expect(page.locator("#focus .link-arrow")).toHaveCount(5);
+});
+
+test("the Tools menu Overview matches the tool names and the scraper names both assistants", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop menu");
+  await page.goto("tools/titus-scraper/sources/");
+  const size = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontSize);
+  expect(await size(".tools-overview")).toBe(await size(".tools-head"));
+  await expect(page.locator(".ostat-read").first()).toHaveText("Read by Titus");
+  await page.goto("tools/titus-scraper/how-to-use/");
+  await expect(page.locator("main")).toContainText("Ask Claude or ChatGPT");
 });
 
 test("the logo has a gold ring that turns blue on the home page", async ({ page }) => {

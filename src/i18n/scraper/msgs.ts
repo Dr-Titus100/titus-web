@@ -258,10 +258,10 @@ function planMsgs(lang: Lang, { list }: B) {
     en: {
       names: { bluesky: "Bluesky", mastodon: "Mastodon", youtube: "YouTube", reddit: "Reddit", gdelt: "GDELT", nytimes: "The New York Times API", guardian: "The Guardian API", news: "world news outlets", blogs: "blogs" } as Record<string, string>,
       restricted: {
-        reddit: "Reddit: research use needs approval through Reddit for Researchers. Set basis to platform and put its reference in approval_ref. Its items stay out of the models and what Claude reads. Reddit starts removing Data API access on 12 January 2027.",
+        reddit: "Reddit: research use needs approval through Reddit for Researchers. Set basis to platform and put its reference in approval_ref. Its items stay out of the models and what Claude or ChatGPT reads. Reddit starts removing Data API access on 12 January 2027.",
         youtube: "YouTube: set basis to ethics or platform and put the name of whoever approved this use in approval_ref. The tool deletes YouTube items 30 days after collection, and the tone, stance and topic models skip them unless YouTube itself approves the youtube-metrics row.",
-        guardian: "The Guardian API: only under a written licence from the Guardian that allows this study. Set basis to licence and name the licence in approval_ref. Its items stay out of the models and what Claude reads. Guardian items are deleted 24 hours after collection.",
-        nytimes: "The New York Times API: set basis to ethics or licence and put the name of whoever approved this use in approval_ref. Its terms forbid using the content to train AI, so NYT items stay out of what Claude reads.",
+        guardian: "The Guardian API: only under a written licence from the Guardian that allows this study. Set basis to licence and name the licence in approval_ref. Its items stay out of the models and what Claude or ChatGPT reads. Guardian items are deleted 24 hours after collection.",
+        nytimes: "The New York Times API: set basis to ethics or licence and put the name of whoever approved this use in approval_ref. Its terms forbid using the content to train AI, so NYT items stay out of what Claude or ChatGPT reads.",
       } as Record<string, string>,
       reviewer: "Your Name",
       typeUser: "Type the account to study, such as user@mastodon.social.",
@@ -274,9 +274,9 @@ function planMsgs(lang: Lang, { list }: B) {
       pending: "collect stops until the ethics review is recorded as approved, exempt or not-human-subjects, with a reference. Rerun init with --ethics when the decision arrives.",
       addRef: "Add the ethics reference: the board, the number and the date, or who decided and when. Never make one up.",
       presets: (ns: string[]) => `init writes ready-made approvals for ${ns.join(", ")}, with basis=operator and the conditions that come with them. Each approval ends 365 days after its date_checked.`,
-      mastodon: "Mastodon: each server has its own row, and --approve mastodon approves the four default servers. Posts count in the figures but stay out of what Claude reads unless you run digest --include-mastodon.",
+      mastodon: "Mastodon: each server has its own row, and --approve mastodon approves the four default servers. Posts count in the figures but stay out of what Claude or ChatGPT reads unless you run digest --include-mastodon.",
       manual: (n: string) => `${n}: read its terms and approve its row by hand, with basis=operator for your own reading.`,
-      news: (cs: string[]) => `World news: init lists the news source and each outlet${cs.length ? ` for ${cs.join(", ")}` : ""} as rows. Approve the news row and the outlets whose terms you have read. robots.txt is not permission. Headlines-only outlets and outlets whose AI use is unknown stay out of what Claude reads, and the Sources tab marks each one.`,
+      news: (cs: string[]) => `World news: init lists the news source and each outlet${cs.length ? ` for ${cs.join(", ")}` : ""} as rows. Approve the news row and the outlets whose terms you have read. robots.txt is not permission. Headlines-only outlets and outlets whose AI use is unknown stay out of what Claude or ChatGPT reads, and the Sources tab marks each one.`,
       keys: (n: string, ks: string[]) => `${n} needs ${ks.join(" and ")}. Without it, the run skips ${n} and says so in access_report.md.`,
       ask: (a: PlanAsk) => {
         const what = a.kind === "user" ? `the public account ${a.value || "ACCOUNT"}` : a.kind === "topic" ? `the topic "${a.value || "TOPIC"}"` : `${a.value || "#HASHTAG"}`;
@@ -298,10 +298,10 @@ function planMsgs(lang: Lang, { list }: B) {
     es: {
       names: { bluesky: "Bluesky", mastodon: "Mastodon", youtube: "YouTube", reddit: "Reddit", gdelt: "GDELT", nytimes: "la API del New York Times", guardian: "la API de The Guardian", news: "medios de noticias del mundo", blogs: "blogs" } as Record<string, string>,
       restricted: {
-        reddit: "Reddit: el uso para investigación necesita aprobación por medio de Reddit for Researchers. Pon basis en platform y su referencia en approval_ref. Sus elementos quedan fuera de los modelos y de lo que lee Claude. Reddit empieza a retirar el acceso a su Data API el 12 de enero de 2027.",
+        reddit: "Reddit: el uso para investigación necesita aprobación por medio de Reddit for Researchers. Pon basis en platform y su referencia en approval_ref. Sus elementos quedan fuera de los modelos y de lo que lee Claude o ChatGPT. Reddit empieza a retirar el acceso a su Data API el 12 de enero de 2027.",
         youtube: "YouTube: pon basis en ethics o platform y el nombre de quien aprobó este uso en approval_ref. La herramienta borra los elementos de YouTube 30 días después de la recogida, y los modelos de tono, postura y temas los omiten salvo que la propia YouTube apruebe la fila youtube-metrics.",
-        guardian: "La API de The Guardian: solo con una licencia escrita de The Guardian que permita este estudio. Pon basis en licence y nombra la licencia en approval_ref. Sus elementos quedan fuera de los modelos y de lo que lee Claude. Los elementos de The Guardian se borran 24 horas después de la recogida.",
-        nytimes: "La API del New York Times: pon basis en ethics o licence y el nombre de quien aprobó este uso en approval_ref. Sus condiciones prohíben usar el contenido para entrenar IA, así que los elementos del NYT quedan fuera de lo que lee Claude.",
+        guardian: "La API de The Guardian: solo con una licencia escrita de The Guardian que permita este estudio. Pon basis en licence y nombra la licencia en approval_ref. Sus elementos quedan fuera de los modelos y de lo que lee Claude o ChatGPT. Los elementos de The Guardian se borran 24 horas después de la recogida.",
+        nytimes: "La API del New York Times: pon basis en ethics o licence y el nombre de quien aprobó este uso en approval_ref. Sus condiciones prohíben usar el contenido para entrenar IA, así que los elementos del NYT quedan fuera de lo que lee Claude o ChatGPT.",
       } as Record<string, string>,
       reviewer: "Tu nombre",
       typeUser: "Escribe la cuenta que quieres estudiar, como user@mastodon.social.",
@@ -314,9 +314,9 @@ function planMsgs(lang: Lang, { list }: B) {
       pending: "collect se detiene hasta que la revisión ética quede registrada como approved, exempt o not-human-subjects, con una referencia. Vuelve a ejecutar init con --ethics cuando llegue la decisión.",
       addRef: "Añade la referencia ética: el comité, el número y la fecha, o quién decidió y cuándo. Nunca te la inventes.",
       presets: (ns: string[]) => `init escribe aprobaciones ya preparadas para ${ns.join(", ")}, con basis=operator y las condiciones que las acompañan. Cada aprobación vence 365 días después de su date_checked.`,
-      mastodon: "Mastodon: cada servidor tiene su propia fila, y --approve mastodon aprueba los cuatro servidores por defecto. Las publicaciones cuentan en las figuras, pero quedan fuera de lo que lee Claude salvo que ejecutes digest --include-mastodon.",
+      mastodon: "Mastodon: cada servidor tiene su propia fila, y --approve mastodon aprueba los cuatro servidores por defecto. Las publicaciones cuentan en las figuras, pero quedan fuera de lo que lee Claude o ChatGPT salvo que ejecutes digest --include-mastodon.",
       manual: (n: string) => `${n}: lee sus condiciones y aprueba su fila a mano, con basis=operator si te basas en tu propia lectura.`,
-      news: (cs: string[]) => `Noticias del mundo: init lista como filas la fuente de noticias y cada medio${cs.length ? ` de ${cs.join(", ")}` : ""}. Aprueba la fila de noticias y los medios cuyas condiciones hayas leído. robots.txt no es un permiso. Los medios de solo titulares y aquellos cuyo uso de IA se desconoce quedan fuera de lo que lee Claude, y la pestaña Fuentes marca cada uno.`,
+      news: (cs: string[]) => `Noticias del mundo: init lista como filas la fuente de noticias y cada medio${cs.length ? ` de ${cs.join(", ")}` : ""}. Aprueba la fila de noticias y los medios cuyas condiciones hayas leído. robots.txt no es un permiso. Los medios de solo titulares y aquellos cuyo uso de IA se desconoce quedan fuera de lo que lee Claude o ChatGPT, y la pestaña Fuentes marca cada uno.`,
       keys: (n: string, ks: string[]) => `${n} necesita ${list(ks, "y")}. Sin eso, el estudio omite ${n} y lo indica en access_report.md.`,
       ask: (a: PlanAsk) => {
         const what = a.kind === "user" ? `la cuenta pública ${a.value || "CUENTA"}` : a.kind === "topic" ? `el tema "${a.value || "TEMA"}"` : `${a.value || "#HASHTAG"}`;
@@ -339,10 +339,10 @@ function planMsgs(lang: Lang, { list }: B) {
     fr: {
       names: { bluesky: "Bluesky", mastodon: "Mastodon", youtube: "YouTube", reddit: "Reddit", gdelt: "GDELT", nytimes: "l'API du New York Times", guardian: "l'API du Guardian", news: "médias d'actualité du monde", blogs: "blogs" } as Record<string, string>,
       restricted: {
-        reddit: "Reddit : l'usage pour la recherche demande une approbation via Reddit for Researchers. Réglez basis sur platform et mettez sa référence dans approval_ref. Ses éléments restent hors des modèles et de ce que lit Claude. Reddit commence à retirer l'accès à sa Data API le 12 janvier 2027.",
+        reddit: "Reddit : l'usage pour la recherche demande une approbation via Reddit for Researchers. Réglez basis sur platform et mettez sa référence dans approval_ref. Ses éléments restent hors des modèles et de ce que lit Claude ou ChatGPT. Reddit commence à retirer l'accès à sa Data API le 12 janvier 2027.",
         youtube: "YouTube : réglez basis sur ethics ou platform et indiquez dans approval_ref le nom de la personne qui a approuvé cet usage. L'outil supprime les éléments YouTube 30 jours après la collecte, et les modèles de tonalité, de position et de thèmes les écartent sauf si YouTube approuve lui-même la ligne youtube-metrics.",
-        guardian: "L'API du Guardian : seulement avec une licence écrite du Guardian qui autorise cette étude. Réglez basis sur licence et nommez la licence dans approval_ref. Ses éléments restent hors des modèles et de ce que lit Claude. Les éléments du Guardian sont supprimés 24 heures après la collecte.",
-        nytimes: "L'API du New York Times : réglez basis sur ethics ou licence et indiquez dans approval_ref le nom de la personne qui a approuvé cet usage. Ses conditions interdisent d'utiliser le contenu pour entraîner une IA, donc les éléments du NYT restent hors de ce que lit Claude.",
+        guardian: "L'API du Guardian : seulement avec une licence écrite du Guardian qui autorise cette étude. Réglez basis sur licence et nommez la licence dans approval_ref. Ses éléments restent hors des modèles et de ce que lit Claude ou ChatGPT. Les éléments du Guardian sont supprimés 24 heures après la collecte.",
+        nytimes: "L'API du New York Times : réglez basis sur ethics ou licence et indiquez dans approval_ref le nom de la personne qui a approuvé cet usage. Ses conditions interdisent d'utiliser le contenu pour entraîner une IA, donc les éléments du NYT restent hors de ce que lit Claude ou ChatGPT.",
       } as Record<string, string>,
       reviewer: "Votre nom",
       typeUser: "Tapez le compte à étudier, par exemple user@mastodon.social.",
@@ -355,9 +355,9 @@ function planMsgs(lang: Lang, { list }: B) {
       pending: "collect s'arrête tant que l'examen éthique n'est pas enregistré comme approved, exempt ou not-human-subjects, avec une référence. Relancez init avec --ethics quand la décision arrive.",
       addRef: "Ajoutez la référence éthique : le comité, le numéro et la date, ou qui a décidé et quand. N'en inventez jamais une.",
       presets: (ns: string[]) => `init écrit des approbations toutes prêtes pour ${ns.join(", ")}, avec basis=operator et les conditions qui vont avec. Chaque approbation expire 365 jours après sa date_checked.`,
-      mastodon: "Mastodon : chaque serveur a sa propre ligne, et --approve mastodon approuve les quatre serveurs par défaut. Les publications comptent dans les figures mais restent hors de ce que lit Claude, sauf si vous lancez digest --include-mastodon.",
+      mastodon: "Mastodon : chaque serveur a sa propre ligne, et --approve mastodon approuve les quatre serveurs par défaut. Les publications comptent dans les figures mais restent hors de ce que lit Claude ou ChatGPT, sauf si vous lancez digest --include-mastodon.",
       manual: (n: string) => `${n} : lisez ses conditions et approuvez sa ligne à la main, avec basis=operator pour votre propre lecture.`,
-      news: (cs: string[]) => `Actualité du monde : init liste comme lignes la source d'actualité et chaque média${cs.length ? ` pour ${cs.join(", ")}` : ""}. Approuvez la ligne de l'actualité et les médias dont vous avez lu les conditions. robots.txt ne vaut pas permission. Les médias en titres seulement et ceux dont les règles sur l'IA sont inconnues restent hors de ce que lit Claude, et l'onglet Sources les signale.`,
+      news: (cs: string[]) => `Actualité du monde : init liste comme lignes la source d'actualité et chaque média${cs.length ? ` pour ${cs.join(", ")}` : ""}. Approuvez la ligne de l'actualité et les médias dont vous avez lu les conditions. robots.txt ne vaut pas permission. Les médias en titres seulement et ceux dont les règles sur l'IA sont inconnues restent hors de ce que lit Claude ou ChatGPT, et l'onglet Sources les signale.`,
       keys: (n: string, ks: string[]) => `${n} demande ${list(ks, "et")}. Sans cela, l'étude ignore ${n} et l'indique dans access_report.md.`,
       ask: (a: PlanAsk) => {
         const what = a.kind === "user" ? `le compte public ${a.value || "COMPTE"}` : a.kind === "topic" ? `le sujet "${a.value || "SUJET"}"` : `${a.value || "#HASHTAG"}`;

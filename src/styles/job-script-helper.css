@@ -53,7 +53,7 @@
 .jsh .explained-code { border-radius: 0; }
 .jsh pre { margin: 0; }
 
-/* Every button and module pill starts as an outline with a blue edge. It fills blue only while the pointer is
+/* Every button and module pill is round and starts as an outline with a blue edge. It fills blue only while the pointer is
    over it or while it is pressed, so nothing looks selected before the visitor picks it. */
 .jsh .btn,
 .jsh .btn.ghost,
@@ -61,9 +61,12 @@
   background: transparent;
   color: var(--link);
   border: 1.5px solid var(--link);
+  border-radius: 980px;
   filter: none;
   transition: background-color 0.15s, color 0.15s;
 }
+/* Round pills like the rest of the site need a little more room at each end. */
+.jsh .btn { padding-left: 18px; padding-right: 18px; }
 .jsh .btn:hover:not(:disabled),
 .jsh .btn:active:not(:disabled),
 .jsh .chip:hover,
