@@ -2049,6 +2049,21 @@ test("Job Script Helper buttons and module pills start as blue outlines and fill
   await expect.poll(() => copy.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
 });
 
+test("cards rise on hover and arrow links get an underline", async ({ page, isMobile }) => {
+  test.skip(isMobile, "hover only");
+  await page.goto("blog/");
+  const card = page.locator("a.card.post-row").first();
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect.poll(() => card.evaluate((el) => getComputedStyle(el).translate)).not.toBe("none");
+  await expect(card.locator(".link-arrow")).toHaveCSS("text-decoration-line", "underline");
+  await page.goto("experience/");
+  const details = page.locator(".role-more summary").first();
+  await details.hover();
+  await expect(details).toHaveCSS("text-decoration-line", "underline");
+});
+
 test("the logo has a gold ring that turns blue on the home page", async ({ page }) => {
   const ring = async () => page.locator("a.brand").evaluate((el) => getComputedStyle(el).boxShadow);
   await page.goto("about/");
