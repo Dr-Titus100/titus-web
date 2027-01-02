@@ -52,3 +52,27 @@
 .jsh code:not(.explained-code) { background: none; padding: 0; border-radius: 0; }
 .jsh .explained-code { border-radius: 0; }
 .jsh pre { margin: 0; }
+
+/* Every button and module pill starts as an outline with a blue edge. It fills blue only while the pointer is
+   over it or while it is pressed, so nothing looks selected before the visitor picks it. */
+.jsh .btn,
+.jsh .btn.ghost,
+.jsh .chip {
+  background: transparent;
+  color: var(--link);
+  border: 1.5px solid var(--link);
+  filter: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.jsh .btn:hover:not(:disabled),
+.jsh .btn:active:not(:disabled),
+.jsh .chip:hover,
+.jsh .chip:active {
+  background: var(--link);
+  color: #fff;
+  filter: none;
+}
+.jsh .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
